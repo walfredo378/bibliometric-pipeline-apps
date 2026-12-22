@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 name = "bibliopipeline"
 version = "1.2.0"
 description = "Pipeline bibliométrico v3.39.3 para iOS / Bibliometric pipeline v3.39.3 for iOS"
-requires-python = ">=3.11,<3.12"
+requires-python = "~=3.11.0"
 
 [tool.briefcase]
 project_name = "Biblio Pipeline"
