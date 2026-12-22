@@ -29,3 +29,4 @@ thefuzz==0.22.1
 python-Levenshtein==0.26.1
 hdbscan==0.8.40
 umap-learn==0.5.7
+backports.tarfile==1.2.0

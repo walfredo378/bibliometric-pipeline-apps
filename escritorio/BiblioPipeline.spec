@@ -52,6 +52,8 @@ hiddenimports = [
     "plotly.graph_objects", "wordcloud",
     "reportlab.platypus", "reportlab.pdfbase.ttfonts",
     "PIL.Image", "lxml.etree",
+    # pkg_resources/jaraco en Linux (fallo real corrida 51047719279)
+    "backports", "backports.tarfile", "jaraco.context", "jaraco.text",
 ]
 
 # Datos y binarios que PyInstaller no detecta solo: fuentes de
