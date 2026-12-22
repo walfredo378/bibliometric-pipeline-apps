@@ -38,6 +38,14 @@ jobs:
       PYTHONHASHSEED: "0"
 
     steps:
+      - name: Liberar espacio del runner / Free runner disk space
+        shell: bash
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo docker image prune --all --force || true
+          df -h /
+
       - name: Descargar el proyecto / Check out the project
         uses: actions/checkout@v6
 
