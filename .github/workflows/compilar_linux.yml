@@ -1,0 +1,101 @@
+# Compila el ejecutable autónomo de Linux (PyInstaller onefile).
+# Builds the standalone Linux executable (PyInstaller onefile).
+# Sin instalar nada en el equipo destino: ni Python ni dependencias.
+# Nothing to install on the target machine: no Python, no dependencies.
+# Suelo honesto: x86_64 con glibc >= 2.35 (runner ubuntu-22.04, el más
+# antiguo disponible, para bajar el suelo): Ubuntu 22.04+, Debian 12+,
+# Fedora 36+ y equivalentes. Distros con glibc anterior no lo ejecutan.
+# Honest floor: x86_64 with glibc >= 2.35 (ubuntu-22.04 runner, the
+# oldest available, to lower the floor): Ubuntu 22.04+, Debian 12+,
+# Fedora 36+ and equivalents. Older-glibc distros cannot run it.
+
+name: Compilar Linux / Build Linux
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "pipeline.py"
+      - "escritorio/**"
+      - ".github/workflows/compilar_linux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: linux x86_64 (onefile, glibc 2.35)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      PYTHONUTF8: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      MPLBACKEND: Agg
+
+    steps:
+      - name: Descargar el proyecto / Check out the project
+        uses: actions/checkout@v6
+
+      - name: Python 3.11 fijado / Pinned Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: escritorio/requirements-escritorio.txt
+
+      - name: Comprobación previa / Preflight check
+        run: |
+          set -euxo pipefail
+          python escritorio/verificar_escritorio.py
+          python -m py_compile escritorio/lanzador_escritorio.py escritorio/verificar_escritorio.py pipeline.py
+          python -c "import tkinter; print('tkinter', tkinter.TkVersion)"
+          ldd --version | head -1
+
+      - name: Instalar dependencias fijadas / Install pinned dependencies
+        run: |
+          set -euxo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install -r escritorio/requirements-escritorio.txt
+          python escritorio/verificar_escritorio.py --deps
+
+      - name: Compilar con PyInstaller / Build with PyInstaller
+        run: |
+          set -uxo pipefail
+          python -m PyInstaller --noconfirm --clean escritorio/BiblioPipeline.spec 2>&1 | tee build-linux.log
+          test -x dist/BiblioPipeline
+
+      - name: Prueba de humo del binario / Smoke test the binary
+        run: |
+          set -euxo pipefail
+          ./dist/BiblioPipeline --version
+          ./dist/BiblioPipeline --help | head -5
+          ./dist/BiblioPipeline --comprobar-dependencias
+          file dist/BiblioPipeline
+          ls -lh dist/BiblioPipeline
+
+      - name: SHA-256 del ejecutable / Executable SHA-256
+        run: |
+          set -euxo pipefail
+          cd dist && sha256sum BiblioPipeline > BiblioPipeline.sha256 && cat BiblioPipeline.sha256
+
+      - name: Subir ejecutable / Upload executable
+        uses: actions/upload-artifact@v6
+        with:
+          name: BiblioPipeline-Linux-x64
+          path: |
+            dist/BiblioPipeline
+            dist/BiblioPipeline.sha256
+          if-no-files-found: error
+
+      - name: Subir log completo / Upload full log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: log-completa-linux
+          path: build-linux.log
+          if-no-files-found: ignore
