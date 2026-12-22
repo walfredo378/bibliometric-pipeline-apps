@@ -53,6 +53,8 @@ TEXTOS = {
                   "Finished successfully. Results in:"),
     "errores": ("Terminó con errores; revisa el registro.",
                 "Finished with errors; check the log."),
+    "extra": ("Opciones avanzadas (argumentos CLI del pipeline, opcional; ej.: --cluster-k 5):",
+              "Advanced options (pipeline CLI arguments, optional; e.g. --cluster-k 5):"),
     "nota": ("Nota iOS: sin scikit-learn/scipy se omiten clustering/KMeans/MDS y sin python-docx el Word se sustituye por .md; el pipeline lo declara.",
              "iOS note: without scikit-learn/scipy, clustering/KMeans/MDS are skipped and without python-docx the Word file is replaced by .md; the pipeline states this."),
 }
@@ -68,7 +70,7 @@ def texto(clave, idioma="bilingue"):
 
 
 def construir_argumentos(url="", archivo="", idioma="bilingue",
-                         descargar_pdfs=True, correo="", salida=""):
+                         descargar_pdfs=True, correo="", salida="", extra=""):
     args = []
     if (archivo or "").strip():
         args.append(archivo.strip())
@@ -82,6 +84,9 @@ def construir_argumentos(url="", archivo="", idioma="bilingue",
         args += ["--pdf-email", correo.strip()]
     if salida:
         args += ["--output", salida]
+    if (extra or "").strip():
+        import shlex
+        args += shlex.split(extra.strip())
     return args
 
 
@@ -157,6 +162,10 @@ class BiblioPipeline(toga.App):
         self.sw_pdf = toga.Switch(texto("descargar", self.idioma), value=True,
                                   style=Pack(padding_bottom=8))
         caja.add(self.sw_pdf)
+
+        etiqueta("extra")
+        self.in_extra = toga.MultilineTextInput(style=Pack(height=56, padding_bottom=8))
+        caja.add(self.in_extra)
 
         fila = toga.Box(style=Pack(direction=ROW, padding_bottom=8))
         self.btn_ejecutar = toga.Button(texto("ejecutar", self.idioma),
@@ -255,7 +264,8 @@ class BiblioPipeline(toga.App):
         args = construir_argumentos(
             url=self.in_url.value, archivo=self.in_archivo.value,
             idioma=self.idioma, descargar_pdfs=bool(self.sw_pdf.value),
-            correo=self.in_correo.value, salida=self._salida())
+            correo=self.in_correo.value, salida=self._salida(),
+            extra=self.in_extra.value)
         self._lanzar(args)
 
     def _selftest(self, widget):
