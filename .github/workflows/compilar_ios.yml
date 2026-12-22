@@ -73,7 +73,7 @@ jobs:
           PROJ=$(find build -name "*.xcodeproj" | head -n 1)
           echo "Proyecto Xcode: $PROJ"
           xcodebuild -project "$PROJ" -list
-          SCHEME=$(xcodebuild -project "$PROJ" -list | awk '/Schemes:/{f=1;next} f&&NF{print $1; exit}')
+          SCHEME=$(xcodebuild -project "$PROJ" -list | awk '/Schemes:/{f=1;next} f&&NF{sub(/^[[:space:]]+/,""); print; exit}')
           echo "Scheme: $SCHEME"
           xcodebuild -project "$PROJ" -scheme "$SCHEME" \
             -sdk iphoneos -configuration Release \
