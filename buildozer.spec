@@ -31,7 +31,7 @@ version = 1.2.0
 # etiqueta git; sin la v, git checkout 2.3.0 falla con pathspec.
 # scikit-learn no tiene receta Android en este p4a: clustering/KMeans/MDS
 # se omiten y el pipeline lo declara; el resto del análisis sí se ejecuta.
-requirements = python3,kivy==2.3.1,numpy==v2.3.0,pandas==v2.3.0,matplotlib==3.10.7,contourpy==1.3.2,pillow==11.3.0,lxml==5.3.0,openpyxl==3.1.5,et-xmlfile==2.0.0,python-docx==1.1.2,typing_extensions==4.14.1,networkx==3.5,pypdf==5.9.0,certifi==2025.8.3,requests==2.32.5,urllib3==2.5.0,idna==3.10,chardet==5.2.0,filetype==1.2.0,cycler==0.12.1,fonttools==4.59.1,packaging==25.0,pyparsing==3.2.3,python-dateutil==2.9.0.post0,pytz==2025.2
+requirements = python3,kivy==2.3.1,numpy==v2.3.0,pandas==v2.3.0,matplotlib==3.10.7,contourpy==1.3.2,pillow==11.3.0,lxml==5.3.0,openpyxl==3.1.5,et-xmlfile==2.0.0,python-docx==1.1.2,typing_extensions==4.14.1,networkx==3.5,pypdf==5.9.0,certifi==2025.8.3,requests==2.32.5,urllib3==2.5.0,idna==3.10,chardet==5.2.0,filetype==1.2.0,cycler==0.12.1,fonttools==4.59.1,packaging==25.0,pyparsing==3.2.3,python-dateutil==2.9.0.post0,pytz==2025.2,reportlab==4.2.5,plotly==5.24.1,tenacity==9.0.0,narwhals==1.48.1,thefuzz==0.22.1
 
 orientation = portrait
 fullscreen = 0

@@ -49,6 +49,11 @@ requires = [
     "charset-normalizer==3.3.2",
     "filetype==1.2.0",
     "typing_extensions==4.8.0",
+    "reportlab==4.2.5",
+    "plotly==5.24.1",
+    "tenacity==9.0.0",
+    "narwhals==1.48.1",
+    "thefuzz==0.22.1",
 ]
 
 [tool.briefcase.app.bibliopipeline.iOS]

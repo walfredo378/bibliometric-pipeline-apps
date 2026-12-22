@@ -79,6 +79,8 @@ TEXTOS = {
                      "No CSV/XLSX/TXT files were found in Downloads (or permission is missing)."),
     "elegir_archivo": ("Elige un archivo", "Choose a file"),
     "cerrar": ("Cerrar", "Close"),
+    "extra": ("Opciones avanzadas (argumentos CLI del pipeline, opcional; ej.: --cluster-k 5):",
+              "Advanced options (pipeline CLI arguments, optional; e.g. --cluster-k 5):"),
     "nota_clustering": ("Nota móvil: sin scikit-learn se omiten clustering/KMeans/MDS; el pipeline lo declara en el informe.",
                         "Mobile note: without scikit-learn, clustering/KMeans/MDS are skipped; the pipeline states this in the report."),
 }
@@ -95,7 +97,7 @@ def texto(clave, idioma="bilingue"):
 
 
 def construir_argumentos(url="", archivo="", idioma="bilingue", modo="csv",
-                         descargar_pdfs=True, correo="", salida=""):
+                         descargar_pdfs=True, correo="", salida="", extra=""):
     """Argumentos CLI del pipeline. Las claves API no van aquí."""
     args = []
     archivo = (archivo or "").strip()
@@ -112,6 +114,9 @@ def construir_argumentos(url="", archivo="", idioma="bilingue", modo="csv",
         args += ["--pdf-email", correo.strip()]
     if salida:
         args += ["--output", salida]
+    if (extra or "").strip():
+        import shlex
+        args += shlex.split(extra.strip())
     return args
 
 
@@ -307,6 +312,11 @@ if KIVY_OK:
             fila_pdf.add_widget(self.pdf_check)
             self._etiqueta_en(fila_pdf, "descargar", alto=46)
             caja.add_widget(fila_pdf)
+
+            self._etiqueta(caja, "extra", alto=40)
+            self.extra_input = TextInput(multiline=True, size_hint_y=None,
+                                         height=dp(64), font_size=sp(14))
+            caja.add_widget(self.extra_input)
 
             fila_run = BoxLayout(orientation="horizontal", size_hint_y=None,
                                  height=dp(64), spacing=dp(8))
@@ -555,7 +565,8 @@ if KIVY_OK:
             args = construir_argumentos(
                 url=url, archivo=archivo, idioma=self.idioma, modo=self.modo,
                 descargar_pdfs=bool(self.pdf_check.active),
-                correo=self.correo_input.text, salida=salida)
+                correo=self.correo_input.text, salida=salida,
+                extra=self.extra_input.text)
             self._ejecutar(args, salida)
 
         def _lanzar_selftest(self, *_args):
