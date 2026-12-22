@@ -1,0 +1,312 @@
+# Compila la APK en GitHub Actions.
+# Builds the APK on GitHub Actions.
+#
+# Dos variantes en paralelo / Two variants in parallel:
+#   completa: gráficas + Word + redes / charts + Word + networks
+#   basica:   núcleo numpy+pandas+Excel+PDF / core only
+# Si una falla, la otra sigue (fail-fast: false).
+
+name: Compilar APK / Build APK
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - "**.md"
+      - "LEEME.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: apk (${{ matrix.variante }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [completa, basica]
+    env:
+      NO_COLOR: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PYTHONHASHSEED: "0"
+
+    steps:
+      - name: Descargar el proyecto / Check out the project
+        uses: actions/checkout@v6
+
+      - name: Localizar el proyecto / Locate the project
+        id: proyecto
+        shell: bash
+        run: |
+          set -euo pipefail
+          SPEC=$(find . -name buildozer.spec -not -path "./.git/*" -not -path "*/.buildozer/*" | sort | head -n 1)
+          if [ -z "$SPEC" ]; then
+            echo "::error title=Falta buildozer.spec / Missing buildozer.spec::Sube buildozer.spec, main.py, pipeline.py, constraints-build.txt y recipes/ a la raíz."
+            find . -maxdepth 3 -not -path "./.git/*" | sort
+            exit 1
+          fi
+          DIR=$(dirname "$SPEC")
+          for f in main.py pipeline.py constraints-build.txt recipes/pandas/__init__.py recipes/numpy/__init__.py; do
+            if [ ! -f "$DIR/$f" ]; then
+              echo "::error title=Falta $f / Missing $f::No existe $DIR/$f"
+              ls -la "$DIR"
+              exit 1
+            fi
+          done
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Proyecto / Project: $DIR"
+          ls -la "$DIR"
+
+      - name: Python 3.11 del host / Host Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Comprobación previa / Preflight check
+        shell: bash
+        working-directory: ${{ steps.proyecto.outputs.dir }}
+        run: |
+          set -euxo pipefail
+          # verificar_repo_apk.py puede no estar en apk6 (no iba en el ZIP
+          # de la corrección SDL2): si falta, avisar y seguir con las
+          # comprobaciones integradas de abajo, no tumbar la corrida.
+          if [ -f verificar_repo_apk.py ]; then
+            python verificar_repo_apk.py . --idioma bilingue
+          else
+            echo "::warning title=Falta verificar_repo_apk.py / Missing verificar_repo_apk.py::Súbelo a la raíz junto a buildozer.spec; se sigue con la comprobación integrada."
+          fi
+          python -m py_compile main.py pipeline.py recipes/*/__init__.py
+          grep -q '^p4a.commit = 3762c88c56e3443efb8eba2a02a2604b680240fd$' buildozer.spec
+          grep -q '^android.ndk = 28c$' buildozer.spec
+          grep -q 'numpy==v2.3.0' buildozer.spec
+          grep -q 'pandas==v2.3.0' buildozer.spec
+          grep -q '"Cython==3.0.12"' recipes/pandas/__init__.py
+          grep -q '"numpy==2.3.0"' recipes/pandas/__init__.py
+          grep -q '"--no-isolation"' recipes/pandas/__init__.py
+          # Kivy 2.3.1 (pyproject): setuptools~=69.2.0, wheel~=0.44.0,
+          # packaging~=24.0, cython<=3.0.11. Con --no-isolation, build
+          # comprueba esos rangos y muere con «Missing dependencies».
+          grep -q '"setuptools==69.2.0"' recipes/kivy/__init__.py
+          grep -q '"wheel==0.44.0"' recipes/kivy/__init__.py
+          grep -q '"packaging==24.0"' recipes/kivy/__init__.py
+          grep -q '"cython==3.0.11"' recipes/kivy/__init__.py
+          # Misma comprobación en las recetas siguientes: matplotlib
+          # exige meson-python<0.17 y kiwisolver setuptools_scm[toml].
+          grep -q '"meson-python==0.16.0"' recipes/matplotlib/__init__.py
+          grep -q '"setuptools_scm\[toml\]==8.3.1"' recipes/kiwisolver/__init__.py
+          grep -q '"Cython==3.0.12"' recipes/lxml/__init__.py
+          # --skip-dependency-check lo fuerza el parche p4a de abajo en
+          # todas las recetas PyProject; no se exige aquí en cada receta
+          # local para no bloquear la corrida si alguna no se sustituyó.
+          if grep -Eq '^(build|setuptools|wheel|Cython|numpy)\s*[=<>~!]' constraints-build.txt; then
+            echo "::error::constraints-build.txt no debe fijar herramientas globalmente / must not pin build tools globally."
+            exit 1
+          fi
+          if grep -Eq 'p4a\.commit = 58d21141|requirements = python3,kivy,numpy,pandas(,|$)' buildozer.spec; then
+            echo "::error::Configuración antigua detectada (Python 3.14 / requisitos sin fijar)."
+            exit 1
+          fi
+          echo "OK: p4a anterior a Python 3.14, numpy/pandas/Cython fijados."
+
+      - name: Liberar disco y añadir swap / Free disk and add swap
+        shell: bash
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          sudo fallocate -l 6G /mnt/swapfile && sudo chmod 600 /mnt/swapfile \
+            && sudo mkswap /mnt/swapfile && sudo swapon /mnt/swapfile || true
+          df -h / /mnt
+          free -h
+
+      - name: Dependencias del sistema / System dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git zip unzip patch wget curl lbzip2 \
+            autoconf automake autopoint gettext libtool libtool-bin libltdl-dev \
+            pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev \
+            libsqlite3-dev libbz2-dev liblzma-dev libreadline-dev \
+            build-essential g++ gcc make ccache
+          # No instalar SDL2/Mesa de desarrollo del host: Kivy para Android
+          # usa los SDL2 compilados por p4a (KIVY_SDL2_PATH). Si pkg-config
+          # encuentra los del host x86_64, setup.py mezcla sus rutas en la
+          # compilación cruzada. El aviso pkg-config sdl2/SDL2_ttf en el log
+          # es esperable y no es el fallo.
+
+      - name: Instalar Buildozer fijado / Install pinned Buildozer
+        run: python -m pip install "buildozer==1.6.0" "cython==0.29.36" "virtualenv==20.29.2"
+
+      # Buildozer 1.6.0 puede elegir una build-tools release candidate
+      # (p. ej. 37.0.0-rc2), renombrarla mal y no instalar aidl.
+      - name: Parchear Buildozer y p4a (build-tools RC, sin venv aislado) / Patch Buildozer and p4a
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, sys
+          import buildozer
+          ruta = os.path.join(os.path.dirname(buildozer.__file__), "targets", "android.py")
+          src = open(ruta, encoding="utf-8").read()
+          if "parche CI" in src and "parche CI p4a" in src:
+              print("buildozer ya estaba parcheado")
+              sys.exit(0)
+          viejo = "            build_tools_versions.append(parse(version))\n"
+          nuevo = (
+              "            _v = parse(version)\n"
+              "            if _v.is_prerelease:   # parche CI: ignorar release candidates (rcN)\n"
+              "                continue\n"
+              "            build_tools_versions.append(_v)\n"
+          )
+          if src.count(viejo) != 1:
+              sys.exit("ERROR: no se pudo parchear buildozer 1.6.0")
+          src = src.replace(viejo, nuevo)
+          # Parche p4a: tras el reset --hard al commit fijado, forzar
+          # --no-isolation --skip-dependency-check en PyProjectRecipe.
+          # El venv aislado de la receta android pierde el módulo math
+          # del hostpython (BackendUnavailable setuptools.build_meta) y
+          # la comprobación de dependencias lee dist-info viejos del
+          # hostpython (pip --target no los limpia) y declara
+          # «Missing dependencies» con el módulo correcto instalado.
+          # Cada receta fija sus herramientas en hostpython_prerequisites.
+          ancla = "        # also install dependencies (currently, only setup.py knows about it)\n"
+          inserto = (
+              "        # parche CI p4a: sin venv aislado ni comprobación de dependencias\n"
+              "        _recipe_py = join(self.p4a_dir, 'pythonforandroid', 'recipe.py')\n"
+              "        with open(_recipe_py, encoding='utf-8') as _fd:\n"
+              "            _src = _fd.read()\n"
+              "        _viejo = '        ] + self.extra_build_args\\n'\n"
+              "        _nuevo = (\n"
+              "            '        ] + [\"--no-isolation\", \"--skip-dependency-check\"] + [\\n'\n"
+              "            '            _a for _a in self.extra_build_args\\n'\n"
+              "            '            if _a not in (\"--no-isolation\", \"--skip-dependency-check\")\\n'\n"
+              "            '        ]\\n'\n"
+              "        )\n"
+              "        _viejo2 = 'packages=[\"build[virtualenv]\", \"pip\", \"setuptools\"]'\n"
+              "        _nuevo2 = 'packages=[\"build[virtualenv]==1.3.0\", \"pip==25.2\", \"setuptools\"]'\n"
+              "        if _src.count(_viejo) != 1 or _src.count(_viejo2) != 1:\n"
+              "            raise BuildozerException('ERROR: no se pudo parchear p4a')\n"
+              "        with open(_recipe_py, 'w', encoding='utf-8') as _fd:\n"
+              "            _fd.write(_src.replace(_viejo, _nuevo).replace(_viejo2, _nuevo2))\n"
+              "\n"
+          )
+          if src.count(ancla) != 1:
+              sys.exit("ERROR: no se pudo parchear buildozer 1.6.0 (ancla p4a)")
+          src = src.replace(ancla, inserto + ancla)
+          open(ruta, "w", encoding="utf-8").write(src)
+          print("buildozer parcheado")
+          PY
+
+      - name: Caché SDK/NDK / SDK/NDK cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.buildozer
+          key: buildozer-sdk-v7-p4a3762-api34-ndk28c-${{ hashFiles('**/buildozer.spec', '**/.github/workflows/compilar_apk.yml') }}
+
+      # La caché del proyecto solo se guarda si la compilación termina bien;
+      # así un fallo de pandas no envenena la siguiente ejecución.
+      - name: Restaurar caché del proyecto / Restore project cache
+        id: cache-proyecto
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.proyecto.outputs.dir }}/.buildozer
+          key: buildozer-proyecto-v7-${{ matrix.variante }}-${{ hashFiles('**/buildozer.spec', '**/constraints-build.txt', '**/recipes/**', '**/.github/workflows/compilar_apk.yml') }}
+
+      - name: Compilar APK (${{ matrix.variante }}) / Build APK
+        id: compilar
+        shell: bash
+        working-directory: ${{ steps.proyecto.outputs.dir }}
+        timeout-minutes: 300
+        run: |
+          set -o pipefail
+          # Sin restricción global: cada receta fija su hostpython y Kivy
+          # exige setuptools 69.2 frente al 80.9 de otras recetas.
+          unset PIP_CONSTRAINT
+          PERFIL=""
+          if [ "${{ matrix.variante }}" = "basica" ]; then PERFIL="-p basica"; fi
+          buildozer $PERFIL -v android debug 2>&1 | tee "$RUNNER_TEMP/buildozer.log"
+
+      - name: Guardar caché del proyecto solo si compiló / Save cache on success
+        if: success() && steps.cache-proyecto.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ steps.proyecto.outputs.dir }}/.buildozer
+          key: buildozer-proyecto-v7-${{ matrix.variante }}-${{ hashFiles('**/buildozer.spec', '**/constraints-build.txt', '**/recipes/**', '**/.github/workflows/compilar_apk.yml') }}
+
+      - name: Comprobar la APK / Verify the APK
+        if: success()
+        shell: bash
+        working-directory: ${{ steps.proyecto.outputs.dir }}
+        run: |
+          set -euo pipefail
+          ls -lh bin/*.apk
+          sha256sum bin/*.apk | tee bin/SHA256SUMS.txt
+          APK=$(ls bin/*.apk | head -n 1)
+          unzip -l "$APK" > "$RUNNER_TEMP/apk-list.txt"
+          grep -E 'libpython3\.11|libmain|classes.*\.dex' "$RUNNER_TEMP/apk-list.txt" | head -n 20
+          if grep -q 'cpython-314' "$RUNNER_TEMP/apk-list.txt"; then
+            echo "::error::La APK contiene Python 3.14; la corrección no se aplicó."
+            exit 1
+          fi
+          {
+            echo "## APK ${{ matrix.variante }} compilada / built"
+            echo ""
+            echo '```'
+            ls -lh bin/*.apk
+            cat bin/SHA256SUMS.txt
+            echo '```'
+            echo "Descárgala abajo en **Artifacts** (BiblioPipeline-APK-${{ matrix.variante }})."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir la APK / Upload the APK
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: BiblioPipeline-APK-${{ matrix.variante }}
+          path: |
+            ${{ steps.proyecto.outputs.dir }}/bin/*.apk
+            ${{ steps.proyecto.outputs.dir }}/bin/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Resumen del error / Error summary
+        if: failure()
+        shell: bash
+        run: |
+          LOG="$RUNNER_TEMP/buildozer.log"
+          if [ -f "$LOG" ]; then tr '\r' '\n' < "$LOG" > "$LOG.limpio" && mv "$LOG.limpio" "$LOG"; fi
+          {
+            echo "## Falló la variante ${{ matrix.variante }} / Variant failed"
+            if [ -f "$LOG" ]; then
+              echo ""
+              echo "### Líneas con error / Error lines"
+              echo '```'
+              grep -n -i -E "error|failed|exception|traceback|not found|abandon|no matching|could not|cannot" "$LOG" | tail -n 40 | cut -c1-300
+              echo '```'
+              echo "### Últimas 60 líneas / Last 60 lines"
+              echo '```'
+              tail -n 60 "$LOG" | cut -c1-300
+              echo '```'
+            else
+              echo "Buildozer no llegó a ejecutarse; revisa el paso en rojo."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir el log completo / Upload full log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: log-completa-${{ matrix.variante }}
+          path: ${{ runner.temp }}/buildozer.log
+          if-no-files-found: ignore
+          retention-days: 14
