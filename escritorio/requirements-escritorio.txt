@@ -3,9 +3,11 @@
 # Versiones fijadas con wheels para win_amd64 y manylinux x86_64.
 # Pinned versions with wheels for win_amd64 and manylinux x86_64.
 # sentence-transformers/transformers/torch NO se incluyen (opcionales muy
-# pesados; el pipeline usa TF-IDF+LSA como respaldo y lo declara).
+# pesados). Embeddings densos v3.39.6 por Ollama/API con urllib: sin
+# dependencias nuevas; sin vía disponible, TF-IDF+LSA declarado.
 # sentence-transformers/transformers/torch are NOT included (very heavy
-# optionals; the pipeline falls back to TF-IDF+LSA and states it).
+# optionals). Dense embeddings v3.39.6 via Ollama/API over urllib: no
+# new dependencies; with no route, stated TF-IDF+LSA fallback.
 PyInstaller==6.11.1
 numpy==1.26.4
 pandas==2.2.3

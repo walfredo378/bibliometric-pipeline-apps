@@ -51,16 +51,27 @@ def main():
     for rel in FICHEROS:
         if not os.path.isfile(os.path.join(RAIZ, rel)):
             errores.append(f"falta / missing: {rel}")
-    # El pipeline empaquetado debe ser la v3.39.3 exacta de la raíz.
-    # The packaged pipeline must be the exact v3.39.3 at the root.
+    # El pipeline empaquetado debe ser la v3.39.6 exacta de la raíz.
+    # The packaged pipeline must be the exact v3.39.6 at the root.
     try:
         with open(os.path.join(RAIZ, "pipeline.py"), encoding="utf-8",
                   errors="replace") as f:
-            if 'VERSION = "3.39.3"' not in f.read():
-                errores.append("pipeline.py no declara VERSION 3.39.3 / "
-                               "pipeline.py does not declare VERSION 3.39.3")
+            if 'VERSION = "3.39.6"' not in f.read():
+                errores.append("pipeline.py no declara VERSION 3.39.6 / "
+                               "pipeline.py does not declare VERSION 3.39.6")
     except OSError as exc:
         errores.append(f"pipeline.py ilegible / unreadable: {exc}")
+    # Embeddings v3.39.6 visibles en CLI/GUI sin dependencias nuevas.
+    try:
+        with open(os.path.join(RAIZ, "pipeline.py"), encoding="utf-8",
+                  errors="replace") as f:
+            pipe = f.read()
+        for marca in ("--embeddings-proveedor", "--definiciones",
+                      "--listar-proveedores-embeddings", "EMB_PROVEEDORES"):
+            if marca not in pipe:
+                errores.append(f"pipeline.py sin {marca} / missing {marca}")
+    except OSError:
+        pass
     if "--deps" in sys.argv[1:]:
         for modulo, paquete in MODULOS.items():
             try:

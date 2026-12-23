@@ -54,10 +54,14 @@ TEXTOS = {
     "no_compila": ("No compila {x}: {y}", "{x} does not compile: {y}"),
     "parche_falta": ("La receta {x} declara el parche {y} pero no está en su carpeta",
                      "Recipe {x} declares patch {y} but it is not in its folder"),
-    "pipeline_ok": ("pipeline.py es la v3.39.3 canónica",
-                    "pipeline.py is the canonical v3.39.3"),
-    "pipeline_mal": ("pipeline.py no declara v3.39.3 en su cabecera",
-                     "pipeline.py does not declare v3.39.3 in its header"),
+    "pipeline_ok": ("pipeline.py es la v3.39.6 (provisional) con embeddings",
+                    "pipeline.py is v3.39.6 (provisional) with embeddings"),
+    "pipeline_mal": ("pipeline.py no es la v3.39.6 con embeddings: {x}",
+                     "pipeline.py is not v3.39.6 with embeddings: {x}"),
+    "emb_ok": ("Lanzador Android: selector embeddings proveedor/modelo/clave enmascarada por entorno",
+               "Android launcher: embeddings provider/model selector, masked key via environment"),
+    "emb_mal": ("Lanzador Android sin selector embeddings correcto: {x}",
+                "Android launcher lacks a correct embeddings selector: {x}"),
     "manifiesto_ok": ("Manifiesto SHA-256: {x} archivos coinciden",
                       "SHA-256 manifest: {x} files match"),
     "manifiesto_aviso": ("Manifiesto SHA-256: {x} difiere(n) o falta(n) (aviso; si editaste a propósito, regenera el manifiesto)",
@@ -216,11 +220,26 @@ def main():
     if compilados == len([o for o in objetivos if o.is_file()]) and recetas:
         inf.linea("ok", "compila", x=len(recetas))
 
-    # La versión del pipeline es aviso, no error: una cabecera distinta
-    # no impide compilar la APK y no debe tumbar la corrida de Actions.
-    cabecera = leer(raiz / "pipeline.py")[:4000]
-    inf.linea("ok" if "v3.39.3" in cabecera else "aviso",
-              "pipeline_ok" if "v3.39.3" in cabecera else "pipeline_mal")
+    # Fail-fast v3.39.6: compilar la versión equivocada cuesta una
+    # corrida entera; cada comprobación imprime su nombre y resultado.
+    # Fail-fast v3.39.6: building the wrong version costs a full run.
+    pipe = leer(raiz / "pipeline.py")
+    faltan_pipe = [s for s in ('VERSION = "3.39.6"', "--embeddings-proveedor",
+                               "--definiciones", "EMB_PROVEEDORES")
+                   if s not in pipe]
+    inf.linea("error" if faltan_pipe else "ok",
+              "pipeline_mal" if faltan_pipe else "pipeline_ok",
+              **({"x": ", ".join(faltan_pipe)} if faltan_pipe else {}))
+    main_py = leer(raiz / "main.py")
+    faltan_emb = [s for s in ("PROVEEDORES_EMB", "--embeddings-proveedor",
+                              "--embeddings-modelo", "EMBEDDINGS_API_KEY",
+                              "password=True", "emb_clave_input")
+                  if s not in main_py]
+    if "--embeddings-api-key" in main_py:
+        faltan_emb.append("clave por argv / key via argv")
+    inf.linea("error" if faltan_emb else "ok",
+              "emb_mal" if faltan_emb else "emb_ok",
+              **({"x": ", ".join(faltan_emb)} if faltan_emb else {}))
 
     manifiesto = raiz / "MANIFIESTO_SHA256.txt"
     if manifiesto.is_file():

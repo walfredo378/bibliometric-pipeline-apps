@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Lanzador Android del pipeline bibliométrico v3.39.3.
-Android launcher for the bibliometric pipeline v3.39.3.
+Lanzador Android del pipeline bibliométrico v3.39.6.
+Android launcher for the bibliometric pipeline v3.39.6.
 
 La interfaz es Kivy, responsive y con selector ES / EN / bilingüe en vivo.
 El análisis se ejecuta en un hilo llamando a pipeline.py con los mismos
@@ -81,9 +81,32 @@ TEXTOS = {
     "cerrar": ("Cerrar", "Close"),
     "extra": ("Opciones avanzadas (argumentos CLI del pipeline, opcional; ej.: --cluster-k 5):",
               "Advanced options (pipeline CLI arguments, optional; e.g. --cluster-k 5):"),
+    "definiciones": ("Definiciones del concepto (opcional, una por línea; [es]/[en] al inicio):",
+                      "Concept definitions (optional, one per line; [es]/[en] prefix):"),
+    "emb_proveedor": ("Embeddings · proveedor (auto = defecto del pipeline):",
+                      "Embeddings · provider (auto = pipeline default):"),
+    "emb_modelo": ("Embeddings · modelo (opcional; vacío = modelo del proveedor):",
+                   "Embeddings · model (optional; empty = provider model):"),
+    "emb_pais": ("Embeddings · país ISO de 2 letras (opcional; ej. CU):",
+                 "Embeddings · 2-letter ISO country (optional; e.g. CU):"),
+    "emb_clave": ("Clave API de embeddings (opcional, enmascarada, no se guarda):",
+                  "Embeddings API key (optional, masked, not saved):"),
+    "nota_emb": ("Nota embeddings: selector simple (sin ventana por país ni prueba de conexión de escritorio). Ollama/LM Studio apuntan a localhost = este dispositivo; para un servidor en tu red usa Opciones avanzadas (--embeddings-ollama-url). Sin vía disponible, el pipeline degrada a TF-IDF y lo declara.",
+                 "Embeddings note: simple selector (no desktop country window or connection test). Ollama/LM Studio point to localhost = this device; for a server on your network use Advanced options (--embeddings-ollama-url). With no route available, the pipeline falls back to TF-IDF and states it."),
     "nota_clustering": ("Nota móvil: sin scikit-learn se omiten clustering/KMeans/MDS; el pipeline lo declara en el informe.",
                         "Mobile note: without scikit-learn, clustering/KMeans/MDS are skipped; the pipeline states this in the report."),
 }
+
+# Proveedores de embeddings (v3.39.6): selector simple móvil. La ventana
+# completa por país de escritorio degrada aquí a proveedor/modelo/país/
+# clave enmascarada; la clave va por EMBEDDINGS_API_KEY, nunca por argv
+# ni se guarda. "auto" = defecto del pipeline; "ninguno" = sin densos.
+# Embeddings providers (v3.39.6): simple mobile selector. The full
+# desktop country window degrades here to provider/model/country/masked
+# key; the key travels via EMBEDDINGS_API_KEY, never argv, never saved.
+PROVEEDORES_EMB = ["auto", "ninguno", "ollama", "lmstudio", "openai",
+                   "gemini", "mistral", "cohere", "voyage", "jina",
+                   "together", "openrouter", "huggingface", "personalizado"]
 
 
 def texto(clave, idioma="bilingue"):
@@ -97,7 +120,9 @@ def texto(clave, idioma="bilingue"):
 
 
 def construir_argumentos(url="", archivo="", idioma="bilingue", modo="csv",
-                         descargar_pdfs=True, correo="", salida="", extra=""):
+                         descargar_pdfs=True, correo="", salida="", extra="",
+                         emb_proveedor="auto", emb_modelo="", emb_pais="",
+                         definiciones=""):
     """Argumentos CLI del pipeline. Las claves API no van aquí."""
     args = []
     archivo = (archivo or "").strip()
@@ -114,6 +139,19 @@ def construir_argumentos(url="", archivo="", idioma="bilingue", modo="csv",
         args += ["--pdf-email", correo.strip()]
     if salida:
         args += ["--output", salida]
+    prov = (emb_proveedor or "auto").strip().lower()
+    if prov == "ninguno":
+        args += ["--embeddings", "ninguno"]
+    elif prov in PROVEEDORES_EMB and prov != "auto":
+        args += ["--embeddings-proveedor", prov]
+    if (emb_modelo or "").strip():
+        args += ["--embeddings-modelo", emb_modelo.strip()]
+    pais = (emb_pais or "").strip().upper()
+    if len(pais) == 2 and pais.isalpha():
+        args += ["--embeddings-pais", pais]
+    for linea in (definiciones or "").splitlines():
+        if linea.strip():
+            args += ["--definicion", linea.strip()]
     if (extra or "").strip():
         import shlex
         args += shlex.split(extra.strip())
@@ -223,6 +261,7 @@ try:
     from kivy.uix.label import Label
     from kivy.uix.popup import Popup
     from kivy.uix.scrollview import ScrollView
+    from kivy.uix.spinner import Spinner
     from kivy.uix.textinput import TextInput
     KIVY_OK = True
 except Exception:  # permite importar las funciones puras en pruebas de escritorio
@@ -313,6 +352,29 @@ if KIVY_OK:
             self._etiqueta_en(fila_pdf, "descargar", alto=46)
             caja.add_widget(fila_pdf)
 
+            self._etiqueta(caja, "definiciones", alto=40)
+            self.definiciones_input = TextInput(multiline=True, size_hint_y=None,
+                                                height=dp(72), font_size=sp(14))
+            caja.add_widget(self.definiciones_input)
+            self._etiqueta(caja, "emb_proveedor", alto=40)
+            self.emb_proveedor_spinner = Spinner(
+                text="auto", values=PROVEEDORES_EMB, size_hint_y=None,
+                height=dp(46), font_size=sp(15))
+            caja.add_widget(self.emb_proveedor_spinner)
+            self._etiqueta(caja, "emb_modelo", alto=40)
+            self.emb_modelo_input = TextInput(multiline=False, size_hint_y=None,
+                                              height=dp(46), font_size=sp(15))
+            caja.add_widget(self.emb_modelo_input)
+            self._etiqueta(caja, "emb_pais", alto=40)
+            self.emb_pais_input = TextInput(multiline=False, size_hint_y=None,
+                                            height=dp(46), font_size=sp(15))
+            caja.add_widget(self.emb_pais_input)
+            self._etiqueta(caja, "emb_clave", alto=40)
+            self.emb_clave_input = TextInput(
+                multiline=False, password=True, size_hint_y=None,
+                height=dp(46), font_size=sp(15))
+            caja.add_widget(self.emb_clave_input)
+            self._etiqueta(caja, "nota_emb", alto=76)
             self._etiqueta(caja, "extra", alto=40)
             self.extra_input = TextInput(multiline=True, size_hint_y=None,
                                          height=dp(64), font_size=sp(14))
@@ -418,6 +480,10 @@ if KIVY_OK:
             self.archivo_input.text = str(self._ajustes.get("archivo", ""))
             self.correo_input.text = str(self._ajustes.get("correo", ""))
             self.pdf_check.active = bool(self._ajustes.get("descargar_pdfs", True))
+            if self._ajustes.get("emb_proveedor") in PROVEEDORES_EMB:
+                self.emb_proveedor_spinner.text = self._ajustes["emb_proveedor"]
+            self.emb_modelo_input.text = str(self._ajustes.get("emb_modelo", ""))
+            self.emb_pais_input.text = str(self._ajustes.get("emb_pais", ""))
 
         def _guardar_ajustes(self):
             if not hasattr(self, "url_input"):
@@ -429,6 +495,10 @@ if KIVY_OK:
                 "archivo": self.archivo_input.text.strip(),
                 "correo": self.correo_input.text.strip(),
                 "descargar_pdfs": bool(self.pdf_check.active),
+                # Embeddings sin la clave / embeddings without the key
+                "emb_proveedor": self.emb_proveedor_spinner.text,
+                "emb_modelo": self.emb_modelo_input.text.strip(),
+                "emb_pais": self.emb_pais_input.text.strip(),
             }
             try:
                 with open(self._ruta_ajustes(), "w", encoding="utf-8") as f:
@@ -566,7 +636,11 @@ if KIVY_OK:
                 url=url, archivo=archivo, idioma=self.idioma, modo=self.modo,
                 descargar_pdfs=bool(self.pdf_check.active),
                 correo=self.correo_input.text, salida=salida,
-                extra=self.extra_input.text)
+                extra=self.extra_input.text,
+                emb_proveedor=self.emb_proveedor_spinner.text,
+                emb_modelo=self.emb_modelo_input.text,
+                emb_pais=self.emb_pais_input.text,
+                definiciones=self.definiciones_input.text)
             self._ejecutar(args, salida)
 
         def _lanzar_selftest(self, *_args):
@@ -601,7 +675,8 @@ if KIVY_OK:
             cwd_anterior = os.getcwd()
             entorno_anterior = {
                 clave: os.environ.get(clave)
-                for clave in ("OPENALEX_API_KEY", "ALTMETRIC_KEY", "BIBLIO_MAILTO")
+                for clave in ("OPENALEX_API_KEY", "ALTMETRIC_KEY", "BIBLIO_MAILTO",
+                              "EMBEDDINGS_API_KEY")
             }
             try:
                 clave_oa = self.clave_openalex_input.text.strip()
@@ -611,6 +686,9 @@ if KIVY_OK:
                     os.environ["OPENALEX_API_KEY"] = clave_oa
                 if clave_alt:
                     os.environ["ALTMETRIC_KEY"] = clave_alt
+                clave_emb = self.emb_clave_input.text.strip()
+                if clave_emb:
+                    os.environ["EMBEDDINGS_API_KEY"] = clave_emb
                 if correo:
                     os.environ["BIBLIO_MAILTO"] = correo
                 os.chdir(self.work_dir)

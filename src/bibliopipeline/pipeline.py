@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-bibliometric_pipeline_v3.py  ·  v3.39.3 (WORD LINEAL + DEDUP DOI TRAS ENRIQUECIMIENTO; ver bloque v3.39.3) · v3.39.2 (DESEMPATE DETERMINISTA: rankings reproducibles entre ejecuciones; ver bloque v3.39.2) · v3.39.1 (RECONCILIACIÓN PARA PUBLICACIÓN: Altmetric con clave, OpenAlex funders/awards sin mailto, scroll horizontal, registro espaciado, hojas Excel ≤31, selftest consciente de opcionales; ver bloque v3.39.1) · v3.39.0 (CORRECCIÓN BILINGÜE TOTAL DE LA INTERFAZ · inglés ENCIMA y español DEBAJO en modo bilingüe, inglés COMPLETO en modo inglés en TODAS las pantallas · mantengo íntegras las correcciones v3.38.0)
+bibliometric_pipeline_v3.py  ·  v3.39.6 (VARIAS DEFINICIONES CON COMPARATIVA CON EL MODELO POR DEFINICIÓN Y ENTRE DEFINICIONES; ver bloque v3.39.6) · v3.39.5 (CATÁLOGO DE PROVEEDORES LLM DE EMBEDDINGS + VENTANA DE SELECCIÓN POR PAÍS) · v3.39.4 (EMBEDDINGS DENSOS OLLAMA/API) · v3.39.3 (WORD LINEAL + DEDUP DOI TRAS ENRIQUECIMIENTO; ver bloque v3.39.3) · v3.39.2 (DESEMPATE DETERMINISTA: rankings reproducibles entre ejecuciones; ver bloque v3.39.2) · v3.39.1 (RECONCILIACIÓN PARA PUBLICACIÓN: Altmetric con clave, OpenAlex funders/awards sin mailto, scroll horizontal, registro espaciado, hojas Excel ≤31, selftest consciente de opcionales; ver bloque v3.39.1) · v3.39.0 (CORRECCIÓN BILINGÜE TOTAL DE LA INTERFAZ · inglés ENCIMA y español DEBAJO en modo bilingüe, inglés COMPLETO en modo inglés en TODAS las pantallas · mantengo íntegras las correcciones v3.38.0)
 
 >>> v3.39.2: DESEMPATE DETERMINISTA 21-12-2026 (ver bloque siguiente) <<<
 >>> v3.39.1: RECONCILIACIÓN PARA PUBLICACIÓN 20-12-2026 (ver bloque siguiente) <<<
@@ -13,6 +13,36 @@ bibliometric_pipeline_v3.py  ·  v3.39.3 (WORD LINEAL + DEDUP DOI TRAS ENRIQUECI
 >>> v3.34.0: CORRECCIÓN DEL PROMPT PROMPT_correccion_v3.34.0 (ver bloque siguiente) <<<
 >>> v3.33.0: AUDITORÍA EN VIVO APLICADA (ver bloque siguiente; PROMPT_correccion_v3.33) <<<
 
+v3.39.5 (PROVEEDORES LLM DE EMBEDDINGS · 22-12-2026 · sobre v3.39.4 SIN ELIMINAR FUNCIONALIDADES;
+a petición del autor: varios LLM por APIKEY, los usuales y los gratuitos, con ventana de selección)
+  · FIX-V395-01 (catálogo): Ollama y LM Studio locales gratis + OpenAI, Gemini, Mistral, Cohere,
+    Voyage, Jina, Together, OpenRouter, Hugging Face y personalizado, con nivel gratis/freemium/
+    pago y disponibilidad por país documentada o «verificar» (catálogo fechado 2026-12-22).
+  · FIX-V395-02 (clientes por formato real): Gemini batchEmbedContents, Cohere /v2/embed con
+    input_type, Voyage/Jina/Mistral/Together/OpenRouter/LM Studio compatibles con OpenAI y
+    Hugging Face feature-extraction con pooling; clave solo en cabecera, nunca registrada.
+  · FIX-V395-03 (ventana GUI): al marcar «similitud usando LLM» se abre la ventana de selección
+    por país (sin geolocalizar en silencio), proveedor/modelo, clave enmascarada, probar conexión
+    y guardar (sin guardar la clave). CLI: --embeddings-proveedor/-modelo/-pais y
+    --listar-proveedores-embeddings; compatibilidad con --embeddings de la v3.39.4.
+v3.39.4 (EMBEDDINGS DENSOS EN LA SIMILITUD CONCEPTUAL · 22-12-2026 · sobre v3.39.3 SIN ELIMINAR
+FUNCIONALIDADES; a petición del autor: la limitación «la similitud conceptual no incluye embeddings
+con modelos grandes» deja de ser cierta)
+  · FIX-V394-01 (04_Embeddings con modelos grandes): el método 04 ya no depende solo de
+    sentence-transformers local (excluido en las apps de escritorio por torch): vías Ollama local
+    (/api/embed, respaldo /api/embeddings; num_thread=2 por defecto para equipos de 2 núcleos, lotes
+    pequeños y secuenciales) y API online compatible con OpenAI (/v1/embeddings, base URL y modelo
+    configurables, clave por --embeddings-api-key / EMBEDDINGS_API_KEY / OPENAI_API_KEY / campo GUI
+    enmascarado, nunca en registros ni en el manifiesto). Selector --embeddings auto|ollama|api|ninguno
+    (auto: Ollama -> API si hay clave -> sentence-transformers si está instalado -> degradación
+    declarada a coseno TF-IDF con aviso bilingüe una vez, sin romper la corrida).
+  · FIX-V394-02 (salidas visibles): Embeddings_vecinos.csv (5 vecinos más cercanos por documento),
+    Comparativa_TFIDF_embeddings.csv/.png por conjunto (Spearman y Jaccard top-10 entre 02_Cosine y
+    04_Embeddings), columnas Embeddings_via/modelo en la tabla consolidada y declaración en
+    Resumen_similitud.txt de vía, modelo, dimensión, embebidos/total, cobertura y caché.
+  · FIX-V394-03 (privacidad y coste): a la API online solo viajan título+resumen+palabras clave
+    truncados a 8000 caracteres (nunca el texto completo del PDF), con aviso bilingüe; caché por
+    hash de texto+modelo+vía en 12_Similitud_conceptual/cache_embeddings.json para no re-embeber.
 v3.39.3 (WORD LINEAL + DEDUP DOI TRAS ENRIQUECIMIENTO · 21-12-2026 · sobre v3.39.2 SIN ELIMINAR
 NINGUNA FUNCIONALIDAD; ningún valor calculado cambia salvo fusionar duplicados exactos por DOI):
   · FIX-V393-01 (paso 17, Word): _Docx.table usaba row.cells/table.rows de python-docx, que
@@ -1451,7 +1481,7 @@ warnings.showwarning = _showwarning_recogido
 # embeddings por promedio de bloques all-MiniLM-L6-v2 (anti-dilución semántica, C2/C3),
 # clasificación metodológica con \b y confianza + zero-shot opcional (C5), descarga de PDF
 # reforzada por DOI con scraping profundo de landing pages (C7) y B29 vigente por defecto.
-VERSION = "3.39.3"
+VERSION = "3.39.6"
 
 # ---- CORRECCIÓN IA (A): LOGGING ESTÁNDAR ----
 # Todo lo que antes solo aparecía por consola queda registrado en ejecucion.log (INFO) y
@@ -1893,6 +1923,21 @@ _TR_PATRONES = (
     (r"^Embeddings: instale sentence-transformers \(pip install sentence-transformers\) para usarlos; se usa TF-IDF\+LSA\.$", "Embeddings: install sentence-transformers (pip install sentence-transformers) to use them; TF-IDF+LSA is used."),
     (r"^Embeddings: no se pudo cargar «(.+?)» \((.+?)\); se usa TF-IDF\+LSA\.$", "Embeddings: «{0}» could not be loaded ({1}); TF-IDF+LSA is used."),
     (r"^Embeddings: fallo en la codificación por bloques \((.+?)\); se codifica el texto completo\.$", "Embeddings: block encoding failed ({0}); the full text is encoded."),
+    # --- v3.39.4: embeddings densos Ollama/API en la similitud conceptual ---
+    (r"^Embeddings \(04_Embeddings\): vía (.+), modelo «(.+?)», dimensión (.+); (.+) de (.+) documentos embebidos \(cobertura (.+)%\); (.+) desde caché\.$", "Embeddings (04_Embeddings): {0} route, model «{1}», dimension {2}; {3} of {4} documents embedded (coverage {5}%); {6} from cache."),
+    (r"^Embeddings \(04_Embeddings\): Ollama no respondió en (.+) \((.+?)\); se prueba la siguiente vía\.$", "Embeddings (04_Embeddings): Ollama did not respond at {0} ({1}); trying the next route."),
+    (r"^Embeddings \(04_Embeddings\): la API de embeddings falló \((.+?)\); se prueba la siguiente vía\.$", "Embeddings (04_Embeddings): the embeddings API failed ({0}); trying the next route."),
+    (r"^\[AVISO\] Embeddings \(04_Embeddings\): ninguna vía de embeddings densos está disponible \(Ollama local, API con clave o sentence-transformers\); el método 04 usa el coseno TF-IDF como respaldo declarado\. Para embeddings con modelos grandes: instale Ollama y ejecute «ollama pull bge-m3», o indique una clave con --embeddings-api-key / la variable EMBEDDINGS_API_KEY\.$", "[WARNING] Embeddings (04_Embeddings): no dense-embeddings route is available (local Ollama, API with a key, or sentence-transformers); method 04 uses the TF-IDF cosine as a declared fallback. For large-model embeddings: install Ollama and run «ollama pull bge-m3», or provide a key with --embeddings-api-key / the EMBEDDINGS_API_KEY variable."),
+    (r"^Embeddings \(04_Embeddings\): desactivados con --embeddings ninguno; el método 04 usa el coseno TF-IDF como respaldo declarado\.$", "Embeddings (04_Embeddings): disabled with --embeddings ninguno; method 04 uses the TF-IDF cosine as a declared fallback."),
+    (r"^Embeddings \(04_Embeddings\): PRIVACIDAD: a la API online solo se envían título \+ resumen \+ palabras clave truncados a (.+) caracteres por documento; nunca el texto completo de los PDF\.$", "Embeddings (04_Embeddings): PRIVACY: only title + abstract + keywords truncated to {0} characters per document are sent to the online API; never the full PDF text."),
+    (r"^Embeddings \(04_Embeddings\): embebiendo (.+) textos con Ollama \(modelo «(.+?)», num_thread=(.+), lotes secuenciales de (.+)\)…$", "Embeddings (04_Embeddings): embedding {0} texts with Ollama (model «{1}», num_thread={2}, sequential batches of {3})…"),
+    (r"^Embeddings \(04_Embeddings\): embebiendo (.+) textos con la API \(modelo «(.+?)», lotes de (.+)\); la cuota y el coste son de su plan\.$", "Embeddings (04_Embeddings): embedding {0} texts with the API (model «{1}», batches of {2}); quota and cost belong to your plan."),
+    (r"^Embeddings \(04_Embeddings\): embebiendo (.+) textos con (.+) \(modelo «(.+?)», lotes de (.+)\); la cuota y el coste son de su plan\.$", "Embeddings (04_Embeddings): embedding {0} texts with {1} (model «{2}», batches of {3}); quota and cost belong to your plan."),
+    (r"^Embeddings \(04_Embeddings\): el proveedor (.+) no está disponible según el catálogo para el país (.+); se prueba la siguiente vía\.$", "Embeddings (04_Embeddings): provider {0} is not available per the catalog for country {1}; trying the next route."),
+    (r"^Comparativa TF-IDF vs embeddings \((.+?)\): Spearman=(.+), Jaccard top-10=(.+) \(Comparativa_TFIDF_embeddings\.csv\)\.$", "TF-IDF vs embeddings comparison ({0}): Spearman={1}, top-10 Jaccard={2} (Comparativa_TFIDF_embeddings.csv)."),
+    (r"^Embeddings con el modelo: (.+) definición\(es\) y (.+) documentos únicos a embeber \(la caché se comparte entre definiciones: ningún documento se re-embebe\)\.$", "Model embeddings: {0} definition(s) and {1} unique documents to embed (the cache is shared across definitions: no document is re-embedded)."),
+    (r"^Coste estimado de la API online: (.+) textos \(documentos \+ definiciones\) y unos (.+) caracteres; las llamadas reales dependen del lote del proveedor y de la caché\.$", "Estimated online-API cost: {0} texts (documents + definitions) and about {1} characters; actual calls depend on the provider batch size and the cache."),
+    (r"^Comparativa entre definiciones: (.+) definición\(es\) en Comparativa_entre_definiciones\.csv y Solapamiento_definiciones\.csv\.$", "Comparison across definitions: {0} definition(s) in Comparativa_entre_definiciones.csv and Solapamiento_definiciones.csv."),
     (r"^Clustering: (.+) de (.+) documentos con texto suficiente$", "Clustering: {0} of {1} documents with enough text"),
     (r"^Clustering: k=(.+) \((.+?); silhouette→(.+), CH→(.+), DB→(.+), codo→(.+), BIC→(.+)\)\.$", "Clustering: k={0} ({1}; silhouette→{2}, CH→{3}, DB→{4}, elbow→{5}, BIC→{6})."),
     (r"^Clustering: k=(.+) \((.+)\)\.$", "Clustering: k={0} ({1})."),
@@ -12144,7 +12189,11 @@ DEFAULTS = dict(
     pdf_tiempo_doc=None, pdf_intentos_par=None,                       # v3.22: tope de tiempo POR DOCUMENTO (s o «90,150») e intentos de descarga simultáneos por documento
     motores_alternativos=None, elsevier_key=None,                     # v3.21: buscadores alternativos elegidos (--motores) y clave de la API de Elsevier (ScienceDirect/Scopus)
     # --- v3.6: similitud conceptual (definición + palabras clave del usuario frente a los documentos) ---
-    sim_definicion="", sim_keywords="", sim_model="paraphrase-multilingual-MiniLM-L12-v2", sim_umbral=0.45, sim_solo_pdf=False,   # v3.23: sin PDF se ejecuta APROXIMADA (True = estricto de v3.12). [AUD-37 v3.29] modelo MULTILINGÜE por defecto: FIX-81 hizo multilingüe el método, pero el defecto de Config seguía siendo all-MiniLM-L6-v2 (solo inglés) y las definiciones en ES/PT se embebían mal
+    sim_definicion="", sim_keywords="", sim_model="paraphrase-multilingual-MiniLM-L12-v2", sim_umbral=0.45, sim_solo_pdf=False,
+    # --- v3.39.4 [FIX-V394-01]: embeddings densos del método 04 (Ollama local o API online con clave) ---
+    embeddings_modo="auto", embeddings_ollama_url="http://localhost:11434", embeddings_ollama_modelo="bge-m3",
+    embeddings_api_url="https://api.openai.com/v1", embeddings_api_modelo="text-embedding-3-small",
+    embeddings_api_key=None, embeddings_hilos=2, embeddings_proveedor="", embeddings_modelo="", embeddings_pais="",  # [v3.39.5 FIX-V395-01] catálogo LLM   # v3.23: sin PDF se ejecuta APROXIMADA (True = estricto de v3.12). [AUD-37 v3.29] modelo MULTILINGÜE por defecto: FIX-81 hizo multilingüe el método, pero el defecto de Config seguía siendo all-MiniLM-L6-v2 (solo inglés) y las definiciones en ES/PT se embebían mal
     # --- v3.19: PDF del usuario → CSV; cribado con metadatos CSV o con los PDF; descarga optimizada (>90 %) ---
     pdf_inputs=None, pdf_recursivo=True, pdf_resolver=True,          # PDF/carpetas aportados por el usuario (se leen y se integran en el corpus único)
     cribado_fuente=None,                                              # None = preguntar (GUI/consola) o «csv»; «csv» = metadatos; «pdf» = contenido de los PDF
@@ -23493,7 +23542,7 @@ except ImportError:
 
 SIM_METODOS = ("01_Keywords", "02_Cosine", "03_TFIDF", "04_Embeddings", "05_Semantic", "06_CrossEncoder")
 SIM_TITULOS = {"01_Keywords": "Palabras clave (Jaccard)", "02_Cosine": "Coseno TF-IDF (1-2 palabras)",
-               "03_TFIDF": "TF-IDF crudo normalizado", "04_Embeddings": "Embeddings semánticos (sentence-transformers)",
+               "03_TFIDF": "TF-IDF crudo normalizado", "04_Embeddings": "Embeddings densos (Ollama / API / sentence-transformers)",
                "05_Semantic": "Semántico LSA (SVD sobre TF-IDF)", "06_CrossEncoder": "Cross-encoder aproximado (n-gramas 1-3)"}
 # Clasificación cualitativa de un score (idéntica a Config.SimClass del V14)
 SIM_CLASES = ((0.80, "Muy Alta", "Coincidencia conceptual excepcional."),
@@ -23570,6 +23619,523 @@ def _sim_texto_doc(doc, pdf_map=None, fitz_ok=True):
     return f"{doc.get('titulo', '')}. {'; '.join(doc.get('keywords') or [])}".strip(), "Título y palabras clave"
 
 
+
+# ============================================================================
+# v3.39.4 [FIX-V394-01/02/03]: EMBEDDINGS DENSOS CON MODELOS GRANDES para el método 04_Embeddings.
+# Vías, en orden con --embeddings auto: (1) Ollama local (/api/embed; respaldo /api/embeddings),
+# secuencial, lotes pequeños y num_thread configurable (defecto 2: equipos de 2 núcleos);
+# (2) API online compatible con OpenAI (/v1/embeddings) con clave del usuario (CLI/entorno/GUI,
+# nunca registrada); (3) sentence-transformers local si está instalado; (4) degradación declarada
+# al coseno TF-IDF. Texto embebido: título + resumen + palabras clave, truncado a _EMB_MAX_CHARS;
+# a la API online NUNCA viaja el texto completo de los PDF. Caché por hash de texto+modelo+vía.
+_EMB_MAX_CHARS = 8000
+_EMB_LOTE_OLLAMA = 8
+_EMB_LOTE_API = 32
+_EMB_AVISO_DADO = {"degradado": False, "privacidad": False}
+
+
+def _emb_texto_doc(doc):
+    """Texto a embeber de un documento: título + resumen + palabras clave (sin texto completo PDF)."""
+    t = f"{doc.get('titulo', '')}. {doc.get('resumen') or ''}. {'; '.join(doc.get('keywords') or [])}".strip()
+    return re.sub(r"\s+", " ", t)[:_EMB_MAX_CHARS]
+
+
+def _emb_http_json(url, payload, headers=None, timeout=120):
+    """POST JSON con urllib (sin dependencias nuevas). Devuelve el dict de respuesta."""
+    import urllib.request
+    import urllib.error
+    datos = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=datos, method="POST",
+                                 headers={"Content-Type": "application/json", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        cuerpo = ""
+        try:
+            cuerpo = e.read().decode("utf-8", "ignore")[:200]
+        except Exception:  # noqa: BLE001
+            pass
+        raise RuntimeError(f"HTTP {e.code} {cuerpo}".strip()) from e
+
+
+def _emb_ollama(textos, cfg, log, check):
+    """Embeddings con Ollama local: /api/embed por lotes secuenciales; si el servidor es antiguo
+    (404), respaldo /api/embeddings texto a texto. num_thread acota la CPU del equipo."""
+    base = str(getattr(cfg, "embeddings_ollama_url", "") or os.environ.get("OLLAMA_HOST") or "http://localhost:11434").rstrip("/")
+    if not base.startswith("http"):
+        base = "http://" + base
+    modelo = str(getattr(cfg, "embeddings_ollama_modelo", "") or "bge-m3")
+    hilos = max(1, int(getattr(cfg, "embeddings_hilos", 2) or 2))
+    log(f"Embeddings (04_Embeddings): embebiendo {len(textos)} textos con Ollama (modelo «{modelo}», num_thread={hilos}, lotes secuenciales de {_EMB_LOTE_OLLAMA})…", "info")
+    vectores = []
+    for i in range(0, len(textos), _EMB_LOTE_OLLAMA):
+        check()
+        lote = textos[i:i + _EMB_LOTE_OLLAMA]
+        try:
+            resp = _emb_http_json(base + "/api/embed",
+                                  {"model": modelo, "input": lote, "options": {"num_thread": hilos}})
+            embs = resp.get("embeddings") or []
+            if len(embs) != len(lote):
+                raise RuntimeError("respuesta de Ollama sin un vector por texto")
+            vectores.extend(embs)
+        except RuntimeError as e:
+            if "HTTP 404" not in str(e):
+                raise
+            for t in lote:   # Ollama antiguo: un texto por petición
+                check()
+                resp = _emb_http_json(base + "/api/embeddings",
+                                      {"model": modelo, "prompt": t, "options": {"num_thread": hilos}})
+                if not resp.get("embedding"):
+                    raise RuntimeError("respuesta de Ollama sin vector")
+                vectores.append(resp["embedding"])
+    return vectores, modelo
+
+
+def _emb_api(textos, cfg, log, check):
+    """Embeddings con API online compatible con OpenAI (/v1/embeddings). La clave va solo en la
+    cabecera Authorization: nunca en la URL, el registro ni el manifiesto."""
+    base = str(getattr(cfg, "embeddings_api_url", "") or "https://api.openai.com/v1").rstrip("/")
+    modelo = str(getattr(cfg, "embeddings_api_modelo", "") or "text-embedding-3-small")
+    clave = (str(getattr(cfg, "embeddings_api_key", "") or "").strip()
+             or os.environ.get("EMBEDDINGS_API_KEY", "").strip()
+             or os.environ.get("OPENAI_API_KEY", "").strip())
+    if not clave:
+        raise RuntimeError("sin clave de API de embeddings")
+    if not _EMB_AVISO_DADO["privacidad"]:
+        _EMB_AVISO_DADO["privacidad"] = True
+        log(f"Embeddings (04_Embeddings): PRIVACIDAD: a la API online solo se envían título + resumen + palabras clave truncados a {_EMB_MAX_CHARS} caracteres por documento; nunca el texto completo de los PDF.", "warning")
+    log(f"Embeddings (04_Embeddings): embebiendo {len(textos)} textos con la API (modelo «{modelo}», lotes de {_EMB_LOTE_API}); la cuota y el coste son de su plan.", "info")
+    vectores = []
+    for i in range(0, len(textos), _EMB_LOTE_API):
+        check()
+        lote = textos[i:i + _EMB_LOTE_API]
+        resp = _emb_http_json(base + "/embeddings", {"model": modelo, "input": lote},
+                              headers={"Authorization": "Bearer " + clave})
+        datos = sorted(resp.get("data") or [], key=lambda d: d.get("index", 0))
+        if len(datos) != len(lote) or any(not d.get("embedding") for d in datos):
+            raise RuntimeError("respuesta de la API sin un vector por texto")
+        vectores.extend(d["embedding"] for d in datos)
+    return vectores, modelo
+
+
+# ============================================================================
+# v3.39.5 [FIX-V395-01]: CATÁLOGO DE PROVEEDORES DE EMBEDDINGS (LLM) para 04_Embeddings.
+# Locales gratis (Ollama, LM Studio) + online usuales y con nivel gratuito/freemium.
+# «nivel» y «nota» fechados a 2026-12-22: los niveles gratuitos y la disponibilidad por
+# país CAMBIAN; verificar siempre en el sitio del proveedor. «excluidos» solo recoge
+# restricciones regionales documentadas de forma fiable (listas oficiales de países
+# soportados de OpenAI y Google, leídas 2026-12); en el resto, «verificar» y NO se filtra.
+_EMB_FECHA_CATALOGO = "2026-12-22"
+_EMB_EXCL_US = ("CU", "IR", "KP", "SY", "RU", "BY", "CN", "HK", "MO")
+EMB_PROVEEDORES = {
+    "ollama": dict(nombre="Ollama", tipo="local", formato="ollama", base="http://localhost:11434",
+                   modelo="bge-m3", modelos=["bge-m3", "nomic-embed-text", "qwen3-embedding", "mxbai-embed-large"],
+                   env="", nivel="gratis", excluidos=(),
+                   nota_es="Local y gratis; descargue el modelo con «ollama pull bge-m3».",
+                   nota_en="Local and free; pull the model with «ollama pull bge-m3»."),
+    "lmstudio": dict(nombre="LM Studio", tipo="local", formato="openai", base="http://localhost:1234/v1",
+                     modelo="text-embedding-nomic-embed-text-v1.5",
+                     modelos=["text-embedding-nomic-embed-text-v1.5", "text-embedding-bge-m3"],
+                     env="", nivel="gratis", excluidos=(),
+                     nota_es="Local y gratis; arranque el servidor local de LM Studio y cargue un modelo de embeddings.",
+                     nota_en="Local and free; start the LM Studio local server and load an embedding model."),
+    "openai": dict(nombre="OpenAI", tipo="online", formato="openai", base="https://api.openai.com/v1",
+                   modelo="text-embedding-3-small", modelos=["text-embedding-3-small", "text-embedding-3-large"],
+                   env="OPENAI_API_KEY", nivel="pago", excluidos=_EMB_EXCL_US + ("VE",),
+                   nota_es="De pago por uso. Cuba y otros países no figuran en su lista oficial de países soportados (2026-12): verificar.",
+                   nota_en="Pay as you go. Cuba and other countries are absent from its official supported-countries list (2026-12): verify."),
+    "gemini": dict(nombre="Google Gemini", tipo="online", formato="gemini",
+                   base="https://generativelanguage.googleapis.com/v1beta",
+                   modelo="gemini-embedding-001", modelos=["gemini-embedding-001", "gemini-embedding-2"],
+                   env="GEMINI_API_KEY", nivel="freemium", excluidos=_EMB_EXCL_US,
+                   nota_es="Nivel gratuito con cuota en AI Studio (2026-12); en el nivel gratuito Google puede usar los datos para mejorar sus productos. Cuba no figura en los países soportados: verificar.",
+                   nota_en="Free tier with quota in AI Studio (2026-12); on the free tier Google may use data to improve its products. Cuba is not among supported countries: verify."),
+    "mistral": dict(nombre="Mistral AI", tipo="online", formato="openai", base="https://api.mistral.ai/v1",
+                    modelo="mistral-embed", modelos=["mistral-embed"], env="MISTRAL_API_KEY",
+                    nivel="freemium", excluidos=(),
+                    nota_es="Plan gratuito limitado en La Plateforme (2026-12): verificar cuota y país.",
+                    nota_en="Limited free plan on La Plateforme (2026-12): verify quota and country."),
+    "cohere": dict(nombre="Cohere", tipo="online", formato="cohere", base="https://api.cohere.com",
+                   modelo="embed-multilingual-v3.0", modelos=["embed-multilingual-v3.0", "embed-english-v3.0"],
+                   env="COHERE_API_KEY", nivel="freemium", excluidos=(),
+                   nota_es="Clave trial gratuita con límite mensual, no para producción/comercial (2026-12): verificar país.",
+                   nota_en="Free trial key with a monthly cap, not for production/commercial use (2026-12): verify country."),
+    "voyage": dict(nombre="Voyage AI", tipo="online", formato="voyage", base="https://api.voyageai.com/v1",
+                   modelo="voyage-3.5", modelos=["voyage-3.5", "voyage-3-large", "voyage-multilingual-2"],
+                   env="VOYAGE_API_KEY", nivel="freemium", excluidos=(),
+                   nota_es="Tokens gratuitos por cuenta en modelos actuales, con límite de velocidad sin tarjeta (2026-12): verificar país.",
+                   nota_en="Free tokens per account on current models, rate-limited without a card (2026-12): verify country."),
+    "jina": dict(nombre="Jina AI", tipo="online", formato="openai", base="https://api.jina.ai/v1",
+                 modelo="jina-embeddings-v3", modelos=["jina-embeddings-v3", "jina-embeddings-v4"],
+                 env="JINA_API_KEY", nivel="freemium", excluidos=(),
+                 nota_es="Tokens gratuitos con la clave nueva, uso no comercial en el tramo gratis (2026-12): verificar país.",
+                 nota_en="Free tokens with a new key, non-commercial use on the free tranche (2026-12): verify country."),
+    "together": dict(nombre="Together AI", tipo="online", formato="openai", base="https://api.together.xyz/v1",
+                     modelo="BAAI/bge-large-en-v1.5", modelos=["BAAI/bge-large-en-v1.5", "intfloat/multilingual-e5-large-instruct"],
+                     env="TOGETHER_API_KEY", nivel="pago", excluidos=(),
+                     nota_es="De pago por uso (puede haber créditos de bienvenida): verificar país.",
+                     nota_en="Pay as you go (welcome credits may apply): verify country."),
+    "openrouter": dict(nombre="OpenRouter", tipo="online", formato="openai", base="https://openrouter.ai/api/v1",
+                       modelo="openai/text-embedding-3-small", modelos=["openai/text-embedding-3-small"],
+                       env="OPENROUTER_API_KEY", nivel="pago", excluidos=(),
+                       nota_es="Agregador de pago; la disponibilidad de embeddings depende del modelo enrutado: verificar país y modelo.",
+                       nota_en="Paid aggregator; embeddings availability depends on the routed model: verify country and model."),
+    "huggingface": dict(nombre="Hugging Face Inference", tipo="online", formato="huggingface",
+                        base="https://router.huggingface.co/hf-inference/models",
+                        modelo="BAAI/bge-m3", modelos=["BAAI/bge-m3", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"],
+                        env="HF_TOKEN", nivel="freemium", excluidos=(),
+                        nota_es="Cuota gratuita mensual de Inference Providers con token (2026-12): verificar país y modelo.",
+                        nota_en="Monthly free Inference Providers quota with a token (2026-12): verify country and model."),
+    "personalizado": dict(nombre="Personalizado / Custom", tipo="online", formato="openai", base="",
+                          modelo="", modelos=[], env="EMBEDDINGS_API_KEY", nivel="verificar", excluidos=(),
+                          nota_es="Cualquier API compatible con OpenAI (/embeddings): indique base URL, modelo y clave.",
+                          nota_en="Any OpenAI-compatible API (/embeddings): provide base URL, model and key."),
+}
+
+# [v3.39.5 FIX-V395-04] URL oficial para crear la APIKEY de cada proveedor online.
+_EMB_URL_CLAVE = {
+    "openai": "https://platform.openai.com/api-keys",
+    "gemini": "https://aistudio.google.com/apikey",
+    "mistral": "https://console.mistral.ai/api-keys",
+    "cohere": "https://dashboard.cohere.com/api-keys",
+    "voyage": "https://dashboard.voyageai.com/api-keys",
+    "jina": "https://jina.ai/api-dashboard/key-manager",
+    "together": "https://api.together.ai/settings/api-keys",
+    "openrouter": "https://openrouter.ai/settings/keys",
+    "huggingface": "https://huggingface.co/settings/tokens",
+}
+for _k, _p in EMB_PROVEEDORES.items():
+    _p["url_clave"] = _EMB_URL_CLAVE.get(_k, "")
+
+# [v3.39.5 FIX-V395-05] recomendación de modelo local según hardware y n.º de documentos.
+# Velocidades ORIENTATIVAS (documentos/min en CPU modesta, título+resumen): estimación declarada.
+_EMB_MODELOS_LOCALES = [
+    dict(modelo="nomic-embed-text", dim=768, gb=0.3, docs_min=240, multilingue=False),
+    dict(modelo="bge-m3", dim=1024, gb=1.2, docs_min=90, multilingue=True),
+    dict(modelo="mxbai-embed-large", dim=1024, gb=0.7, docs_min=150, multilingue=False),
+    dict(modelo="qwen3-embedding", dim=2560, gb=4.7, docs_min=25, multilingue=True),
+]
+
+
+def _emb_hardware():
+    """Núcleos, RAM (GB) y GPU NVIDIA si se detecta sin dependencias pesadas."""
+    nucleos = os.cpu_count() or 2
+    ram = 0.0
+    try:
+        for linea in Path("/proc/meminfo").read_text().splitlines():
+            if linea.startswith("MemTotal:"):
+                ram = int(linea.split()[1]) / 1048576.0
+                break
+    except OSError:
+        try:
+            ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
+        except (ValueError, OSError, AttributeError):
+            ram = 0.0
+    gpu = ""
+    try:
+        import shutil as _sh, subprocess as _sp
+        if _sh.which("nvidia-smi"):
+            gpu = _sp.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+                          capture_output=True, text=True, timeout=5).stdout.strip().splitlines()[0]
+    except Exception:  # noqa: BLE001
+        gpu = ""
+    return dict(nucleos=nucleos, ram_gb=round(ram, 1), gpu=gpu)
+
+
+def _emb_recomendar_local(n_documentos=1000, hardware=None):
+    """Modelo local recomendado: corpus grande o equipo modesto -> ligero; pocos documentos
+    y equipo capaz -> mayor multilingüe. Devuelve dict con el porqué bilingüe y tiempo estimado."""
+    hw = hardware or _emb_hardware()
+    n = max(1, int(n_documentos or 1000))
+    factor = max(0.5, min(4.0, hw["nucleos"] / 2.0)) * (3.0 if hw.get("gpu") else 1.0)
+    candidatos = [m for m in _EMB_MODELOS_LOCALES if not hw["ram_gb"] or m["gb"] * 2.5 <= hw["ram_gb"]]
+    if not candidatos:
+        candidatos = [_EMB_MODELOS_LOCALES[0]]
+    if n >= 3000 or hw["nucleos"] <= 2 and n >= 1500:
+        elegido = min(candidatos, key=lambda m: m["gb"])
+        razon_es, razon_en = "corpus grande/equipo modesto: modelo ligero", "large corpus/modest machine: light model"
+    elif n <= 800 and (hw["nucleos"] >= 4 or hw.get("gpu")):
+        multi = [m for m in candidatos if m["multilingue"]]
+        elegido = max(multi or candidatos, key=lambda m: m["dim"])
+        razon_es, razon_en = "pocos documentos y equipo capaz: modelo mayor multilingüe", "few documents and capable machine: larger multilingual model"
+    else:
+        multi = [m for m in candidatos if m["multilingue"]]
+        elegido = multi[0] if multi else candidatos[0]
+        razon_es, razon_en = "equilibrio calidad/velocidad multilingüe", "multilingual quality/speed balance"
+    minutos = n / max(elegido["docs_min"] * factor, 1.0)
+    return dict(modelo=elegido["modelo"], dim=elegido["dim"], gb=elegido["gb"], hardware=hw,
+                n_documentos=n, minutos_estimados=round(minutos, 1),
+                comando=f"ollama pull {elegido['modelo']}",
+                porque_es=(f"Hardware: {hw['nucleos']} núcleos, {hw['ram_gb']} GB RAM"
+                           + (f", GPU {hw['gpu']}" if hw.get("gpu") else ", sin GPU detectada")
+                           + f"; {n} documentos -> {elegido['modelo']} ({razon_es}); "
+                           f"tiempo estimado orientativo {minutos:.0f} min; descárguelo con «ollama pull {elegido['modelo']}»."),
+                porque_en=(f"Hardware: {hw['nucleos']} cores, {hw['ram_gb']} GB RAM"
+                           + (f", GPU {hw['gpu']}" if hw.get("gpu") else ", no GPU detected")
+                           + f"; {n} documents -> {elegido['modelo']} ({razon_en}); "
+                           f"rough estimated time {minutos:.0f} min; pull it with «ollama pull {elegido['modelo']}»."))
+
+EMB_PAISES = [("", "Sin filtrar / No filter"), ("CU", "Cuba (CU)"), ("ES", "España / Spain (ES)"),
+              ("MX", "México (MX)"), ("AR", "Argentina (AR)"), ("CO", "Colombia (CO)"),
+              ("CL", "Chile (CL)"), ("PE", "Perú (PE)"), ("VE", "Venezuela (VE)"),
+              ("US", "Estados Unidos / United States (US)"), ("BR", "Brasil / Brazil (BR)"),
+              ("PT", "Portugal (PT)"), ("FR", "Francia / France (FR)"), ("DE", "Alemania / Germany (DE)")]
+
+
+def _emb_proveedores_para_pais(pais):
+    """Proveedores disponibles para un país ISO: locales siempre; online excluidos solo si la
+    restricción está documentada en el catálogo; el resto se marca «verificar»."""
+    pais = str(pais or "").strip().upper()
+    salida = []
+    for clave, p in EMB_PROVEEDORES.items():
+        if pais and pais in p["excluidos"]:
+            continue
+        q = dict(p, id=clave, verificar_pais=bool(pais and p["tipo"] == "online" and not p["excluidos"]))
+        salida.append(q)
+    return salida
+
+
+def _emb_clave_proveedor(cfg, prov):
+    clave = str(getattr(cfg, "embeddings_api_key", "") or "").strip()
+    if clave:
+        return clave
+    for var in ("EMBEDDINGS_API_KEY", prov.get("env") or ""):
+        if var and os.environ.get(var, "").strip():
+            return os.environ[var].strip()
+    return ""
+
+
+def _emb_parse_openai(resp, n):
+    datos = sorted(resp.get("data") or [], key=lambda d: d.get("index", 0))
+    if len(datos) != n or any(not d.get("embedding") for d in datos):
+        raise RuntimeError("respuesta sin un vector por texto / response without one vector per text")
+    return [d["embedding"] for d in datos]
+
+
+def _emb_proveedor(textos, cfg, log, check, prov_id=None):
+    """Embeddings con el proveedor del catálogo, en su formato real (no todo es OpenAI)."""
+    prov_id = str(prov_id or getattr(cfg, "embeddings_proveedor", "") or "").strip().lower()
+    prov = EMB_PROVEEDORES[prov_id]
+    modelo = (str(getattr(cfg, "embeddings_modelo", "") or "").strip()
+              or (str(getattr(cfg, "embeddings_api_modelo", "") or "").strip() if prov_id == "openai" else "")
+              or prov["modelo"])
+    base = (str(getattr(cfg, "embeddings_api_url", "") or "").strip()
+            if prov_id in ("personalizado",) else "") or prov["base"]
+    base = base.rstrip("/")
+    if prov["formato"] == "ollama":
+        return _emb_ollama(textos, cfg, log, check)
+    clave = _emb_clave_proveedor(cfg, prov)
+    if prov["tipo"] == "online" and not clave:
+        raise RuntimeError(f"sin clave para {prov['nombre']}: cree la APIKEY en {prov.get('url_clave') or 'el sitio del proveedor'} y péguela en la ventana o en la variable {prov['env'] or 'EMBEDDINGS_API_KEY'}")
+    if prov["tipo"] == "online" and not _EMB_AVISO_DADO["privacidad"]:
+        _EMB_AVISO_DADO["privacidad"] = True
+        log(f"Embeddings (04_Embeddings): PRIVACIDAD: a la API online solo se envían título + resumen + palabras clave truncados a {_EMB_MAX_CHARS} caracteres por documento; nunca el texto completo de los PDF.", "warning")
+    log(f"Embeddings (04_Embeddings): embebiendo {len(textos)} textos con {prov['nombre']} (modelo «{modelo}», lotes de {_EMB_LOTE_API}); la cuota y el coste son de su plan.", "info")
+    cab = {"Authorization": "Bearer " + clave} if clave else {}
+    vectores = []
+    for i in range(0, len(textos), _EMB_LOTE_API):
+        check()
+        lote = textos[i:i + _EMB_LOTE_API]
+        fmt = prov["formato"]
+        if fmt == "gemini":
+            resp = _emb_http_json(f"{base}/models/{modelo}:batchEmbedContents",
+                                  {"requests": [{"model": f"models/{modelo}",
+                                                 "content": {"parts": [{"text": t}]},
+                                                 "taskType": "RETRIEVAL_DOCUMENT"} for t in lote]},
+                                  headers={"x-goog-api-key": clave})
+            embs = [e.get("values") for e in (resp.get("embeddings") or [])]
+            if len(embs) != len(lote) or any(not e for e in embs):
+                raise RuntimeError("respuesta de Gemini sin un vector por texto")
+            vectores.extend(embs)
+        elif fmt == "cohere":
+            resp = _emb_http_json(base + "/v2/embed",
+                                  {"model": modelo, "texts": lote, "input_type": "search_document",
+                                   "embedding_types": ["float"]}, headers=cab)
+            embs = ((resp.get("embeddings") or {}).get("float")) or []
+            if len(embs) != len(lote) or any(not e for e in embs):
+                raise RuntimeError("respuesta de Cohere sin un vector por texto")
+            vectores.extend(embs)
+        elif fmt == "huggingface":
+            resp = _emb_http_json(f"{base}/{modelo}/pipeline/feature-extraction",
+                                  {"inputs": lote, "options": {"wait_for_model": True}}, headers=cab)
+            if not isinstance(resp, list) or len(resp) != len(lote):
+                raise RuntimeError("respuesta de Hugging Face sin un vector por texto")
+            for v in resp:   # feature-extraction puede devolver tokens x dim: promedio (pooling)
+                if v and isinstance(v[0], list):
+                    dim = len(v[0])
+                    v = [sum(tok[d] for tok in v) / len(v) for d in range(dim)]
+                if not v:
+                    raise RuntimeError("respuesta de Hugging Face sin vector")
+                vectores.append(v)
+        else:   # openai / voyage: POST {base}/embeddings {model, input} -> data[].embedding
+            resp = _emb_http_json(base + "/embeddings", {"model": modelo, "input": lote}, headers=cab)
+            vectores.extend(_emb_parse_openai(resp, len(lote)))
+    return vectores, modelo
+
+
+def _emb_probar_conexion(prov_id, modelo, clave, base_url=""):
+    """Prueba de conexión con un texto corto; devuelve (ok, mensaje_es, mensaje_en). Sin registrar la clave."""
+    cfg = make_config(embeddings_proveedor=prov_id, embeddings_modelo=modelo or "",
+                      embeddings_api_key=clave or None, embeddings_api_url=base_url or "")
+    try:
+        vecs, mod = _emb_proveedor(["prueba de conexión / connection test"], cfg,
+                                   lambda m, l="info": None, lambda: None, prov_id=prov_id)
+        dim = len(vecs[0]) if vecs else 0
+        return True, f"Conexión correcta: {mod}, dimensión {dim}.", f"Connection OK: {mod}, dimension {dim}."
+    except Exception as e:  # noqa: BLE001
+        return False, f"Sin conexión o clave no válida ({type(e).__name__}).", f"No connection or invalid key ({type(e).__name__})."
+
+
+def _emb_catalogo_texto(pais=""):
+    """Catálogo bilingüe para --listar-proveedores-embeddings."""
+    lineas = [f"Proveedores de embeddings (04_Embeddings) · catálogo {_EMB_FECHA_CATALOGO}: niveles gratuitos y países cambian; verificar en el sitio del proveedor.",
+              f"Embeddings providers (04_Embeddings) · catalog {_EMB_FECHA_CATALOGO}: free tiers and countries change; verify on the provider site."]
+    for p in _emb_proveedores_para_pais(pais):
+        lineas.append(f"- {p['id']}: {p['nombre']} [{p['tipo']}/{p['nivel']}] modelo/model {p['modelo'] or '-'}"
+                      f" · clave/key {p['env'] or 'sin clave/no key'} · {p['base']}")
+        lineas.append(f"    ES: {p['nota_es']}")
+        lineas.append(f"    EN: {p['nota_en']}")
+        if p.get("url_clave"):
+            lineas.append(f"    Crear APIKEY / Get API key: {p['url_clave']}")
+    if pais:
+        fuera = [EMB_PROVEEDORES[k]["nombre"] for k in EMB_PROVEEDORES
+                 if str(pais).upper() in EMB_PROVEEDORES[k]["excluidos"]]
+        if fuera:
+            lineas.append(f"No disponibles según catálogo para {str(pais).upper()} / Not available per catalog for {str(pais).upper()}: {', '.join(fuera)}")
+    _rec = _emb_recomendar_local()
+    lineas.append(f"Modelo local recomendado / Recommended local model: {_rec['modelo']}")
+    lineas.append(f"    ES: {_rec['porque_es']}")
+    lineas.append(f"    EN: {_rec['porque_en']}")
+    return "\n".join(lineas)
+
+
+def _emb_cache_cargar(cache_dir):
+    if not cache_dir:
+        return {}
+    try:
+        return json.loads((Path(cache_dir) / "cache_embeddings.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - caché ausente o dañada: se regenera
+        return {}
+
+
+def _emb_cache_guardar(cache_dir, cache):
+    if not cache_dir:
+        return
+    try:
+        _asegurar_carpeta(Path(cache_dir))
+        (Path(cache_dir) / "cache_embeddings.json").write_text(
+            json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass   # la caché es una optimización: nunca tumba la corrida
+
+
+def _emb_obtener(textos, cfg, log=None, check=None, cache_dir=None):
+    """Matriz de embeddings densos (n x dim, filas normalizadas) o (None, info) si ninguna vía
+    responde. info declara vía, modelo, dimensión, embebidos/total, cobertura y aciertos de caché.
+    Con --embeddings ninguno no se intenta ninguna vía (degradación declarada)."""
+    log = log or (lambda m, l="info": None)
+    check = check or (lambda: None)
+    modo = str(getattr(cfg, "embeddings_modo", "auto") or "auto").lower()
+    textos = [re.sub(r"\s+", " ", str(t or ""))[:_EMB_MAX_CHARS] for t in textos]
+    info = {"via": "", "modelo": "", "dim": 0, "n": 0, "total": len(textos), "cache": 0, "modo": modo}
+    if modo == "ninguno" or not textos:
+        if modo == "ninguno" and not _EMB_AVISO_DADO["degradado"]:
+            _EMB_AVISO_DADO["degradado"] = True
+            log("Embeddings (04_Embeddings): desactivados con --embeddings ninguno; el método 04 usa el coseno TF-IDF como respaldo declarado.", "warning")
+        return None, info
+    vias = []
+    prov_id = str(getattr(cfg, "embeddings_proveedor", "") or "").strip().lower()
+    pais = str(getattr(cfg, "embeddings_pais", "") or "").strip().upper()
+    if prov_id and prov_id in EMB_PROVEEDORES and modo != "ninguno":
+        if pais and pais in EMB_PROVEEDORES[prov_id]["excluidos"]:
+            log(f"Embeddings (04_Embeddings): el proveedor {EMB_PROVEEDORES[prov_id]['nombre']} no está disponible según el catálogo para el país {pais}; se prueba la siguiente vía.", "warning")
+        else:
+            vias.append((EMB_PROVEEDORES[prov_id]["nombre"],
+                         lambda t, c, l, ch, _p=prov_id: _emb_proveedor(t, c, l, ch, prov_id=_p)))
+    if modo in ("auto", "ollama") and prov_id != "ollama":
+        vias.append(("Ollama", _emb_ollama))
+    if modo == "auto" and not prov_id:
+        vias.append(("LM Studio", lambda t, c, l, ch: _emb_proveedor(t, c, l, ch, prov_id="lmstudio")))
+    if modo in ("auto", "api") and not prov_id:
+        vias.append(("API", _emb_api))
+    cache = _emb_cache_cargar(cache_dir)
+    for via, fn in vias:
+        modelo_prev = str(getattr(cfg, "embeddings_modelo", "") or getattr(cfg, "embeddings_ollama_modelo" if via == "Ollama" else "embeddings_api_modelo", "") or "")
+        claves = [hashlib.sha256(f"{via}|{modelo_prev}|{t}".encode("utf-8")).hexdigest() for t in textos]
+        faltan = [i for i, k in enumerate(claves) if k not in cache]
+        try:
+            if faltan:
+                nuevos, modelo = fn([textos[i] for i in faltan], cfg, log, check)
+                for i, v in zip(faltan, nuevos):
+                    cache[claves[i]] = [float(x) for x in v]
+                _emb_cache_guardar(cache_dir, cache)
+            else:
+                modelo = modelo_prev
+        except Exception as e:  # noqa: BLE001 - una vía caída prueba la siguiente, no rompe la corrida
+            if via == "Ollama":
+                base = str(getattr(cfg, "embeddings_ollama_url", "") or "http://localhost:11434")
+                log(f"Embeddings (04_Embeddings): Ollama no respondió en {base} ({type(e).__name__}); se prueba la siguiente vía.", "warning")
+            else:
+                log(f"Embeddings (04_Embeddings): la API de embeddings falló ({type(e).__name__}); se prueba la siguiente vía.", "warning")
+            continue
+        M = np.asarray([cache[k] for k in claves], dtype=np.float64)
+        if M.ndim != 2 or M.shape[0] != len(textos) or M.shape[1] == 0:
+            continue
+        normas = np.linalg.norm(M, axis=1, keepdims=True)
+        M = M / np.maximum(normas, 1e-12)
+        info.update(via=via, modelo=modelo, dim=int(M.shape[1]), n=len(textos),
+                    cache=len(textos) - len(faltan))
+        log(f"Embeddings (04_Embeddings): vía {via}, modelo «{modelo}», dimensión {info['dim']}; "
+            f"{info['n']} de {info['total']} documentos embebidos (cobertura {100.0 * info['n'] / max(info['total'], 1):.1f}%); {info['cache']} desde caché.", "success")
+        return M, info
+    return None, info
+
+
+def _emb_spearman(a, b):
+    """Correlación de Spearman sin scipy (rangos medios en empates); None si no es calculable."""
+    a, b = [float(x) for x in a], [float(x) for x in b]
+    if len(a) != len(b) or len(a) < 3:
+        return None
+    def rangos(v):
+        orden = sorted(range(len(v)), key=lambda i: v[i])
+        r = [0.0] * len(v)
+        i = 0
+        while i < len(orden):
+            j = i
+            while j + 1 < len(orden) and v[orden[j + 1]] == v[orden[i]]:
+                j += 1
+            for k in range(i, j + 1):
+                r[orden[k]] = (i + j) / 2.0 + 1.0
+            i = j + 1
+        return r
+    ra, rb = rangos(a), rangos(b)
+    ma, mb = sum(ra) / len(ra), sum(rb) / len(rb)
+    num = sum((x - ma) * (y - mb) for x, y in zip(ra, rb))
+    den = math.sqrt(sum((x - ma) ** 2 for x in ra) * sum((y - mb) ** 2 for y in rb))
+    return num / den if den > 0 else None
+
+
+def _emb_tfidf_coseno(query, corpus):
+    """Coseno TF-IDF en Python puro (respaldo de la comparativa si sklearn no está instalado)."""
+    docs = [_sim_tokens(t) for t in corpus]
+    q = _sim_tokens(query)
+    df = Counter()
+    for d in docs:
+        df.update(d)
+    n = max(len(docs), 1)
+    def vec(terms):
+        return {t: math.log((n + 1) / (df.get(t, 0) + 1)) + 1.0 for t in terms}
+    vq = vec(q)
+    nq = math.sqrt(sum(v * v for v in vq.values())) or 1.0
+    out = []
+    for d in docs:
+        vd = vec(d)
+        nd = math.sqrt(sum(v * v for v in vd.values())) or 1.0
+        out.append(sum(vq[t] * vd.get(t, 0.0) for t in vq) / (nq * nd))
+    return out
+
+
 # ---- los 6 métodos (firma uniforme: (query, corpus, keywords_usuario) -> lista de scores en [0, 1]) ----
 
 def _sim_m_keywords(query, corpus, keywords_usuario):
@@ -23607,13 +24173,22 @@ def _sim_m_tfidf(query, corpus, keywords_usuario):
     return [min(1.0, s / mx) for s in scores]
 
 
-def _sim_m_embeddings(query, corpus, keywords_usuario, model_name="paraphrase-multilingual-MiniLM-L12-v2", log=None):   # [FIX-81 v3.28] multilingüe por defecto (coherente con el clustering)
-    """Método 4 (04_Embeddings): coseno sobre embeddings de sentence-transformers; recae en el método coseno si falta la librería o el modelo."""
+def _sim_m_embeddings(query, corpus, keywords_usuario, model_name="paraphrase-multilingual-MiniLM-L12-v2", log=None,
+                      cfg=None, emb_matrix=None, emb_info=None, cache_dir=None, check=None):
+    """Método 4 (04_Embeddings): coseno sobre embeddings densos de modelos grandes. [v3.39.4] Vías:
+    Ollama local o API online con clave (matriz de documentos precalculada en run_similitud sobre
+    título+resumen+palabras clave); si ninguna responde, sentence-transformers local; si tampoco,
+    degradación declarada al coseno TF-IDF."""
+    if emb_matrix is not None and len(emb_matrix) == len(corpus):
+        qM, _qi = _emb_obtener([query], cfg, log, check, cache_dir)
+        if qM is not None and qM.shape[1] == emb_matrix.shape[1]:
+            return (emb_matrix @ qM[0]).tolist()
     try:
         from sentence_transformers import SentenceTransformer
     except ImportError:
-        if log:
-            log("Método 04_Embeddings: sentence-transformers no está instalado (pip install sentence-transformers); se usa el método coseno como respaldo.", "warning")
+        if log and not _EMB_AVISO_DADO["degradado"]:
+            _EMB_AVISO_DADO["degradado"] = True
+            log("[AVISO] Embeddings (04_Embeddings): ninguna vía de embeddings densos está disponible (Ollama local, API con clave o sentence-transformers); el método 04 usa el coseno TF-IDF como respaldo declarado. Para embeddings con modelos grandes: instale Ollama y ejecute «ollama pull bge-m3», o indique una clave con --embeddings-api-key / la variable EMBEDDINGS_API_KEY.", "warning")
         return _sim_m_coseno(query, corpus, keywords_usuario)
     try:
         model = SentenceTransformer(model_name or "paraphrase-multilingual-MiniLM-L12-v2")
@@ -23779,6 +24354,113 @@ def _sim_idioma_doc(d):
     return _sim_idioma_norm(d.get("idioma") or "")
 
 
+def _sim_cargar_definiciones_fichero(ruta):
+    """[v3.39.6 FIX-V396-01] Lee varias definiciones desde un fichero .txt o .csv.
+    TXT: una definición por línea (etiqueta [es]/[en]… opcional); palabras clave
+    opcionales tras un tabulador o « :: ». CSV: columnas definicion/definition,
+    palabras_clave/keywords e idioma/language (opcionales). Devuelve
+    (texto_definiciones, texto_palabras) listos para _sim_parse_conjuntos."""
+    ruta = Path(ruta)
+    texto = ruta.read_text(encoding="utf-8-sig", errors="replace")
+    defs, pals = [], []
+    if ruta.suffix.lower() == ".csv":
+        import csv as _csv, io as _io
+        filas = list(_csv.DictReader(_io.StringIO(texto)))
+        def _col(f, *nombres):
+            for k, v in f.items():
+                if str(k or "").strip().lower() in nombres and str(v or "").strip():
+                    return str(v).strip()
+            return ""
+        for f in filas:
+            d = _col(f, "definicion", "definición", "definition", "texto", "text")
+            if not d:
+                continue
+            idi = _col(f, "idioma", "language", "lang")
+            defs.append((f"[{idi}] " if idi and not d.startswith("[") else "") + d)
+            pals.append(_col(f, "palabras_clave", "palabras clave", "keywords", "keyword"))
+    else:
+        for linea in texto.splitlines():
+            linea = linea.strip()
+            if not linea or linea.startswith("#"):
+                continue
+            if "\t" in linea:
+                d, k = linea.split("\t", 1)
+            elif " :: " in linea:
+                d, k = linea.split(" :: ", 1)
+            else:
+                d, k = linea, ""
+            defs.append(d.strip()); pals.append(k.strip())
+    if not defs:
+        raise ValueError(f"El fichero de definiciones no contiene ninguna definición: {ruta}")
+    return " || ".join(defs), " || ".join(pals)
+
+
+def _sim_comparativa_entre_definiciones(conjuntos, por_conjunto, docs_ok, outdir, emb_info, umbral, log):
+    """[v3.39.6 FIX-V396-02] Comparativa con el modelo para cada definición, lado a
+    lado, y solapamiento entre definiciones. Escribe en la raíz de la similitud:
+    Comparativa_entre_definiciones.csv/.png y Solapamiento_definiciones.csv."""
+    filas = []
+    for c in conjuntos:
+        pc = por_conjunto.get(c["n"]) or {}
+        sc = pc.get("scores", {})
+        emb = sc.get("04_Embeddings") or []
+        tfidf = sc.get("02_Cosine") or []
+        filas.append({
+            "Definición": c["titulo"], "Idioma": c["idioma"] or "", "Carpeta": c["etiqueta"],
+            "Texto_definición": c["definicion"], "Palabras_clave": "; ".join(c["keywords"]),
+            "Documentos": pc.get("n_sel", 0),
+            "Cobertura_embeddings_%": (round(100.0 * emb_info.get("n", 0) / max(emb_info.get("total", 1), 1), 1)
+                                       if emb else None),
+            "Similitud_media_embeddings": (round(float(np.mean(emb)), 4) if emb else None),
+            "Similitud_máxima_embeddings": (round(float(np.max(emb)), 4) if emb else None),
+            "Relevantes_embeddings_≥umbral": (sum(1 for x in emb if x >= umbral) if emb else None),
+            "Similitud_media_TFIDF": (round(float(np.mean(tfidf)), 4) if tfidf else None),
+            "Spearman_TFIDF_vs_embeddings": pc.get("spearman"),
+            "Jaccard_top10_TFIDF_vs_embeddings": pc.get("jaccard_top10"),
+            "Embeddings_via": emb_info.get("via") or "", "Embeddings_modelo": emb_info.get("modelo") or "",
+            "Dimension": emb_info.get("dim") or None})
+    pd.DataFrame(filas).to_csv(outdir / "Comparativa_entre_definiciones.csv",
+                               index=False, encoding="utf-8-sig")
+    pares = []
+    for i, c1 in enumerate(conjuntos):
+        for c2 in conjuntos[i + 1:]:
+            p1, p2 = por_conjunto.get(c1["n"]) or {}, por_conjunto.get(c2["n"]) or {}
+            def _jac(a, b):
+                return round(len(a & b) / len(a | b), 4) if (a | b) else None
+            pares.append({
+                "Definición_A": c1["titulo"], "Definición_B": c2["titulo"],
+                "Documentos_comunes": len(set(p1.get("sel", [])) & set(p2.get("sel", []))),
+                "Jaccard_documentos": _jac(set(p1.get("sel", [])), set(p2.get("sel", []))),
+                "Jaccard_top10_embeddings": _jac(p1.get("top10_emb", set()), p2.get("top10_emb", set())),
+                "Jaccard_relevantes_embeddings": _jac(p1.get("rel_emb", set()), p2.get("rel_emb", set()))})
+    pd.DataFrame(pares, columns=["Definición_A", "Definición_B", "Documentos_comunes",
+                                 "Jaccard_documentos", "Jaccard_top10_embeddings",
+                                 "Jaccard_relevantes_embeddings"]).to_csv(
+        outdir / "Solapamiento_definiciones.csv", index=False, encoding="utf-8-sig")
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        etiquetas = [f["Definición"] for f in filas]
+        medias = [f["Similitud_media_embeddings"] or 0 for f in filas]
+        medias_t = [f["Similitud_media_TFIDF"] or 0 for f in filas]
+        x = np.arange(len(etiquetas)); ancho = 0.38
+        fig, ax = plt.subplots(figsize=(max(6, 1.6 * len(etiquetas)), 4.5))
+        ax.bar(x - ancho / 2, medias, ancho, label="04_Embeddings", color="#0072B2")
+        ax.bar(x + ancho / 2, medias_t, ancho, label="02_Cosine (TF-IDF)", color="#E69F00")
+        ax.set_xticks(x); ax.set_xticklabels(etiquetas, rotation=20, ha="right")
+        ax.set_ylabel("Similitud media / Mean similarity")
+        ax.set_title("Comparativa entre definiciones / Comparison across definitions")
+        ax.legend(); fig.tight_layout()
+        fig.savefig(outdir / "Comparativa_entre_definiciones.png", dpi=150)
+        plt.close(fig)
+    except Exception:  # noqa: BLE001 - la gráfica es accesoria; las tablas ya quedaron
+        pass
+    log(f"Comparativa entre definiciones: {len(conjuntos)} definición(es) en "
+        f"Comparativa_entre_definiciones.csv y Solapamiento_definiciones.csv.", "info")
+    return filas
+
+
 def run_similitud(C, definicion, keywords_usuario, outdir, cfg, log=None, check=None, progress=None, pdf_map=None, solo_texto_completo=True):
     """Ejecuta los 6 métodos de similitud contra las definiciones del usuario y escribe todos sus resultados.
 
@@ -23874,6 +24556,33 @@ def run_similitud(C, definicion, keywords_usuario, outdir, cfg, log=None, check=
 
     unico = len(conjuntos) == 1
     _asegurar_carpeta(outdir)   # [FIX-V30-01 v3.30] mkdir con reintentos (WinError 433)
+    # [v3.39.4 FIX-V394-01/02] embeddings densos de TODOS los documentos comparados, una sola vez
+    # (título+resumen+palabras clave truncados; la caché evita re-embeber entre conjuntos/corridas)
+    _textos_emb = [_emb_texto_doc(d) for d in docs_ok]
+    log(f"Embeddings con el modelo: {len(conjuntos)} definición(es) y {len(docs_ok)} documentos únicos "
+        f"a embeber (la caché se comparte entre definiciones: ningún documento se re-embebe).", "info")
+    _prov = str(getattr(cfg, "embeddings_proveedor", "") or "").lower()
+    if str(getattr(cfg, "embeddings_modo", "auto") or "auto").lower() == "api" or \
+            (_prov and _prov not in ("ollama", "lmstudio")):
+        _chars = sum(min(len(t), _EMB_MAX_CHARS) for t in _textos_emb) + \
+            sum(min(len(c["definicion"]), _EMB_MAX_CHARS) for c in conjuntos)
+        log(f"Coste estimado de la API online: {len(docs_ok) + len(conjuntos)} textos "
+            f"(documentos + definiciones) y unos {_chars} caracteres; las llamadas reales "
+            f"dependen del lote del proveedor y de la caché.", "info")
+    emb_matrix, emb_info = _emb_obtener(_textos_emb, cfg, log, check, outdir)
+    if emb_matrix is not None and len(docs_ok) >= 2:
+        _sim_doc = emb_matrix @ emb_matrix.T
+        _filas_vec = []
+        for i, d in enumerate(docs_ok):
+            _orden = sorted((j for j in range(len(docs_ok)) if j != i),
+                            key=lambda j: (-float(_sim_doc[i, j]), str(docs_ok[j].get("titulo") or "")))[:5]
+            for r, j in enumerate(_orden, 1):
+                _filas_vec.append({"Documento": d.get("titulo") or "", "DOI": d.get("doi") or "",
+                                   "Vecino": r, "Documento_vecino": docs_ok[j].get("titulo") or "",
+                                   "DOI_vecino": docs_ok[j].get("doi") or "",
+                                   "Coseno_embeddings": round(float(_sim_doc[i, j]), 4),
+                                   "Embeddings_via": emb_info["via"], "Embeddings_modelo": emb_info["modelo"]})
+        pd.DataFrame(_filas_vec).to_csv(outdir / "Embeddings_vecinos.csv", index=False, encoding="utf-8-sig")
     por_conjunto = {}
     for c in conjuntos:
         check()
@@ -23897,7 +24606,7 @@ def run_similitud(C, definicion, keywords_usuario, outdir, cfg, log=None, check=
             "01_Keywords": lambda q, ct, _k=kws: _sim_m_keywords(q, ct, _k),
             "02_Cosine": lambda q, ct, _k=kws: _sim_m_coseno(q, ct, _k),
             "03_TFIDF": lambda q, ct, _k=kws: _sim_m_tfidf(q, ct, _k),
-            "04_Embeddings": lambda q, ct, _k=kws: _sim_m_embeddings(q, ct, _k, modelo, log),
+            "04_Embeddings": lambda q, ct, _k=kws, _sel=sel: _sim_m_embeddings(q, ct, _k, modelo, log, cfg=cfg, emb_matrix=(emb_matrix[_sel] if emb_matrix is not None else None), emb_info=emb_info, cache_dir=outdir, check=check),
             "05_Semantic": lambda q, ct, _k=kws: _sim_m_semantic(q, ct, _k),
             "06_CrossEncoder": lambda q, ct, _k=kws: _sim_m_cross(q, ct, _k),
         }
@@ -23911,6 +24620,51 @@ def run_similitud(C, definicion, keywords_usuario, outdir, cfg, log=None, check=
                 log(f"✔ Método {metodo} ({SIM_TITULOS.get(metodo, metodo)}): calculado para {len(sel)} documentos.", "success")
             except Exception as e:  # noqa: BLE001 - un método fallido no detiene los demás
                 log(f"· Método {etq} · {metodo}: falló ({type(e).__name__}: {e}); se registra sin scores.", "warning")
+
+        # [v3.39.4 FIX-V394-02] comparativa visible TF-IDF (02) frente a embeddings densos (04)
+        if emb_matrix is not None and "04_Embeddings" in scores:
+            # sin sklearn (02_Cosine caído) la comparativa usa un TF-IDF coseno propio en Python puro
+            _a = scores.get("02_Cosine") or _emb_tfidf_coseno(qdef, sub_textos)
+            _b = scores["04_Embeddings"]
+            _rho = _emb_spearman(_a, _b)
+            _top = lambda v: {sel[i] for i in sorted(range(len(v)), key=lambda i: (-v[i], i))[:10]}
+            _ta, _tb = _top(_a), _top(_b)
+            _jac = len(_ta & _tb) / len(_ta | _tb) if (_ta | _tb) else 0.0
+            pd.DataFrame([{"Conjunto": etq, "Documentos": len(sel),
+                           "Spearman_TFIDF_vs_embeddings": (round(_rho, 4) if _rho is not None else None),
+                           "Jaccard_top10": round(_jac, 4),
+                           "Embeddings_via": emb_info["via"], "Embeddings_modelo": emb_info["modelo"],
+                           "Dimension": emb_info["dim"]}]).to_csv(
+                carpeta_conj / "Comparativa_TFIDF_embeddings.csv", index=False, encoding="utf-8-sig")
+            try:
+                import matplotlib
+                matplotlib.use("Agg")
+                import matplotlib.pyplot as plt
+                _fig, _ax = plt.subplots(figsize=(6, 5))
+                _ax.scatter(_a, _b, s=18, color="#0072B2")
+                _ax.set_xlabel("02_Cosine (TF-IDF)")
+                _ax.set_ylabel("04_Embeddings")
+                _ax.set_title(f"TF-IDF vs embeddings ({emb_info['via']}: {emb_info['modelo']})")
+                _fig.tight_layout()
+                _fig.savefig(carpeta_conj / "Comparativa_TFIDF_embeddings.png", dpi=150)
+                plt.close(_fig)
+            except Exception:  # noqa: BLE001 - la gráfica es accesoria; la tabla ya quedó escrita
+                pass
+            log(f"Comparativa TF-IDF vs embeddings ({etq}): Spearman={_rho:.4f}, Jaccard top-10={_jac:.4f} (Comparativa_TFIDF_embeddings.csv)." if _rho is not None
+                else f"Comparativa TF-IDF vs embeddings ({etq}): Spearman=n/d, Jaccard top-10={_jac:.4f} (Comparativa_TFIDF_embeddings.csv).", "info")
+            _comp_def = dict(spearman=(round(_rho, 4) if _rho is not None else None),
+                             jaccard_top10=round(_jac, 4), top10_emb=set(_tb),
+                             rel_emb={sel[i] for i, x in enumerate(_b) if x >= umbral})
+            # [v3.39.6] vecinos de ESTA definición con el modelo: documentos más próximos
+            _orden_def = sorted(range(len(_b)), key=lambda i: (-_b[i], i))[:10]
+            pd.DataFrame([{"Definición": etq, "Vecino": r + 1,
+                           "Documento": docs_ok[sel[i]].get("titulo") or "",
+                           "DOI": docs_ok[sel[i]].get("doi") or "",
+                           "Coseno_embeddings": round(float(_b[i]), 4),
+                           "Embeddings_via": emb_info["via"],
+                           "Embeddings_modelo": emb_info["modelo"]}
+                          for r, i in enumerate(_orden_def)]).to_csv(
+                carpeta_conj / "Embeddings_vecinos_definicion.csv", index=False, encoding="utf-8-sig")
 
         n_rel_media = 0
         for pos in range(len(sel)):
@@ -23980,7 +24734,12 @@ def run_similitud(C, definicion, keywords_usuario, outdir, cfg, log=None, check=
                          [textos[j] for j, _d, _s, _f in relevantes], carpeta, tit_conj)
             log(f"Método {metodo} ({etq}): {len(relevantes)} documento(s) con score ≥ {umbral:.2f} (resultados, RIS e informe en {carpeta_conj.name}/{metodo}/).", "info")
         por_conjunto[c["n"]] = dict(sel=sel, scores=scores, n_ok=n_ok_c, etiqueta=c["etiqueta"], titulo=etq,
-                                    idioma=idi, n_sel=len(sel), n_rel_media=n_rel_media)
+                                    idioma=idi, n_sel=len(sel), n_rel_media=n_rel_media,
+                                    **(locals().get("_comp_def") or {}))
+        _comp_def = {}
+
+    # [v3.39.6 FIX-V396-02] comparativa con el modelo para cada definición y entre definiciones
+    _sim_comparativa_entre_definiciones(conjuntos, por_conjunto, docs_ok, outdir, emb_info, umbral, log)
 
     # ---- tabla consolidada ----
     filas_consolidadas = []
@@ -24043,6 +24802,8 @@ def run_similitud(C, definicion, keywords_usuario, outdir, cfg, log=None, check=
             else:
                 fila.update(Similitud_media=None, Mejor_definición="", Mejor_método="", Clasificación="", Interpretación="",
                             **{"Clase umbral−0,05": "", "Clase umbral+0,05": "", "Sensible al umbral": ""})
+        fila["Embeddings_via"] = emb_info.get("via") or ""          # [v3.39.4] vía/modelo del método 04
+        fila["Embeddings_modelo"] = emb_info.get("modelo") or ""
         fila["Texto_usado"] = fuentes[j]
         fila["Modo"] = modo_sim   # [v3.23] «TEXTO COMPLETO (PDF descargados)» o «APROXIMADA (metadatos)»: siempre explícito
         filas_consolidadas.append(fila)
@@ -24057,6 +24818,15 @@ def run_similitud(C, definicion, keywords_usuario, outdir, cfg, log=None, check=
                       f"Definiciones ({len(conjuntos)}): " + " || ".join((("[" + c["idioma"] + "] ") if c["idioma"] else "") + c["definicion"] for c in conjuntos),
                       "Palabras clave: " + (" || ".join("; ".join(c["keywords"]) for c in conjuntos) if any(c["keywords"] for c in conjuntos) else "(no se indicaron)"),
                       f"Umbral de relevancia: {umbral:.2f}   Modelo de embeddings: {modelo}",
+                      (f"Embeddings densos (04_Embeddings): vía {emb_info['via']}, modelo «{emb_info['modelo']}», dimensión {emb_info['dim']}; "
+                       f"{emb_info['n']} de {emb_info['total']} documentos embebidos (cobertura {100.0 * emb_info['n'] / max(emb_info['total'], 1):.1f}%); "
+                       f"{emb_info['cache']} desde caché. Texto embebido: título + resumen + palabras clave truncados a {_EMB_MAX_CHARS} caracteres "
+                       f"(a la API online nunca viaja el texto completo de los PDF). Vecinos: Embeddings_vecinos.csv; "
+                       f"comparativa con TF-IDF: Comparativa_TFIDF_embeddings.csv/.png."
+                       if emb_matrix is not None else
+                       "Embeddings densos (04_Embeddings): ninguna vía disponible (Ollama/API/sentence-transformers) o desactivados; "
+                       "el método 04 usó el coseno TF-IDF como respaldo declarado. Active Ollama («ollama pull bge-m3») o una clave "
+                       "--embeddings-api-key para embeddings con modelos grandes."),
                       "AVISO [B31]: la clasificación Muy Alta/Alta/Media/Baja es HEURÍSTICA (umbrales fijos del V14) y NO dispone de gold standard humano de relevancia ni de validación ROC/Spearman: los scores son los datos; las etiquetas, orientativas. La columna «Sensible al umbral» indica si la clase cambia con ±0,05.",
                       f"Modo: {modo_sim}",   # [v3.23] el modo queda registrado en el resumen
                       f"Documentos comparados: {len(docs_ok)} de {len(docs)}" + (" (SOLO con el texto completo de los PDF descargados; excluidos: " + str(len(docs) - len(docs_ok)) + ")" if modo_sim.startswith("TEXTO") else " (APROXIMACIÓN con título+resumen+palabras clave: NO es válida como similitud entre textos completos)"), ""]
@@ -26467,7 +27237,24 @@ UI_ES_EN = {
         "Associated keywords (optional; separated by «;» or «,»; they are added to the definition in method 01_Keywords; with several definitions, one set per definition in the same order, separated by «||»):",
     "Umbral para considerar un documento relevante (0-1):": "Threshold for considering a document relevant (0-1):",
     "Modelo de embeddings (04_Embeddings):": "Embeddings model (04_Embeddings):",
+    "Embeddings densos con modelos grandes (04_Embeddings): Ollama local o API online": "Dense embeddings with large models (04_Embeddings): local Ollama or online API",
+    "Vía de embeddings:": "Embeddings route:",
+    "Similitud usando LLM (embeddings de modelos grandes)": "Similarity using an LLM (large-model embeddings)",
+    "Elegir proveedor LLM…": "Choose LLM provider…",
+    "Proveedor LLM elegido:": "Chosen LLM provider:",
+    "Modelo de Ollama (descárguelo antes: «ollama pull bge-m3»):": "Ollama model (pull it first: «ollama pull bge-m3»):",
+    "URL de Ollama:": "Ollama URL:",
+    "Hilos de CPU de Ollama (num_thread):": "Ollama CPU threads (num_thread):",
+    "Modelo de la API de embeddings:": "Embeddings API model:",
+    "Base URL de la API (compatible con OpenAI):": "API base URL (OpenAI-compatible):",
+    "Clave API de embeddings (solo se envía a esa API; nunca se guarda ni se registra):": "Embeddings API key (sent only to that API; never saved or logged):",
+    "En «auto» se prueba Ollama, después la API si hay clave y después sentence-transformers; si ninguna vía responde, el método 04 usa el coseno TF-IDF y lo declara. A la API online solo viajan título + resumen + palabras clave truncados; nunca el texto completo de los PDF.":
+        "«auto» tries Ollama, then the API if a key is present, then sentence-transformers; if no route responds, method 04 uses the TF-IDF cosine and declares it. Only truncated title + abstract + keywords are sent to the online API; never the full PDF text.",
     "Ejemplo de uso": "Usage example",
+    "Lista de definiciones (una por fila; se comparan todas con el modelo):": "List of definitions (one per row; all are compared with the model):",
+    "Añadir definición": "Add definition", "Quitar seleccionada": "Remove selected",
+    "Cargar definiciones desde fichero…": "Load definitions from file…",
+    "Nueva definición (con etiqueta opcional [es]/[en]…):": "New definition (optional [es]/[en]… tag):",
     "1) Pegue la URL de una búsqueda (pestaña «Datos y opciones»), p. ej. https://search.scielo.org/?q=(ab:(dimensiones aprendizaje)) OR (ab:(learning dimensions))&lang=pt (SciELO se consulta en su propia interfaz y descarga TODOS los resultados), o añada sus CSV habituales.  2) Active la descarga de PDFs si quiere comparar el texto completo.  3) Escriba aquí las definiciones, UNA POR IDIOMA (una por línea o separadas con «||»): «[es] Dimensiones del aprendizaje docente mediadas por inteligencia artificial» y «[pt] Dimensões da aprendizagem docente mediadas por inteligência artificial», con sus palabras clave «aprendizaje; docente; IA||aprendizagem; docente; IA».  4) Pulse «Ejecutar análisis»: cada definición se compara con los documentos de su idioma con los 6 métodos; obtendrá la tabla 00_Similitud_conceptual (score de cada definición y el mejor por documento) y la carpeta 12_Similitud_conceptual con el detalle de cada método, el RIS de los más afines y sus PDFs.":
         "1) Paste the URL of a search («Data & options» tab), e.g. https://search.scielo.org/?q=(ab:(dimensiones aprendizaje)) OR (ab:(learning dimensions))&lang=pt (SciELO is queried in its own interface and downloads ALL results), or add your usual CSVs.  2) Enable the PDF download if you want to compare the full text.  3) Type the definitions here, ONE PER LANGUAGE (one per line or separated with «||»): «[es] Dimensiones del aprendizaje docente mediadas por inteligencia artificial» and «[pt] Dimensões da aprendizagem docente mediadas por inteligência artificial», with their keywords «aprendizaje; docente; IA||aprendizagem; docente; IA».  4) Press «Run analysis»: each definition is compared with the documents of its language using the 6 methods; you will get table 00_Similitud_conceptual (score of each definition and the best per document) and folder 12_Similitud_conceptual with the detail of each method, the RIS of the closest ones and their PDFs.",
     "✔ sentence-transformers instalado (método 04_Embeddings completo)": "✔ sentence-transformers installed (full 04_Embeddings method)",
@@ -26980,6 +27767,10 @@ class App:
                       pdf_rec=tk.BooleanVar(value=True), pdf_res=tk.BooleanVar(value=True), core_key=tk.StringVar(), alt_key=tk.StringVar(), ifull=tk.StringVar(), efull=tk.StringVar(),   # [v3.19] [FIX-V391-01]
                       url_max=tk.StringVar(value=str(DEFAULTS["url_max"])), oakey=tk.StringVar(), ssl_ins=tk.BooleanVar(value=False),
                       sim_on=tk.BooleanVar(value=True), sim_kw=tk.StringVar(), sim_model=tk.StringVar(value=DEFAULTS["sim_model"]), sim_umbral=tk.StringVar(value=str(DEFAULTS["sim_umbral"])),
+                      emb_modo=tk.StringVar(value=DEFAULTS["embeddings_modo"]), emb_ollama_modelo=tk.StringVar(value=DEFAULTS["embeddings_ollama_modelo"]),
+                      emb_ollama_url=tk.StringVar(value=DEFAULTS["embeddings_ollama_url"]), emb_api_modelo=tk.StringVar(value=DEFAULTS["embeddings_api_modelo"]),
+                      emb_api_url=tk.StringVar(value=DEFAULTS["embeddings_api_url"]), emb_api_key=tk.StringVar(), emb_hilos=tk.StringVar(value=str(DEFAULTS["embeddings_hilos"])),
+                      emb_llm_on=tk.BooleanVar(value=True), emb_proveedor=tk.StringVar(value=DEFAULTS["embeddings_proveedor"]), emb_modelo=tk.StringVar(value=DEFAULTS["embeddings_modelo"]), emb_pais=tk.StringVar(value=DEFAULTS["embeddings_pais"]), emb_resumen=tk.StringVar(value="auto"),
                       status=tk.StringVar(value=texto_idioma_ui(*UI_TEXTOS_V38["estado_inicial"])), pct=tk.StringVar(value="0 %"), step=tk.StringVar(value=texto_idioma_ui(*UI_TEXTOS_V38["sin_iniciar"])),   # [V39] inglés encima/español debajo
                       info=tk.StringVar(value=texto_idioma_ui(*UI_TEXTOS_V38["info_inicial"])),
                       idioma=tk.StringVar(value=_etiqueta_modo(modo_idioma(), modo_idioma())))   # [V39] selector de idioma en el idioma del contexto
@@ -27344,6 +28135,19 @@ class App:
         ttk.Label(g, text="Definición(es) — una por línea o separadas con «||»; etiqueta opcional de idioma al inicio, p. ej. «[es] …» (obligatoria para activar la comparación):").grid(row=1, column=0, sticky="nw", pady=(6, 2), padx=(0, 8))
         self.txt_def = tk.Text(g, height=4, wrap="word")
         self.txt_def.grid(row=1, column=1, columnspan=2, sticky="ew", pady=(6, 2))
+        # [v3.39.6 FIX-V396-01] lista editable de definiciones sincronizada con el cuadro de texto
+        ttk.Label(g, text="Lista de definiciones (una por fila; se comparan todas con el modelo):").grid(row=6, column=0, columnspan=3, sticky="w", pady=(8, 2))
+        self.lst_def = tk.Listbox(g, height=4, exportselection=False)
+        self.lst_def.grid(row=7, column=0, columnspan=3, sticky="ew", pady=(0, 2))
+        self._sim_def_sync_lista()
+        self.txt_def.bind("<KeyRelease>", lambda _e: self._sim_def_sync_lista())
+        _fila_def = ttk.Frame(g); _fila_def.grid(row=8, column=0, columnspan=3, sticky="ew", pady=(0, 4))
+        ttk.Label(_fila_def, text="Nueva definición (con etiqueta opcional [es]/[en]…):").pack(side="left", padx=(0, 6))
+        self.v_def_nueva = tk.StringVar()
+        ttk.Entry(_fila_def, textvariable=self.v_def_nueva, width=44).pack(side="left", fill="x", expand=True, padx=(0, 6))
+        ttk.Button(_fila_def, text="Añadir definición", command=self._sim_def_anadir).pack(side="left", padx=2)
+        ttk.Button(_fila_def, text="Quitar seleccionada", command=self._sim_def_quitar).pack(side="left", padx=2)
+        ttk.Button(_fila_def, text="Cargar definiciones desde fichero…", command=self._sim_def_cargar).pack(side="left", padx=2)
         ttk.Label(g, text="Palabras clave asociadas (opcional; separadas por «;» o «,»; se suman a la definición en el método 01_Keywords; con varias definiciones, un conjunto por definición en el mismo orden, separados por «||»):").grid(row=2, column=0, columnspan=3, sticky="w", pady=(6, 0))
         ttk.Entry(g, textvariable=self.v["sim_kw"]).grid(row=3, column=0, columnspan=3, sticky="ew", pady=(2, 0))
         op = ttk.Frame(g)
@@ -27352,6 +28156,31 @@ class App:
         ttk.Spinbox(op, from_=0.0, to=1.0, increment=0.05, textvariable=self.v["sim_umbral"], width=7).pack(side="left", padx=(0, 18))
         ttk.Label(op, text="Modelo de embeddings (04_Embeddings):").pack(side="left", padx=(0, 6))
         ttk.Entry(op, textvariable=self.v["sim_model"], width=34).pack(side="left")
+        # [v3.39.4] embeddings densos: Ollama local o API online con clave (campo enmascarado)
+        emb = ttk.LabelFrame(g, text="Embeddings densos con modelos grandes (04_Embeddings): Ollama local o API online", padding=8)
+        emb.grid(row=5, column=0, columnspan=3, sticky="ew", pady=(8, 0))
+        emb.columnconfigure(1, weight=1)
+        ttk.Checkbutton(emb, text="Similitud usando LLM (embeddings de modelos grandes)", variable=self.v["emb_llm_on"],
+                        command=self._emb_llm_marcado).grid(row=0, column=0, columnspan=2, sticky="w", pady=2)
+        ttk.Button(emb, text="Elegir proveedor LLM…", command=self._ventana_proveedores_llm).grid(row=1, column=0, sticky="w", pady=2)
+        ttk.Label(emb, text="Proveedor LLM elegido:").grid(row=1, column=1, sticky="w", padx=(8, 6), pady=2)
+        ttk.Label(emb, textvariable=self.v["emb_resumen"]).grid(row=1, column=2, sticky="w", pady=2)
+        ttk.Label(emb, text="Vía de embeddings:").grid(row=3, column=0, sticky="w", padx=(0, 6), pady=2)
+        ttk.Combobox(emb, textvariable=self.v["emb_modo"], values=["auto", "ollama", "api", "ninguno"], state="readonly", width=12).grid(row=3, column=1, sticky="w", pady=2)
+        ttk.Label(emb, text="Modelo de Ollama (descárguelo antes: «ollama pull bge-m3»):").grid(row=4, column=0, sticky="w", padx=(0, 6), pady=2)
+        ttk.Entry(emb, textvariable=self.v["emb_ollama_modelo"], width=28).grid(row=4, column=1, sticky="w", pady=2)
+        ttk.Label(emb, text="URL de Ollama:").grid(row=5, column=0, sticky="w", padx=(0, 6), pady=2)
+        ttk.Entry(emb, textvariable=self.v["emb_ollama_url"], width=34).grid(row=5, column=1, sticky="w", pady=2)
+        ttk.Label(emb, text="Hilos de CPU de Ollama (num_thread):").grid(row=6, column=0, sticky="w", padx=(0, 6), pady=2)
+        ttk.Spinbox(emb, from_=1, to=16, textvariable=self.v["emb_hilos"], width=6).grid(row=6, column=1, sticky="w", pady=2)
+        ttk.Label(emb, text="Modelo de la API de embeddings:").grid(row=7, column=0, sticky="w", padx=(0, 6), pady=2)
+        ttk.Entry(emb, textvariable=self.v["emb_api_modelo"], width=28).grid(row=7, column=1, sticky="w", pady=2)
+        ttk.Label(emb, text="Base URL de la API (compatible con OpenAI):").grid(row=8, column=0, sticky="w", padx=(0, 6), pady=2)
+        ttk.Entry(emb, textvariable=self.v["emb_api_url"], width=34).grid(row=8, column=1, sticky="w", pady=2)
+        ttk.Label(emb, text="Clave API de embeddings (solo se envía a esa API; nunca se guarda ni se registra):").grid(row=9, column=0, sticky="w", padx=(0, 6), pady=2)
+        ttk.Entry(emb, textvariable=self.v["emb_api_key"], width=34, show="●").grid(row=9, column=1, sticky="w", pady=2)
+        ttk.Label(emb, wraplength=1000, justify="left", style="Hint.TLabel",
+                  text="En «auto» se prueba Ollama, después la API si hay clave y después sentence-transformers; si ninguna vía responde, el método 04 usa el coseno TF-IDF y lo declara. A la API online solo viajan título + resumen + palabras clave truncados; nunca el texto completo de los PDF.").grid(row=10, column=0, columnspan=2, sticky="w", pady=(4, 0))
         ejemplo = ttk.LabelFrame(f, text="Ejemplo de uso", padding=8)
         ejemplo.grid(row=2, column=0, sticky="ew", pady=8)
         ttk.Label(ejemplo, wraplength=1000, justify="left", text=(
@@ -28014,6 +28843,205 @@ class App:
         except (AttributeError, tk.TclError):
             return []
 
+    # [v3.39.5 FIX-V395-03] ventana de selección de proveedor LLM de embeddings
+    # [v3.39.6 FIX-V396-01] lista editable de definiciones (sincronizada con txt_def)
+    def _sim_def_lineas(self):
+        return [l.strip() for l in self.txt_def.get("1.0", "end").splitlines() if l.strip()]
+
+    def _sim_def_sync_lista(self):
+        if getattr(self, "lst_def", None) is None:
+            return
+        self.lst_def.delete(0, "end")
+        for linea in self._sim_def_lineas():
+            self.lst_def.insert("end", linea)
+
+    def _sim_def_escribir(self, lineas):
+        self.txt_def.delete("1.0", "end")
+        self.txt_def.insert("1.0", "\n".join(lineas))
+        self.v["sim_on"].set(bool(lineas))
+        self._sim_def_sync_lista()
+
+    def _sim_def_anadir(self):
+        nueva = self.v_def_nueva.get().strip()
+        if nueva:
+            self._sim_def_escribir(self._sim_def_lineas() + [nueva])
+            self.v_def_nueva.set("")
+
+    def _sim_def_quitar(self):
+        sel = self.lst_def.curselection()
+        lineas = self._sim_def_lineas()
+        if sel and sel[0] < len(lineas):
+            del lineas[sel[0]]
+            self._sim_def_escribir(lineas)
+
+    def _sim_def_cargar(self):
+        p = filedialog.askopenfilename(
+            title=texto_idioma_ui("Cargar definiciones desde fichero…"),
+            filetypes=[(texto_idioma_ui("Definiciones TXT o CSV", "Definitions TXT or CSV"), "*.txt *.csv"),
+                       (texto_idioma_ui("Todos", "All files"), "*.*")])
+        if not p:
+            return
+        try:
+            defs, pals = _sim_cargar_definiciones_fichero(p)
+        except (OSError, ValueError) as e:
+            messagebox.showerror(texto_idioma_ui("Cargar definiciones desde fichero…"), str(e))
+            return
+        nuevas = [c["definicion"] if not c["idioma"] else f"[{c['idioma']}] {c['definicion']}"
+                  for c in _sim_parse_conjuntos(defs, pals)]
+        self._sim_def_escribir(self._sim_def_lineas() + nuevas)
+        if pals.strip(" |"):
+            actual = self.v["sim_kw"].get().strip()
+            self.v["sim_kw"].set((actual + " || " + pals) if actual else pals)
+
+    def _emb_llm_marcado(self):
+        if self.v["emb_llm_on"].get():
+            self._ventana_proveedores_llm()
+
+    def _ventana_proveedores_llm(self):
+        """Diálogo modal bilingüe: país -> LLM disponibles (locales gratis siempre),
+        proveedor/modelo, clave enmascarada, probar conexión y guardar sin la clave."""
+        import json as _json
+        win = tk.Toplevel(self.root)
+        win.title(texto_idioma_ui("Similitud usando LLM: elegir proveedor de embeddings",
+                                  "Similarity using an LLM: choose embeddings provider"))
+        win.transient(self.root)
+        win.grab_set()
+        win.minsize(520, 420)
+        self.root.update_idletasks()
+        _ancho = max(540, min(780, self.root.winfo_width() - 20))
+        _alto = max(440, min(600, self.root.winfo_height() - 20))
+        win.geometry(f"{_ancho}x{_alto}")
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(3, weight=1)
+        pais_var = tk.StringVar(value=self.v["emb_pais"].get() or "")
+        prov_var = tk.StringVar(value=self.v["emb_proveedor"].get() or "ollama")
+        modelo_var = tk.StringVar(value=self.v["emb_modelo"].get() or "")
+        clave_var = tk.StringVar(value=self.v["emb_api_key"].get() or "")
+        base_var = tk.StringVar(value=self.v["emb_api_url"].get() or "")
+        estado = tk.StringVar(value="")
+        ttk.Label(win, wraplength=760, justify="left", text=texto_idioma_ui(
+            "Elija su país (no se detecta en silencio ni se envía su IP a terceros) y un LLM de embeddings. Ollama y LM Studio son locales y gratis. Los niveles gratuitos y la disponibilidad por país cambian: verifique en el sitio del proveedor.",
+            "Choose your country (it is not detected silently and your IP is not sent to third parties) and an embeddings LLM. Ollama and LM Studio are local and free. Free tiers and country availability change: verify on the provider site.")).grid(row=0, column=0, columnspan=2, sticky="ew", padx=10, pady=8)
+        ttk.Label(win, text=texto_idioma_ui("País:", "Country:")).grid(row=1, column=0, sticky="w", padx=10)
+        combo_pais = ttk.Combobox(win, state="readonly", width=34,
+                                  values=[f"{c} — {n}" if c else n for c, n in EMB_PAISES])
+        combo_pais.grid(row=1, column=1, sticky="w", pady=4)
+        combo_pais.set(next((f"{c} — {n}" if c else n for c, n in EMB_PAISES if c == pais_var.get()), EMB_PAISES[0][1]))
+        ttk.Label(win, text=texto_idioma_ui("LLM disponibles para su país:", "LLMs available for your country:")).grid(row=2, column=0, columnspan=2, sticky="w", padx=10, pady=(6, 2))
+        lista = tk.Listbox(win, height=10, exportselection=False)
+        lista.grid(row=3, column=0, columnspan=2, sticky="nsew", padx=10)
+        nota = tk.StringVar(value="")
+        ttk.Label(win, textvariable=nota, wraplength=760, justify="left", style="Hint.TLabel").grid(row=4, column=0, columnspan=2, sticky="ew", padx=10, pady=4)
+        ttk.Label(win, text=texto_idioma_ui("Modelo:", "Model:")).grid(row=5, column=0, sticky="w", padx=10)
+        combo_modelo = ttk.Combobox(win, textvariable=modelo_var, width=44)
+        combo_modelo.grid(row=5, column=1, sticky="w", pady=3)
+        lbl_clave = ttk.Label(win, text=texto_idioma_ui("Clave API (solo se envía a ese proveedor; no se guarda):",
+                                                        "API key (sent only to that provider; never saved):"))
+        lbl_clave.grid(row=6, column=0, sticky="w", padx=10)
+        ent_clave = ttk.Entry(win, textvariable=clave_var, width=44, show="●")
+        ent_clave.grid(row=6, column=1, sticky="w", pady=3)
+        ttk.Label(win, text=texto_idioma_ui("Base URL (solo personalizado):", "Base URL (custom only):")).grid(row=7, column=0, sticky="w", padx=10)
+        ttk.Entry(win, textvariable=base_var, width=44).grid(row=7, column=1, sticky="w", pady=3)
+        ttk.Label(win, textvariable=estado, wraplength=760, justify="left").grid(row=8, column=0, columnspan=2, sticky="ew", padx=10, pady=4)
+        botones = ttk.Frame(win)
+        botones.grid(row=9, column=0, columnspan=2, sticky="ew", padx=10, pady=8)
+        ids = []
+
+        def refrescar(*_a):
+            sel = combo_pais.get()
+            pais_var.set(sel.split(" — ")[0].strip() if " — " in sel else "")
+            lista.delete(0, "end")
+            ids.clear()
+            for p in _emb_proveedores_para_pais(pais_var.get()):
+                ids.append(p["id"])
+                marca = texto_idioma_ui("verificar país", "verify country") if p["verificar_pais"] else ""
+                lista.insert("end", f"{p['nombre']}  [{p['tipo']} · {p['nivel']}]  {p['modelo'] or '-'}  {marca}")
+            if prov_var.get() in ids:
+                lista.selection_set(ids.index(prov_var.get()))
+            elif ids:
+                lista.selection_set(0)
+            elegido()
+
+        def elegido(*_a):
+            sel = lista.curselection()
+            if not sel:
+                return
+            pid = ids[sel[0]]
+            prov_var.set(pid)
+            p = EMB_PROVEEDORES[pid]
+            combo_modelo.configure(values=p["modelos"])
+            if modelo_var.get() not in p["modelos"]:
+                modelo_var.set(p["modelo"])
+            _txt_nota = texto_idioma_ui(p["nota_es"], p["nota_en"])
+            if p["tipo"] == "local":
+                _rec = _emb_recomendar_local()
+                _txt_nota += " " + texto_idioma_ui("Recomendado para su equipo: " + _rec["porque_es"],
+                                                   "Recommended for your machine: " + _rec["porque_en"])
+                if pid == "ollama" and modelo_var.get() in ("", "bge-m3"):
+                    modelo_var.set(_rec["modelo"])
+            nota.set(_txt_nota)
+            estado_clave = "normal" if p["tipo"] == "online" else "disabled"
+            ent_clave.configure(state=estado_clave)
+            lbl_clave.configure(state=estado_clave)
+
+        def crear_clave():
+            import webbrowser as _wb
+            p = EMB_PROVEEDORES[prov_var.get()]
+            if p.get("url_clave"):
+                _wb.open(p["url_clave"])
+                estado.set(texto_idioma_ui(
+                    f"Se abrió la web oficial de {p['nombre']} para crear la APIKEY; créela y péguela en el campo de clave.",
+                    f"The official {p['nombre']} website was opened to create the API key; create it and paste it into the key field."))
+            else:
+                estado.set(texto_idioma_ui("Este proveedor no necesita clave o su web debe verificarse en su sitio oficial.",
+                                           "This provider needs no key or its website must be verified on its official site."))
+
+        def sin_clave():
+            p = EMB_PROVEEDORES[prov_var.get()]
+            return p["tipo"] == "online" and not clave_var.get().strip() and not _emb_clave_proveedor(
+                make_config(embeddings_api_key=None), p)
+
+        def probar():
+            if sin_clave():
+                crear_clave()
+                return
+            ok, es, en = _emb_probar_conexion(prov_var.get(), modelo_var.get().strip(),
+                                              clave_var.get().strip(), base_var.get().strip())
+            estado.set(texto_idioma_ui(es, en))
+
+        def guardar():
+            if sin_clave():
+                crear_clave()
+                return
+            self.v["emb_proveedor"].set(prov_var.get())
+            self.v["emb_modelo"].set(modelo_var.get().strip())
+            self.v["emb_pais"].set(pais_var.get())
+            self.v["emb_api_key"].set(clave_var.get().strip())
+            if prov_var.get() == "personalizado":
+                self.v["emb_api_url"].set(base_var.get().strip())
+            self.v["emb_llm_on"].set(True)
+            p = EMB_PROVEEDORES[prov_var.get()]
+            self.v["emb_resumen"].set(f"{p['nombre']} · {modelo_var.get().strip() or p['modelo']} [{p['tipo']}/{p['nivel']}]")
+            try:   # persiste la selección SIN la clave
+                (Path.home() / ".bibliometric_pipeline_embeddings.json").write_text(
+                    _json.dumps({"proveedor": prov_var.get(), "modelo": modelo_var.get().strip(),
+                                 "pais": pais_var.get()}, ensure_ascii=False), encoding="utf-8")
+            except OSError:
+                pass
+            win.destroy()
+
+        ttk.Button(botones, text=texto_idioma_ui("Crear APIKEY", "Get API key"), command=crear_clave).pack(side="left", padx=(0, 8))
+        ttk.Button(botones, text=texto_idioma_ui("Probar conexión", "Test connection"), command=probar).pack(side="left", padx=(0, 8))
+        ttk.Button(botones, text=texto_idioma_ui("Guardar", "Save"), command=guardar).pack(side="left", padx=(0, 8))
+        ttk.Button(botones, text=texto_idioma_ui("Cancelar", "Cancel"), command=win.destroy).pack(side="left")
+        combo_pais.bind("<<ComboboxSelected>>", refrescar)
+        lista.bind("<<ListboxSelect>>", elegido)
+        win.bind("<Escape>", lambda _e: win.destroy())
+        refrescar()
+        lista.focus_set()
+        self._ventana_llm = win   # referencia para pruebas GUI
+        return win
+
     # ------------------------------------------------------------------ ejecución
     def _cfg(self):
         v = self.v
@@ -28028,6 +29056,13 @@ class App:
                            sim_definicion=((self.txt_def.get("1.0", "end").strip() if self.v["sim_on"].get() else "") if getattr(self, "txt_def", None) is not None else ""),
                            sim_keywords=self.v["sim_kw"].get().strip(), sim_model=(self.v["sim_model"].get().strip() or DEFAULTS["sim_model"]),
                            sim_umbral=(float(str(self.v["sim_umbral"].get()).replace(",", ".")) if str(self.v["sim_umbral"].get()).strip() else DEFAULTS["sim_umbral"]),
+                           embeddings_modo=(self.v["emb_modo"].get() or "auto"), embeddings_ollama_modelo=(self.v["emb_ollama_modelo"].get().strip() or DEFAULTS["embeddings_ollama_modelo"]),
+                           embeddings_ollama_url=(self.v["emb_ollama_url"].get().strip() or DEFAULTS["embeddings_ollama_url"]),
+                           embeddings_api_modelo=(self.v["emb_api_modelo"].get().strip() or DEFAULTS["embeddings_api_modelo"]),
+                           embeddings_api_url=(self.v["emb_api_url"].get().strip() or DEFAULTS["embeddings_api_url"]),
+                           embeddings_api_key=(self.v["emb_api_key"].get().strip() or None),
+                           embeddings_proveedor=(self.v["emb_proveedor"].get().strip() if self.v["emb_llm_on"].get() else ""), embeddings_modelo=self.v["emb_modelo"].get().strip(), embeddings_pais=self.v["emb_pais"].get().strip().upper(),
+                           embeddings_hilos=(int(self.v["emb_hilos"].get()) if str(self.v["emb_hilos"].get()).strip().isdigit() else DEFAULTS["embeddings_hilos"]),
                            pdf_inputs=list(self.in_pdfs), pdf_recursivo=bool(v["pdf_rec"].get()), pdf_resolver=bool(v["pdf_res"].get()),   # [v3.19]
                            cribado_fuente=(v["cribado"].get() if v["cribado"].get() in ("pdf", "ambos") else "csv"), include_fulltext=v["ifull"].get().strip(), exclude_fulltext=v["efull"].get().strip(),
                            pdf_rescate=bool(v["pdf_resc"].get()), pdf_wayback=bool(v["pdf_wb"].get()), pdf_validacion=("laxa" if v["pdf_lax"].get() else "equilibrada"),
@@ -28783,10 +29818,44 @@ def build_parser():
                             "y se genera 12_Similitud_conceptual/ con los resultados, RIS, PDFs relevantes e informes, además de la tabla 00_Similitud_conceptual. "
                             "V3.8: REPETIBLE y admite varias definiciones separadas por «||» o una por línea, cada una con su etiqueta de idioma inicial ([es], [pt], [en]…): "
                             "cada definición (p. ej. una por idioma) se compara con los documentos de SU idioma")
+    g_sim.add_argument("--definiciones", dest="sim_definiciones_fichero", action="append", default=None, metavar="FICHERO",
+                       help="[v3.39.6] fichero .txt o .csv con VARIAS definiciones / file with SEVERAL definitions "
+                            "(txt: una por línea / one per line, palabras clave tras tabulador o « :: » / keywords after a tab or « :: »; "
+                            "csv: columnas definicion, palabras_clave, idioma / columns definition, keywords, language). "
+                            "REPETIBLE y combinable con --definicion / repeatable and combinable with --definicion; "
+                            "se genera la comparativa con el modelo para cada definición y entre definiciones / "
+                            "the model comparison is generated for each definition and across definitions")
     g_sim.add_argument("--sim-palabras", dest="sim_keywords", action="append", default=None, metavar="LISTA",
                        help="palabras clave separadas por «;» que se añaden a la definición (método 01_Keywords). V3.8: REPETIBLE o separadas por «||»: un conjunto por definición, en el mismo orden")
     g_sim.add_argument("--sim-modelo", dest="sim_model", default=DEFAULTS["sim_model"], metavar="MODELO", help="modelo sentence-transformers del método 04_Embeddings (por defecto all-MiniLM-L6-v2; si no está instalado se usa el coseno)")
     g_sim.add_argument("--sim-umbral", dest="sim_umbral", type=float, default=DEFAULTS["sim_umbral"], metavar="0-1", help="score a partir del cual un documento se considera relevante (por defecto 0,45; define el RIS, los PDFs copiados y el informe de cada método)")
+    g_sim.add_argument("--embeddings", dest="embeddings_modo", choices=["auto", "ollama", "api", "ninguno"], default=DEFAULTS["embeddings_modo"],
+                       help="[v3.39.4] vía de embeddings densos del método 04_Embeddings / dense-embeddings route for method 04_Embeddings: auto (Ollama local -> API con clave / API with key -> sentence-transformers -> coseno TF-IDF declarado / declared TF-IDF cosine), ollama, api o ninguno")
+    g_sim.add_argument("--embeddings-ollama-url", dest="embeddings_ollama_url", default=DEFAULTS["embeddings_ollama_url"], metavar="URL",
+                       help="[v3.39.4] URL de Ollama local (por defecto http://localhost:11434; también OLLAMA_HOST)")
+    g_sim.add_argument("--embeddings-ollama-modelo", dest="embeddings_ollama_modelo", default=DEFAULTS["embeddings_ollama_modelo"], metavar="MODELO",
+                       help="[v3.39.4] modelo de embeddings de Ollama / Ollama embeddings model (por defecto / default bge-m3, multilingüe / multilingual; alternativas / alternatives: nomic-embed-text, qwen3-embedding; descárguelo antes con / pull it first with «ollama pull MODELO»)")
+    g_sim.add_argument("--embeddings-api-url", dest="embeddings_api_url", default=DEFAULTS["embeddings_api_url"], metavar="URL",
+                       help="[v3.39.4] base URL de la API de embeddings compatible con OpenAI (por defecto https://api.openai.com/v1; se consulta URL/embeddings)")
+    g_sim.add_argument("--embeddings-api-modelo", dest="embeddings_api_modelo", default=DEFAULTS["embeddings_api_modelo"], metavar="MODELO",
+                       help="[v3.39.4] modelo de embeddings de la API (por defecto text-embedding-3-small)")
+    g_sim.add_argument("--embeddings-api-key", dest="embeddings_api_key", default=None, metavar="CLAVE",
+                       help="[v3.39.4] clave API para los embeddings online / API key for online embeddings (también / also EMBEDDINGS_API_KEY u OPENAI_API_KEY, o el campo enmascarado de la GUI / or the masked GUI field; nunca se guarda ni se registra / never saved or logged)")
+    g_sim.add_argument("--embeddings-proveedor", dest="embeddings_proveedor", default=DEFAULTS["embeddings_proveedor"],
+                       choices=["", "ollama", "lmstudio", "openai", "gemini", "mistral", "cohere", "voyage", "jina", "together", "openrouter", "huggingface", "personalizado"], metavar="PROVEEDOR",
+                       help="[v3.39.5] proveedor LLM de embeddings del catálogo / catalog LLM embeddings provider (locales gratis / free local: ollama, lmstudio; online usuales y con nivel gratuito / usual online and free-tier: gemini, mistral, cohere, voyage, jina, huggingface; de pago / paid: openai, together, openrouter; personalizado = API compatible con OpenAI / OpenAI-compatible API). Véase --listar-proveedores-embeddings")
+    g_sim.add_argument("--embeddings-modelo", dest="embeddings_modelo", default=DEFAULTS["embeddings_modelo"], metavar="MODELO",
+                       help="[v3.39.5] modelo de embeddings del proveedor elegido / embeddings model of the chosen provider (vacío = el del catálogo / empty = catalog default)")
+    g_sim.add_argument("--embeddings-pais", dest="embeddings_pais", default=DEFAULTS["embeddings_pais"], metavar="ISO",
+                       help="[v3.39.5] código ISO del país del usuario / user country ISO code (p. ej. CU, ES, MX): filtra/avisa proveedores no disponibles según el catálogo / filters/warns about providers unavailable per the catalog")
+    g_sim.add_argument("--listar-proveedores-embeddings", dest="listar_proveedores", action="store_true", default=False,
+                       help="[v3.39.5] imprime el catálogo bilingüe de proveedores de embeddings (gratis/freemium/pago y países) y termina / prints the bilingual embeddings-provider catalog (free/freemium/paid and countries) and exits")
+    g_sim.add_argument("--embeddings-documentos", dest="embeddings_documentos", type=int, default=1000, metavar="N",
+                       help="[v3.39.5] n.º aproximado de documentos para recomendar el modelo local / approximate document count to recommend the local model")
+    g_sim.add_argument("--recomendar-modelo-local", dest="recomendar_local", action="store_true", default=False,
+                       help="[v3.39.5] recomienda el modelo local según hardware y --embeddings-documentos, y termina / recommends the local model by hardware and document count, and exits")
+    g_sim.add_argument("--embeddings-hilos", dest="embeddings_hilos", type=int, default=DEFAULTS["embeddings_hilos"], metavar="N",
+                       help="[v3.39.4] hilos de CPU de Ollama (num_thread; por defecto 2, pensado para equipos de 2 núcleos)")
     g_sim.add_argument("--sim-solo-pdf", dest="sim_solo_pdf", action="store_true", default=DEFAULTS["sim_solo_pdf"], help="[v3.23] comportamiento estricto: si NINGÚN documento tiene el texto completo del PDF descargado, la similitud conceptual TERMINA EN ERROR (por defecto, sin PDF se ejecuta una comparación APROXIMADA con título+resumen+palabras clave, claramente marcada como tal)")
     g_u.add_argument("--pdf-fuente", dest="pdf_source", choices=["integrado", "incluido"], default="integrado", help="corpus del que se descargan los PDF: integrado (todos los registros únicos identificados) o incluido (solo los que pasaron el cribado)")
     g_u.add_argument("--pdf-carpeta", dest="pdf_dir_name", default=DEFAULTS["pdf_dir_name"], help="nombre de la carpeta de PDFs dentro de la carpeta de resultados")
@@ -29878,6 +30947,97 @@ def _selftest():
         assert _res["counts"]["dups"] == 1 and _res["counts"]["included"] == 2, _res["counts"]
     prueba("FIX-V393: Word lineal (300x9) y dedup DOI tras enriquecimiento", t_v393_word_y_dedup)
 
+    def t_v394_embeddings():
+        import tempfile as _tf
+        _orig = globals()["_emb_http_json"]
+        _llamadas = []
+        def _falso(url, payload, headers=None, timeout=120):
+            _llamadas.append((url, payload, headers))
+            if url.endswith("/api/embed"):
+                assert payload["options"]["num_thread"] == 2
+                return {"embeddings": [[1.0, 0.0] if "creativo" in t else [0.0, 1.0] for t in payload["input"]]}
+            if url.endswith("/embeddings"):
+                assert headers["Authorization"] == "Bearer clave-de-prueba"
+                return {"data": [{"index": i, "embedding": [0.6, 0.8]} for i in range(len(payload["input"]))]}
+            raise RuntimeError("HTTP 404")
+        globals()["_emb_http_json"] = _falso
+        try:
+            with _tf.TemporaryDirectory() as _td:
+                _cfg = make_config(embeddings_modo="ollama")
+                _M, _info = _emb_obtener(["aprendizaje creativo", "otro tema"], _cfg, cache_dir=_td)
+                assert _M is not None and _info["via"] == "Ollama" and _info["dim"] == 2 and _info["n"] == 2, _info
+                _n1 = len(_llamadas)
+                _M2, _info2 = _emb_obtener(["aprendizaje creativo", "otro tema"], _cfg, cache_dir=_td)
+                assert _info2["cache"] == 2 and len(_llamadas) == _n1, "la caché debe evitar re-embeber"
+                _cfg_api = make_config(embeddings_modo="api", embeddings_api_key="clave-de-prueba")
+                _M3, _info3 = _emb_obtener(["texto"], _cfg_api, cache_dir=_td)
+                assert _M3 is not None and _info3["via"] == "API", _info3
+                _M4, _info4 = _emb_obtener(["texto"], make_config(embeddings_modo="ninguno"))
+                assert _M4 is None and _info4["via"] == ""
+                assert abs(_emb_spearman([1, 2, 3], [10, 20, 30]) - 1.0) < 1e-9
+        finally:
+            globals()["_emb_http_json"] = _orig
+    prueba("FIX-V394: embeddings Ollama/API simulados, caché y degradación declarada", t_v394_embeddings)
+
+    def t_v395_proveedores():
+        _orig = globals()["_emb_http_json"]
+        _llamadas = []
+        def _falso(url, payload, headers=None, timeout=120):
+            _llamadas.append((url, payload, headers))
+            if ":batchEmbedContents" in url:
+                assert headers.get("x-goog-api-key") == "clave-prueba"
+                return {"embeddings": [{"values": [1.0, 0.0]} for _ in payload["requests"]]}
+            if url.endswith("/v2/embed"):
+                assert payload["input_type"] == "search_document"
+                return {"embeddings": {"float": [[0.0, 1.0] for _ in payload["texts"]]}}
+            if "/pipeline/feature-extraction" in url:
+                return [[[1.0, 0.0], [0.0, 1.0]] for _ in payload["inputs"]]
+            if url.endswith("/embeddings"):
+                return {"data": [{"index": i, "embedding": [0.6, 0.8]} for i in range(len(payload["input"]))]}
+            raise RuntimeError("HTTP 404")
+        globals()["_emb_http_json"] = _falso
+        try:
+            for _pid in ("gemini", "cohere", "huggingface", "voyage", "jina", "mistral", "lmstudio"):
+                _cfg = make_config(embeddings_proveedor=_pid, embeddings_api_key="clave-prueba")
+                _M, _info = _emb_obtener(["texto uno", "texto dos"], _cfg)
+                assert _M is not None and _info["dim"] == 2, (_pid, _info)
+            _cu = [p["id"] for p in _emb_proveedores_para_pais("CU")]
+            assert "ollama" in _cu and "lmstudio" in _cu and "openai" not in _cu and "gemini" not in _cu, _cu
+            assert "openai" in [p["id"] for p in _emb_proveedores_para_pais("ES")]
+            assert "Ollama" in _emb_catalogo_texto("CU") and "- openai:" not in _emb_catalogo_texto("CU")
+            _cfg_cu = make_config(embeddings_proveedor="openai", embeddings_pais="CU", embeddings_modo="api")
+            _M, _info = _emb_obtener(["texto"], _cfg_cu)
+            assert _M is None, "proveedor excluido por país no debe llamarse"
+        finally:
+            globals()["_emb_http_json"] = _orig
+    prueba("FIX-V395: catálogo LLM, formatos por proveedor y filtro por país", t_v395_proveedores)
+
+    def t_v395_clave_y_recomendacion():
+        assert all(EMB_PROVEEDORES[k]["url_clave"].startswith("https://") for k in
+                   ("openai", "gemini", "mistral", "cohere", "voyage", "jina", "together", "openrouter", "huggingface"))
+        assert "platform.openai.com/api-keys" in _emb_catalogo_texto("ES")
+        _modesto = _emb_recomendar_local(5000, {"nucleos": 2, "ram_gb": 12.0, "gpu": ""})
+        assert _modesto["modelo"] == "nomic-embed-text" and "ollama pull" in _modesto["porque_es"], _modesto
+        _potente = _emb_recomendar_local(300, {"nucleos": 8, "ram_gb": 32.0, "gpu": "RTX"})
+        assert _potente["modelo"] == "qwen3-embedding", _potente
+        _medio = _emb_recomendar_local(1000, {"nucleos": 2, "ram_gb": 12.0, "gpu": ""})
+        assert _medio["modelo"] == "bge-m3", _medio
+    prueba("FIX-V395: URL crear APIKEY y recomendación local por hardware/documentos", t_v395_clave_y_recomendacion)
+
+    def t_v396_definiciones():
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as _td:
+            _txt = Path(_td) / "defs.txt"
+            _txt.write_text("[es] Aprendizaje creativo con IA\tcreatividad; IA\n[en] Creative learning with AI :: creativity; AI\n", encoding="utf-8")
+            _d, _k = _sim_cargar_definiciones_fichero(_txt)
+            _conj = _sim_parse_conjuntos(_d, _k)
+            assert len(_conj) == 2 and _conj[0]["idioma"] == "es" and _conj[1]["keywords"], _conj
+            _csvf = Path(_td) / "defs.csv"
+            _csvf.write_text("definicion,palabras_clave,idioma\nFormación docente,docencia,es\n", encoding="utf-8")
+            _d2, _k2 = _sim_cargar_definiciones_fichero(_csvf)
+            assert _sim_parse_conjuntos(_d2, _k2)[0]["idioma"] == "es"
+    prueba("FIX-V396: varias definiciones desde fichero txt/csv", t_v396_definiciones)
+
     print(f"\nSelftest v{VERSION}: {len(ok)} pruebas OK, {len(omitidas)} omitidas (opcionales), {len(fallos)} fallidas")
     if fallos:
         print("FALLIDAS: " + ", ".join(fallos))
@@ -29893,6 +31053,9 @@ def _selftest():
     print("Correcciones v3.36.0 (FIX-V36-01..04: texto de los PDF al corpus con completamiento solo-celdas-vacías, pista PDF automática con comparación integral, Semantic Scholar como tercera fuente y V33 con techo alcanzable) verificadas.")
     print("Correcciones v3.37.0 (FIX-V37-01..03: TypeError float64 del paso 3c y del Enricher con _iat_seguro y normalización a object, carpeta «comparativa/» para TODA la comparativa metadatos vs PDF y Altmetric activado por defecto con --no-altmetric) verificadas.")
     print("Correcciones v3.39.0 (FIX-V39-01..05: UI_ES_EN completo, retraducción en vivo de TODAS las pantallas, «inglés encima/español debajo», inglés sin rastro de español y ayuda actualizada) verificadas.")
+    print("Correcciones v3.39.4 (FIX-V394-01..03: embeddings densos Ollama/API en 04_Embeddings, vecinos y comparativa TF-IDF, privacidad y caché) verificadas.")
+    print("Correcciones v3.39.6 (FIX-V396-01..02: varias definiciones por lista GUI/--definiciones y comparativa con el modelo por definición y entre definiciones) verificadas.")
+    print("Correcciones v3.39.5 (FIX-V395-01..03: catálogo de proveedores LLM locales/online gratis y de pago, clientes por formato, ventana de selección por país) verificadas.")
     return 0
 
 
@@ -29912,6 +31075,13 @@ def main(argv=None):
         return 0
     if getattr(a, "selftest", False):   # [B33]
         return _selftest()
+    if getattr(a, "listar_proveedores", False):   # [v3.39.5]
+        print(_emb_catalogo_texto(getattr(a, "embeddings_pais", "") or ""))
+        return 0
+    if getattr(a, "recomendar_local", False):   # [v3.39.5 FIX-V395-05]
+        _rec = _emb_recomendar_local(getattr(a, "embeddings_documentos", 1000) or 1000)
+        print_idioma(_rec["porque_es"] if modo_idioma() != "en" else _rec["porque_en"])
+        return 0
     if getattr(a, "semilla", None) is not None:   # [FIX-109 v3.28] «--semilla 0» es una semilla válida (antes se ignoraba por falsy)
         global _SEED_USUARIO
         _SEED_USUARIO = str(a.semilla).strip()
@@ -29956,6 +31126,15 @@ def main(argv=None):
         return resolve_refs_only(a)
     if a.gui or (not a.input and not getattr(a, "urls", None) and not getattr(a, "pdf_inputs", None)):
         return run_gui()
+    for _fich in (getattr(a, "sim_definiciones_fichero", None) or []):   # [v3.39.6] definiciones desde fichero
+        try:
+            _d_fich, _k_fich = _sim_cargar_definiciones_fichero(_fich)
+        except (OSError, ValueError) as e:
+            print_idioma(f"Error: {e}")
+            return 1
+        a.sim_definicion = list(a.sim_definicion or []) + [_d_fich]
+        if _k_fich.strip(" |"):
+            a.sim_keywords = list(a.sim_keywords or []) + [_k_fich]
     for _campo in ("sim_definicion", "sim_keywords"):   # v3.8: --definicion/--sim-palabras repetibles → un solo texto con «||»
         _v = getattr(a, _campo, None)
         setattr(a, _campo, " || ".join(str(x).strip() for x in _v if str(x).strip()) if isinstance(_v, (list, tuple)) else (_v or ""))

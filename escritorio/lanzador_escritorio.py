@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Lanzador de escritorio (Windows/Linux) del pipeline bibliométrico v3.39.3.
-Desktop launcher (Windows/Linux) for the bibliometric pipeline v3.39.3.
+Lanzador de escritorio (Windows/Linux) del pipeline bibliométrico v3.39.6.
+Desktop launcher (Windows/Linux) for the bibliometric pipeline v3.39.6.
 
 Se empaqueta con PyInstaller en un único ejecutable autónomo: el equipo
 destino no necesita Python ni ninguna dependencia instalada.
@@ -15,6 +15,16 @@ Uso / Usage:
   BiblioPipeline <args...>  pasa los argumentos tal cual al pipeline
                             forwards the arguments verbatim to the pipeline
   BiblioPipeline --selftest autoprueba del pipeline / pipeline self-test
+
+Embeddings v3.39.6 sin dependencias nuevas (urllib): la GUI tkinter del
+pipeline trae la ventana completa de proveedores por país con clave
+enmascarada, y la CLI acepta --embeddings-proveedor/-modelo/-pais,
+--definicion/--definiciones y --listar-proveedores-embeddings. La clave
+va por EMBEDDINGS_API_KEY o el campo enmascarado, nunca se guarda.
+Embeddings v3.39.6 with no new dependencies (urllib): the pipeline
+tkinter GUI carries the full country provider window with masked key,
+and the CLI accepts --embeddings-proveedor/-modelo/-pais,
+--definicion/--definiciones and --listar-proveedores-embeddings.
 
 No se modifica el código del pipeline: se importa pipeline.py de la raíz
 del repositorio (en el ejecutable va compilado dentro).
@@ -100,7 +110,7 @@ def main(argv=None):
     if args == ["--comprobar-dependencias"] or args == ["--check-dependencies"]:
         return comprobar_dependencias()
     _ruta_pipeline()
-    import pipeline  # pipeline.py v3.39.3, sin modificar / unmodified
+    import pipeline  # pipeline.py v3.39.6, sin modificar / unmodified
     # Sin argumentos, pipeline.main() abre su GUI tkinter (ES/EN/bilingüe
     # con selector en vivo); con argumentos actúa como CLI completa.
     # With no arguments, pipeline.main() opens its tkinter GUI (ES/EN/

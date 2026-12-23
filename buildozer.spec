@@ -20,10 +20,10 @@ package.domain = org.biblio
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,txt,md
 source.exclude_dirs = bin,.buildozer,.github,.git,__pycache__,venv,tests,recipes,src,ios,build,dist
-source.exclude_patterns = LEEME.md,INFORME*.md,constraints-build.txt,pyproject.toml,verificar_repo_apk.py
+source.exclude_patterns = LEEME.md,INFORME*.md,constraints-build.txt,pyproject.toml,verificar_repo_apk.py,verificar_ios.py
 
-# Versión de la APK (el pipeline incluido es la v3.39.3).
-version = 1.2.0
+# Versión de la APK 1.3.0 (el pipeline incluido es la v3.39.6).
+version = 1.3.0
 
 # Todas las dependencias Python puras van fijadas. Las nativas las fijan
 # las recetas locales/upstream del commit de p4a indicado abajo.

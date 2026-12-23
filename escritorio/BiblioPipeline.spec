@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-Spec de PyInstaller: ejecutable autónomo onefile del pipeline v3.39.3.
-PyInstaller spec: standalone onefile executable of pipeline v3.39.3.
+Spec de PyInstaller: ejecutable autónomo onefile del pipeline v3.39.6.
+PyInstaller spec: standalone onefile executable of pipeline v3.39.6.
 
 Se ejecuta desde la raíz del repositorio:
 Run from the repository root:
@@ -95,10 +95,12 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
-        # Opcionales muy pesados no incluidos: el pipeline degrada con
-        # respaldo declarado (TF-IDF+LSA; sin embeddings/zero-shot).
-        # Very heavy optionals not included: the pipeline degrades with
-        # a stated fallback (TF-IDF+LSA; no embeddings/zero-shot).
+        # Opcionales muy pesados no incluidos: sin sentence-transformers
+        # local, pero los embeddings densos v3.39.6 van por Ollama/API
+        # (urllib, sin dependencias nuevas); si no hay vía, TF-IDF+LSA
+        # declarado. / No local sentence-transformers, but dense
+        # embeddings v3.39.6 run via Ollama/API (urllib, no new deps);
+        # with no route, stated TF-IDF+LSA fallback.
         "torch", "transformers", "sentence_transformers",
                 # Lanzadores móviles, no de escritorio / mobile launchers
         "kivy", "toga", "briefcase",
