@@ -88,14 +88,10 @@ jobs:
         working-directory: ${{ steps.proyecto.outputs.dir }}
         run: |
           set -euxo pipefail
-          # verificar_repo_apk.py puede no estar en apk6 (no iba en el ZIP
-          # de la corrección SDL2): si falta, avisar y seguir con las
-          # comprobaciones integradas de abajo, no tumbar la corrida.
-          if [ -f verificar_repo_apk.py ]; then
-            python verificar_repo_apk.py . --idioma bilingue
-          else
-            echo "::warning title=Falta verificar_repo_apk.py / Missing verificar_repo_apk.py::Súbelo a la raíz junto a buildozer.spec; se sigue con la comprobación integrada."
-          fi
+          # Fail-fast v3.39.6: verificador obligatorio, imprime cada
+          # comprobación (versión, embeddings, recetas) en segundos.
+          test -f verificar_repo_apk.py
+          python verificar_repo_apk.py . --idioma bilingue
           python -m py_compile main.py pipeline.py recipes/*/__init__.py
           grep -q '^p4a.commit = 3762c88c56e3443efb8eba2a02a2604b680240fd$' buildozer.spec
           grep -q '^android.ndk = 28c$' buildozer.spec
@@ -220,7 +216,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.buildozer
-          key: buildozer-sdk-v7-p4a3762-api34-ndk28c-${{ hashFiles('**/buildozer.spec', '**/.github/workflows/compilar_apk.yml') }}
+          key: buildozer-sdk-v8-396-p4a3762-api34-ndk28c-${{ hashFiles('**/buildozer.spec', '**/.github/workflows/compilar_apk.yml') }}
 
       # La caché del proyecto solo se guarda si la compilación termina bien;
       # así un fallo de pandas no envenena la siguiente ejecución.
@@ -229,7 +225,7 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: ${{ steps.proyecto.outputs.dir }}/.buildozer
-          key: buildozer-proyecto-v7-${{ matrix.variante }}-${{ hashFiles('**/buildozer.spec', '**/constraints-build.txt', '**/recipes/**', '**/.github/workflows/compilar_apk.yml') }}
+          key: buildozer-proyecto-v8-396-${{ matrix.variante }}-${{ hashFiles('**/buildozer.spec', '**/constraints-build.txt', '**/recipes/**', '**/.github/workflows/compilar_apk.yml') }}
 
       - name: Compilar APK (${{ matrix.variante }}) / Build APK
         id: compilar
@@ -250,7 +246,7 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: ${{ steps.proyecto.outputs.dir }}/.buildozer
-          key: buildozer-proyecto-v7-${{ matrix.variante }}-${{ hashFiles('**/buildozer.spec', '**/constraints-build.txt', '**/recipes/**', '**/.github/workflows/compilar_apk.yml') }}
+          key: buildozer-proyecto-v8-396-${{ matrix.variante }}-${{ hashFiles('**/buildozer.spec', '**/constraints-build.txt', '**/recipes/**', '**/.github/workflows/compilar_apk.yml') }}
 
       - name: Comprobar la APK / Verify the APK
         if: success()

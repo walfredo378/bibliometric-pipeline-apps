@@ -77,6 +77,9 @@ jobs:
           .\dist\BiblioPipeline.exe --help | Select-Object -First 5
           .\dist\BiblioPipeline.exe --comprobar-dependencias
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\dist\BiblioPipeline.exe --listar-proveedores-embeddings | Out-File -Encoding utf8 proveedores.txt
+          if (-not (Select-String -Path proveedores.txt -Pattern "ollama" -Quiet)) { Write-Error "Sin proveedores de embeddings"; exit 1 }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: SHA-256 del ejecutable / Executable SHA-256
         shell: pwsh

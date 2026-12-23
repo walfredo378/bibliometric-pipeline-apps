@@ -75,6 +75,9 @@ jobs:
           ./dist/BiblioPipeline --version
           ./dist/BiblioPipeline --help | head -5
           ./dist/BiblioPipeline --comprobar-dependencias
+          ./dist/BiblioPipeline --listar-proveedores-embeddings > proveedores.txt
+          grep -q "ollama" proveedores.txt && grep -q "gemini" proveedores.txt
+          head -5 proveedores.txt
           file dist/BiblioPipeline
           ls -lh dist/BiblioPipeline
 
