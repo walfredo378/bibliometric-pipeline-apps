@@ -1,0 +1,110 @@
+# Compila el ejecutable autónomo de Windows (PyInstaller onefile).
+# Builds the standalone Windows executable (PyInstaller onefile).
+# Sin instalar nada en el equipo destino: ni Python ni dependencias.
+# Nothing to install on the target machine: no Python, no dependencies.
+# Suelo honesto: Windows 10/11 de 64 bits. Windows 7/8/8.1 NO están
+# soportados (Python 3.11 ya no corre en ellos); no existe un .exe
+# moderno que cubra «cualquier versión de Windows».
+# Honest floor: 64-bit Windows 10/11. Windows 7/8/8.1 are NOT supported
+# (Python 3.11 no longer runs on them); no modern .exe covers "any
+# Windows version".
+
+name: Compilar Sentimientos Windows / Build Sentimientos Windows
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "sentimientos/**"
+      - ".github/workflows/compilar_sentimientos_windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentimientos-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: windows x86_64 (onefile)
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      PYTHONUTF8: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+    steps:
+      - name: Descargar el proyecto / Check out the project
+        uses: actions/checkout@v6
+
+      - name: Python 3.11 fijado / Pinned Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: sentimientos/escritorio/requirements-escritorio.txt
+
+      - name: Comprobación previa / Preflight check
+        working-directory: sentimientos
+        shell: pwsh
+        run: |
+          python escritorio/verificar_escritorio.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m py_compile escritorio/lanzador_escritorio.py escritorio/verificar_escritorio.py sentimientos.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Instalar dependencias fijadas / Install pinned dependencies
+        working-directory: sentimientos
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r escritorio/requirements-escritorio.txt
+          python escritorio/verificar_escritorio.py --deps
+
+      - name: Compilar con PyInstaller / Build with PyInstaller
+        working-directory: sentimientos
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean escritorio/Sentimientos.spec *>&1 | Tee-Object -FilePath build-windows.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path dist/Sentimientos.exe)) { Write-Error "No se generó dist/Sentimientos.exe"; exit 1 }
+
+      - name: Prueba de humo del .exe / Smoke test the .exe
+        working-directory: sentimientos
+        shell: pwsh
+        run: |
+          .\dist\Sentimientos.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\dist\Sentimientos.exe --help | Select-Object -First 5
+          .\dist\Sentimientos.exe --comprobar-dependencias
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\dist\Sentimientos.exe --selftest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: SHA-256 del ejecutable / Executable SHA-256
+        working-directory: sentimientos
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist/Sentimientos.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  Sentimientos.exe" | Out-File -Encoding ascii dist/Sentimientos.exe.sha256
+          Get-Content dist/Sentimientos.exe.sha256
+          Get-Item dist/Sentimientos.exe | Select-Object Name, Length
+
+      - name: Subir ejecutable / Upload executable
+        uses: actions/upload-artifact@v6
+        with:
+          name: Sentimientos-Windows-x64
+          path: |
+            sentimientos/dist/Sentimientos.exe
+            sentimientos/dist/Sentimientos.exe.sha256
+          if-no-files-found: error
+
+      - name: Subir log completo / Upload full log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: log-sentimientos-windows
+          path: sentimientos/build-windows.log
+          if-no-files-found: ignore

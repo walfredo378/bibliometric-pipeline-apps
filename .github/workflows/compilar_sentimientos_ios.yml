@@ -1,0 +1,127 @@
+# Compila la app iOS en GitHub Actions (runner macOS) con Briefcase.
+# Builds the iOS app on GitHub Actions (macOS runner) with Briefcase.
+# Produce .app e IPA SIN FIRMAR (ad hoc no instalable en dispositivo):
+# hay que firmarla con tu Apple ID (Xcode/AltStore/Sideloadly).
+# Produces an UNSIGNED .app/IPA: sign it with your Apple ID to install.
+
+name: Compilar Sentimientos iOS / Build Sentimientos iOS
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "sentimientos/**"
+      - ".github/workflows/compilar_sentimientos_ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentimientos-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: ios (sin firmar / unsigned)
+    runs-on: macos-15
+    timeout-minutes: 180
+    env:
+      NO_COLOR: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+    steps:
+      - name: Descargar el proyecto / Check out the project
+        uses: actions/checkout@v6
+
+      - name: Python 3.11 del host / Host Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Comprobación previa / Preflight check
+        working-directory: sentimientos
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test -f pyproject.toml
+          test -f src/sentimientos/__main__.py
+          test -f src/sentimientos/sentimientos.py
+          cmp sentimientos.py src/sentimientos/sentimientos.py
+          python verificar_ios.py .
+          python -m py_compile src/sentimientos/__main__.py src/sentimientos/sentimientos.py
+          xcodebuild -version
+
+      - name: Instalar Briefcase fijado / Install pinned Briefcase
+        run: python -m pip install "briefcase==0.3.20"
+
+      - name: Caché Briefcase / Briefcase cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/briefcase
+          key: briefcase-sentimientos-ios-py311-v1-${{ hashFiles('sentimientos/pyproject.toml', '.github/workflows/compilar_sentimientos_ios.yml') }}
+
+      - name: Crear proyecto Xcode / Create Xcode project
+        working-directory: sentimientos
+        shell: bash
+        run: |
+          set -o pipefail
+          briefcase create iOS 2>&1 | tee "$RUNNER_TEMP/briefcase.log"
+
+      - name: Compilar sin firmar / Build unsigned
+        working-directory: sentimientos
+        shell: bash
+        timeout-minutes: 120
+        run: |
+          set -euxo pipefail
+          PROJ=$(find build -name "*.xcodeproj" | head -n 1)
+          echo "Proyecto Xcode: $PROJ"
+          xcodebuild -project "$PROJ" -list
+          SCHEME=$(xcodebuild -project "$PROJ" -list | awk '/Schemes:/{f=1;next} f&&NF{sub(/^[[:space:]]+/,""); print; exit}')
+          echo "Scheme: $SCHEME"
+          xcodebuild -project "$PROJ" -scheme "$SCHEME" \
+            -sdk iphoneos -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee -a "$RUNNER_TEMP/briefcase.log"
+          APP=$(find "$RUNNER_TEMP/DerivedData" -name "*.app" -path "*Release-iphoneos*" | head -n 1)
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          test -d "$APP"
+          ls -la "$APP" | head -30
+
+      - name: Empaquetar IPA sin firmar / Package unsigned IPA
+        working-directory: sentimientos
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qr Sentimientos-iOS-sin-firmar.ipa Payload)
+          cp -R "$APP" dist/Sentimientos.app
+          (cd dist && zip -qr Sentimientos-iOS-app.zip Sentimientos.app)
+          sha256sum dist/*.ipa dist/*.zip | tee dist/SHA256SUMS.txt
+          {
+            echo "## iOS compilada SIN FIRMAR / Built UNSIGNED"
+            echo ""
+            echo "Descarga el artifact **Sentimientos-iOS-sin-firmar** y firma el IPA con tu Apple ID (Xcode, AltStore o Sideloadly). Cuenta gratuita: 7 días; desarrollador: 1 año/TestFlight."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir app/IPA / Upload app/IPA
+        if: success()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Sentimientos-iOS-sin-firmar
+          path: |
+            sentimientos/dist/Sentimientos-iOS-sin-firmar.ipa
+            sentimientos/dist/Sentimientos-iOS-app.zip
+            sentimientos/dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Subir el log completo / Upload full log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: log-sentimientos-ios
+          path: ${{ runner.temp }}/briefcase.log
+          if-no-files-found: ignore
+          retention-days: 14
