@@ -35,18 +35,32 @@ chmod +x Sentimientos
 x86_64 con glibc ≥ 2.35 (Ubuntu 22.04+, Debian 12+, Fedora 36+).
 
 ## Android
-Descarga el artifact `Sentimientos-APK-completa`, instala la APK
-(permite «instalar aplicaciones desconocidas» si lo pide). Copia tus
-archivos (exportación de WhatsApp `.txt`/`.zip`, CSV/JSON/Excel de
-cualquier red) a **Descargas**, abre la app, añádelos con «Buscar en
-Descargas», activa anonimizar si vas a compartir, y ejecuta. Los
-resultados quedan en `Descargas/Sentimientos_<fecha>` (HTML, Excel,
-Word y PNG). Si la completa no compilara, existe la variante
-`basica` (sin Word/VADER).
-Download the `Sentimientos-APK-completa` artifact and install the APK.
-Copy your files (WhatsApp `.txt`/`.zip` export, CSV/JSON/Excel from
-any network) to **Downloads**, add them in the app, optionally
-anonymise, and run. Results land in `Download/Sentimientos_<date>`.
+Descarga el artifact `Sentimientos-APK-completa`, descomprime el ZIP
+e instala la APK de dentro (permite «instalar aplicaciones
+desconocidas» si lo pide). Abre la app: la interfaz es la misma que en Windows
+(1 · Redes, chats y archivos → 2 · Opciones de análisis →
+3 · Ejecución → 4 · Carpeta de salida → Registro). Con
+**«Añadir red/chat…»** (diálogo como el de Windows, con
+«Examinar…») o **«Varios archivos…»** puedes navegar por todo el almacenamiento (accesos directos a
+Descargas, Documentos y WhatsApp, subir nivel, marcar varios
+archivos). La primera vez la app te pedirá activar «Permitir acceso
+a todos los archivos» en Ajustes para poder ver tus carpetas; sin
+ese permiso solo se ven algunas. Añade tus exportaciones (WhatsApp
+`.txt`/`.zip`, CSV/JSON/Excel de cualquier red), ajusta el nombre de
+cada fuente si quieres, activa anonimizar si vas a compartir, y
+ejecuta. Los resultados quedan en `Descargas/Sentimientos_<fecha>`
+(HTML, Excel, Word y PNG). Si la completa no compilara, existe la
+variante `basica` (sin Word/VADER).
+Download the `Sentimientos-APK-completa` artifact, unzip it and
+install the APK inside. Open the app: the interface matches Windows
+(1 · Networks, chats & files → 2 · Analysis options →
+3 · Execution → 4 · Output folder → Log). With
+**“Add network/chat…”** (Windows-like dialog, with
+“Browse…”) or **“Several files…”** you can browse the whole storage (shortcuts to Downloads, Documents and
+WhatsApp, up one level, mark several files). The first time, the app
+will ask you to enable “Allow access to all files” in Settings so it
+can see your folders. Add your exports, optionally anonymise, and
+run. Results land in `Download/Sentimientos_<date>`.
 
 ## iOS
 El artifact `Sentimientos-iOS-sin-firmar` trae un IPA **sin firmar**:
