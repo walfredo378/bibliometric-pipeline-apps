@@ -18,7 +18,7 @@ verified project, ready to build in Actions.
 |---|---|---|---|---|
 | Cualquier red: Excel/CSV/TSV/JSON/JSONL/TXT/ZIP | ✅ | ✅ | ✅ | ✅ |
 | Entrada .ods / .xls (odfpy/xlrd) | ✅ | ✅ | ❌ declarado | ✅ |
-| Entrada HTML (lxml) | ✅ | ✅ | ❌ declarado | ❌ declarado |
+| Entrada HTML (lxml) | ✅ | ✅ | ✅ parser stdlib (tabla o texto) | ✅ parser stdlib |
 | Entrada Parquet (pyarrow) | ❌ declarado | ❌ | ❌ | ❌ |
 | WhatsApp individual y grupal (.txt/.zip) | ✅ | ✅ | ✅ | ✅ |
 | Anonimizar P01… y orden de fecha | ✅ | ✅ | ✅ | ✅ |
@@ -30,7 +30,7 @@ verified project, ready to build in Actions.
 | ML scikit-learn (clasificación/clústeres/temas/pronóstico/anomalías) | ✅ | ❌ omitido (`--sin-ml`) | ❌ | ❌ omitido (`--sin-ml`) |
 | Pruebas estadísticas (scipy) | ✅ | ❌ omitidas | ❌ | ❌ omitidas |
 | Informe HTML / Excel / PNG | ✅ | ✅ | ✅ | ✅ |
-| Informe Word .docx (python-docx) | ✅ | ✅ | ❌ error declarado, resto sí | ❌ desactivado (`--sin-word`) |
+| Informe Word .docx (python-docx) | ✅ | ✅ | ❌ omitido declarado antes de ejecutar, resto sí | ❌ desactivado (`--sin-word`) |
 | Config YAML (`--config`) | ✅ | ❌ sin PyYAML | ❌ | ❌ sin PyYAML |
 | Transformers/torch | ❌ excluido siempre | ❌ | ❌ | ❌ |
 | GUI Tkinter completa | ✅ | ❌ lanzador Kivy | ❌ lanzador Kivy | ❌ lanzador Toga |
@@ -64,3 +64,16 @@ verified project, ready to build in Actions.
   análisis con matplotlib+Excel.
 - `--transformers` existe en la CLI pero ningún ejecutable incluye
   torch/transformers: activarlo degrada al léxico híbrido + VADER.
+
+## Corrección Android 1.0.2 / Android 1.0.2 fix
+- Una fuente ilegible o sin mensajes válidos ya no tumba las demás:
+  se declara en el registro y en la tabla «Fuentes con error», y el
+  resto se analiza y exporta. Solo si ninguna fuente sirve hay error,
+  con el motivo real visible en la pantalla de Ejecución (no solo rc=1)
+  y traceback completo en el registro/`log_consola.txt`.
+- HTML sin lxml/html5lib (variante básica): parser de la biblioteca
+  estándar, tabla o párrafos como mensajes.
+- Word en básica: se detecta antes de ejecutar y se omite declarado
+  (sin intento de pip en el móvil); HTML/Excel/PNG se generan.
+- `.xls`/`.ods`/Parquet sin librería: mensaje bilingüe que dice qué
+  falta y qué hacer, en vez del error críptico de pandas.

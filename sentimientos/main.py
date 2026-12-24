@@ -172,6 +172,14 @@ TEXTOS = {
     "bienvenida": ("Bienvenido. 1) Añada una fuente por archivo: cualquier red social (Excel, CSV, JSON, TXT…) o un chat de WhatsApp individual/grupal (.txt o .zip)  2) Ajuste las opciones  3) Pulse «Ejecutar análisis». Al terminar se guardará una carpeta con Word, HTML, Excel y gráficos (opciones en «4 · Carpeta de salida»).",
                    "Welcome. 1) Add one source per file: any social network (Excel, CSV, JSON, TXT…) or a one-to-one/group WhatsApp chat (.txt or .zip)  2) Adjust the options  3) Press “Run analysis”. When finished, a folder with Word, HTML, Excel and charts will be saved (options in “4 · Output folder”)."),
     "ya_anadido": ("ya añadido", "already added"),
+    "error_real": ("Error:", "Error:"),
+    "registro_completo": ("Registro completo en log_consola.txt dentro de la carpeta de resultados.",
+                          "Full log in log_consola.txt inside the results folder."),
+    "preflight_falta": ("No se puede leer o está vacío:", "Cannot read or empty:"),
+    "preflight_word": ("Esta variante no incluye Word (python-docx): se generarán HTML, Excel y PNG.",
+                       "This variant has no Word (python-docx): HTML, Excel and PNG will be generated."),
+    "preflight_formato": ("Esta variante no puede leer ese formato; use la APK completa o convierta a .xlsx/.csv:",
+                          "This variant cannot read that format; use the full APK or convert to .xlsx/.csv:"),
 }
 
 
@@ -242,6 +250,44 @@ def construir_argumentos(fuentes=(), anonimizar=False, orden_fecha="auto",
     if (extra or "").strip():
         args += shlex.split(extra.strip())
     return args
+
+
+def ultimo_error(registro_texto):
+    """Última línea de error legible del registro (para el estado)."""
+    for linea in reversed((registro_texto or "").splitlines()):
+        limpia = linea.strip()
+        if "❌" in limpia or "| ERROR" in limpia:
+            return limpia.split("❌", 1)[-1].strip()[:300]
+    return ""
+
+
+def preflight_fuentes(fuentes, capacidades=None):
+    """Avisos previos (clave_texto, detalle) sin lanzar el análisis.
+
+    capacidades: dict con docx/xlrd/odf/lxml presentes (True/False).
+    """
+    import importlib.util
+    if capacidades is None:
+        capacidades = {m: importlib.util.find_spec(m) is not None
+                       for m in ("docx", "xlrd", "odf", "lxml")}
+    avisos = []
+    for fuente in fuentes:
+        ruta = fuente[1] if len(fuente) > 1 else ""
+        try:
+            legible = os.path.isfile(ruta) and os.path.getsize(ruta) > 0
+            with open(ruta, "rb") as f:
+                f.read(1)
+        except Exception:
+            legible = False
+        if not legible:
+            avisos.append(("preflight_falta", ruta))
+            continue
+        ext = os.path.splitext(ruta)[1].lower()
+        if ext == ".xls" and not capacidades.get("xlrd"):
+            avisos.append(("preflight_formato", ruta))
+        elif ext == ".ods" and not capacidades.get("odf"):
+            avisos.append(("preflight_formato", ruta))
+    return avisos
 
 
 def resolver_archivo(nombre, carpeta_descargas=None):
@@ -1384,6 +1430,23 @@ if KIVY_OK:
                 self.estado.text = texto("falta_entrada", self.idioma)
                 return
             self._guardar_ajustes()
+            avisos = preflight_fuentes(
+                [(f["nombre"], f["ruta"]) for f in self.fuentes])
+            import importlib.util
+            sin_word = not self.word_check.active
+            if self.word_check.active and \
+                    importlib.util.find_spec("docx") is None:
+                sin_word = True
+                avisos.append(("preflight_word", ""))
+            if avisos:
+                self._registro = RegistroSeguro()
+                for clave, detalle in avisos:
+                    self._registro.write(
+                        "⚠️ " + texto(clave, self.idioma) + " " + detalle + "\n")
+                self.registro_label.text = self._registro.cola()
+                if any(c == "preflight_falta" for c, _d in avisos):
+                    self.estado.text = texto("errores", self.idioma)
+                    return
             sello = datetime.now().strftime("%Y%m%d_%H%M%S")
             salida = os.path.join(self.work_dir, "resultados",
                                   "Sentimientos_" + sello)
@@ -1398,7 +1461,7 @@ if KIVY_OK:
                          for f in self.fuentes],
                 anonimizar=any(f["anonimizar"] for f in self.fuentes),
                 orden_fecha=self.orden, salida=salida,
-                extra=extra, sin_word=not self.word_check.active)
+                extra=extra, sin_word=sin_word)
             self._ejecutar(args, salida)
 
         def _lanzar_selftest(self, *_args):
@@ -1415,7 +1478,8 @@ if KIVY_OK:
             self._ejecutando = True
             self.boton_run.disabled = True
             self.boton_test.disabled = True
-            self._registro = RegistroSeguro()
+            if not self._registro.completo().strip():
+                self._registro = RegistroSeguro()
             self.estado.text = texto("ejecutando", self.idioma)
             self.registro_label.text = ""
             self._wake_lock(True)
@@ -1435,12 +1499,20 @@ if KIVY_OK:
             cwd_anterior = os.getcwd()
             try:
                 os.chdir(self.work_dir)
+                for var, sub in (("MPLCONFIGDIR", ".mplconfig"),
+                                 ("TMPDIR", "tmp"), ("HOME", "")):
+                    destino = os.path.join(self.work_dir, sub) if sub \
+                        else self.work_dir
+                    os.makedirs(destino, exist_ok=True)
+                    os.environ[var] = destino
                 sys.argv = ["sentimientos.py"] + list(args_script)
                 with contextlib.redirect_stdout(self._registro), \
                         contextlib.redirect_stderr(self._registro):
                     try:
                         runpy.run_path(SCRIPT, run_name="__main__")
                     except SystemExit as exc:
+                        if isinstance(exc.code, str) and exc.code:
+                            self._registro.write("❌ " + exc.code + "\n")
                         rc = exc.code if isinstance(exc.code, int) else (
                             0 if exc.code is None else 1)
             except Exception:
@@ -1474,13 +1546,19 @@ if KIVY_OK:
                        if self.autosave_check.active else None)
             estado = texto("terminado" if rc == 0 else "errores", self.idioma)
             estado += f" (rc={rc})"
+            if rc != 0:
+                detalle = ultimo_error(self._registro.completo())
+                if detalle:
+                    estado += "\n" + texto("error_real", self.idioma) \
+                        + " " + detalle
+                estado += "\n" + texto("registro_completo", self.idioma)
             if destino:
                 estado += "\n" + texto("resultados", self.idioma) + "\n" + destino
             else:
                 estado += "\n" + texto("sin_descargas", self.idioma)
                 estado += "\n" + salida
             self.estado.text = estado
-            self.registro_label.text = self._registro.cola()
+            self.registro_label.text = self._registro.cola(20000)
 
         def _copiar_a_descargas(self, salida):
             base = self._carpeta_salida or _carpeta_descargas()

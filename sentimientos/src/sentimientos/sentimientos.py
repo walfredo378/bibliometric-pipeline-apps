@@ -571,7 +571,14 @@ class SentimentEngine:
         self.adjust_sarcasm = bool(an.get("adjust_sarcasm", False))
         self.w_tr = float(an.get("transformer_weight", 0.5))
         self.batch = int(an.get("batch_size", 32))
-        self.vader = SentimentIntensityAnalyzer() if SentimentIntensityAnalyzer else None
+        self.vader = None
+        if SentimentIntensityAnalyzer:
+            try:
+                self.vader = SentimentIntensityAnalyzer()
+            except Exception as e:  # p. ej. vader_lexicon.txt no empaquetado en la APK
+                log.warning(f"⚠️ VADER no disponible ({e}); los textos en inglés "
+                            f"usan el léxico básico integrado. / VADER unavailable; "
+                            f"English texts use the built-in basic lexicon.")
         self.aspect_re = {name: _kw_regex(kws) for name, kws in cfg.get("aspects", {}).items()}
         urg = [strip_accents(w.lower()) for w in cfg.get("urgency_keywords", [])]
         self.urg_re = re.compile(r"(?<![a-z0-9])(?:" + "|".join(re.escape(w) for w in urg) + r")(?![a-z0-9])") if urg else None
@@ -1275,6 +1282,82 @@ def _load_delimited(path: str) -> pd.DataFrame:
     raise ValueError(f"No se pudo leer el archivo delimitado / Could not read delimited file: {path}")
 
 
+def _load_html(path: str) -> pd.DataFrame:
+    """HTML con tabla (lxml si existe; si no, parser de la stdlib) o con
+    texto (párrafos como mensajes). En Android básico no hay lxml y
+    pandas pedía html5lib, que tampoco va en la APK: eso era un rc=1
+    con mensaje críptico. Nunca exige dependencias opcionales."""
+    try:
+        tables = pd.read_html(path, flavor="lxml")
+        if tables:
+            return max(tables, key=lambda d: d.shape[0] * max(1, d.shape[1]))
+    except Exception:  # sin lxml, sin tablas o HTML irregular: stdlib
+        pass
+    from html.parser import HTMLParser
+
+    class _P(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.tablas, self.fila, self.celda = [], None, None
+            self.textos, self._buf, self._skip = [], [], 0
+
+        def handle_starttag(self, tag, attrs):
+            if tag in ("script", "style"):
+                self._skip += 1
+            elif tag == "table":
+                self.tablas.append([])
+            elif tag == "tr" and self.tablas:
+                self.fila = []
+            elif tag in ("td", "th") and self.fila is not None:
+                self.celda = []
+            elif tag in ("p", "li", "div", "br", "h1", "h2", "h3"):
+                self._flush()
+
+        def handle_endtag(self, tag):
+            if tag in ("script", "style") and self._skip:
+                self._skip -= 1
+            elif tag in ("td", "th") and self.celda is not None:
+                self.fila.append(" ".join("".join(self.celda).split()))
+                self.celda = None
+            elif tag == "tr" and self.fila is not None:
+                if any(self.fila):
+                    self.tablas[-1].append(self.fila)
+                self.fila = None
+            elif tag in ("p", "li", "div"):
+                self._flush()
+
+        def handle_data(self, data):
+            if self._skip:
+                return
+            if self.celda is not None:
+                self.celda.append(data)
+            elif data.strip():
+                self._buf.append(data.strip())
+
+        def _flush(self):
+            texto = " ".join(" ".join(self._buf).split())
+            if len(texto) >= 3:
+                self.textos.append(texto)
+            self._buf = []
+
+    parser = _P()
+    parser.feed(_read_text_file(path))
+    parser._flush()
+    tablas = [t for t in parser.tablas if len(t) >= 2]
+    if tablas:
+        tabla = max(tablas, key=lambda t: len(t) * max(len(f) for f in t))
+        ancho = max(len(f) for f in tabla)
+        filas = [f + [""] * (ancho - len(f)) for f in tabla]
+        cabecera = [c or f"columna_{i + 1}" for i, c in enumerate(filas[0])]
+        if len(set(cabecera)) != len(cabecera):
+            cabecera = [f"{c}_{i + 1}" for i, c in enumerate(cabecera)]
+        return pd.DataFrame(filas[1:], columns=cabecera)
+    if parser.textos:
+        return pd.DataFrame({"texto": parser.textos})
+    raise ValueError("El HTML no contiene tablas ni texto aprovechable / "
+                     "HTML contains no usable tables or text.")
+
+
 def load_source(spec: dict) -> Tuple[pd.DataFrame, dict]:
     """Carga CUALQUIER fuente soportada y devuelve (DataFrame, metadatos de origen)."""
     path = str(spec["path"])
@@ -1288,6 +1371,8 @@ def load_source(spec: dict) -> Tuple[pd.DataFrame, dict]:
     meta: Dict[str, Any] = {"formato": ext.lstrip(".") or "?", "plataforma_detectada":
                             detect_platform(str(spec.get("name", "")), path), "es_whatsapp": False}
 
+    if fmt == "whatsapp" and ext not in (".txt", ".zip"):
+        fmt = "auto"  # heurística del lanzador: un CSV/XLSX no es un chat
     if fmt == "whatsapp" or (fmt == "auto" and ext == ".zip"):
         if ext == ".zip":
             with zipfile.ZipFile(path) as z:
@@ -1297,7 +1382,28 @@ def load_source(spec: dict) -> Tuple[pd.DataFrame, dict]:
                     raise ValueError("El ZIP supera 500 MB sin comprimir / ZIP exceeds 500 MB uncompressed.")
                 txts = [i for i in infos if i.filename.lower().endswith(".txt")]
                 if not txts:
-                    raise ValueError("El ZIP no contiene el .txt del chat / ZIP has no chat .txt inside.")
+                    datos = [i for i in infos if i.filename.lower().endswith(
+                        (".csv", ".tsv", ".json", ".jsonl", ".html", ".htm"))]
+                    if datos:
+                        import tempfile
+                        elegido = max(datos, key=lambda i: i.file_size)
+                        sufijo = Path(elegido.filename).suffix.lower()
+                        with tempfile.NamedTemporaryFile(
+                                suffix=sufijo, delete=False) as tmp:
+                            tmp.write(z.read(elegido.filename))
+                            ruta_tmp = tmp.name
+                        try:
+                            df, meta2 = load_source(
+                                {**spec, "path": ruta_tmp, "formato": "auto"})
+                        finally:
+                            os.unlink(ruta_tmp)
+                        meta.update(meta2)
+                        meta["formato"] = "zip-" + sufijo.lstrip(".")
+                        meta["miembro_zip"] = elegido.filename
+                        return df, meta
+                    raise ValueError("El ZIP no contiene el .txt del chat ni datos "
+                                     "CSV/JSON/HTML / ZIP has no chat .txt nor "
+                                     "CSV/JSON/HTML data inside.")
                 pick = max(txts, key=lambda i: (("_chat" in i.filename.lower() or
                                                  "whatsapp" in i.filename.lower()), i.file_size))
                 text = _decode_bytes(z.read(pick.filename))
@@ -1314,7 +1420,15 @@ def load_source(spec: dict) -> Tuple[pd.DataFrame, dict]:
 
     if ext in (".xlsx", ".xlsm", ".xls", ".ods"):
         sheet = spec.get("sheet")
-        df = pd.read_excel(path, sheet_name=0 if sheet in (None, "") else sheet)
+        try:
+            df = pd.read_excel(path, sheet_name=0 if sheet in (None, "") else sheet)
+        except ImportError as e:
+            falta = {".xls": "xlrd", ".ods": "odfpy"}.get(ext, "openpyxl")
+            raise ValueError(
+                f"Esta variante de la app no incluye {falta} para leer {ext}; "
+                f"use la APK completa o convierta el archivo a .xlsx/.csv. / "
+                f"This app variant does not include {falta} to read {ext}; "
+                f"use the full APK or convert the file to .xlsx/.csv. ({e})") from e
     elif ext in (".csv", ".tsv", ".psv"):
         df = _load_delimited(path)
     elif ext in (".json", ".jsonl", ".ndjson"):
@@ -1329,12 +1443,16 @@ def load_source(spec: dict) -> Tuple[pd.DataFrame, dict]:
             recs = [json.loads(ln) for ln in text.splitlines() if ln.strip()]
             df = _df_from_records([r if isinstance(r, dict) else {"texto": r} for r in recs])
     elif ext == ".html" or ext == ".htm":
-        tables = pd.read_html(path)
-        if not tables:
-            raise ValueError("El HTML no contiene tablas / HTML contains no tables.")
-        df = max(tables, key=lambda d: d.shape[0] * max(1, d.shape[1]))
+        df = _load_html(path)
     elif ext == ".parquet":
-        df = pd.read_parquet(path)
+        try:
+            df = pd.read_parquet(path)
+        except ImportError as e:
+            raise ValueError(
+                "Parquet necesita pyarrow, no incluido en Android/iOS; "
+                "convierta el archivo a CSV o Excel. / Parquet needs "
+                "pyarrow, not included on Android/iOS; convert the file "
+                f"to CSV or Excel. ({e})") from e
     elif ext == ".txt" or fmt == "texto":
         text = _read_text_file(path)
         if fmt == "auto" and is_whatsapp_text(text):
@@ -1499,8 +1617,10 @@ def analyze_network(spec: dict, engine: SentimentEngine, cfg: dict, log: logging
         det = {"text": "texto", "date": "fecha", "group": None, "engagement": [], "author": "autor"}
     text_col = spec.get("text_col") if spec.get("text_col") in raw.columns else det["text"]
     if not text_col:
-        raise ValueError(f"[{name}] No se pudo identificar la columna de texto. Indíquela al añadir la fuente "
-                         f"(columnas disponibles: {', '.join(raw.columns)}).")
+        raise ValueError(f"[{name}] No se pudo identificar la columna de texto "
+                         f"(columnas disponibles: {', '.join(raw.columns)}). / "
+                         f"[{name}] Could not identify the text column "
+                         f"(available columns: {', '.join(raw.columns)}).")
     date_col = None if spec.get("no_date") else (spec.get("date_col") if spec.get("date_col") in raw.columns else det["date"])
     author_col = None if spec.get("author_col") == "__none__" else (
         spec.get("author_col") if spec.get("author_col") in raw.columns else det.get("author"))
@@ -1565,7 +1685,13 @@ def analyze_network(spec: dict, engine: SentimentEngine, cfg: dict, log: logging
     if n_dup:
         log.info(f"   [{name}] {n_dup} mensajes duplicados eliminados")
     if df.empty:
-        raise ValueError(f"[{name}] No quedaron mensajes válidos tras la limpieza.")
+        raise ValueError(
+            f"[{name}] No quedaron mensajes válidos tras la limpieza "
+            f"(leídas {n_raw}, descartadas {n_rejected}, no textuales {n_no_texto}). "
+            f"Revise que el archivo contenga mensajes de texto. / "
+            f"[{name}] No valid messages remained after cleaning "
+            f"(read {n_raw}, rejected {n_rejected}, non-text {n_no_texto}). "
+            f"Check that the file contains text messages.")
 
     log.info(f"🔍 [{name}] Analizando {len(df)} mensajes…")
     res, asp = engine.analyze(df["texto_limpio"].tolist(), progress, cancel)
@@ -4177,7 +4303,21 @@ def run_analysis(specs: List[dict], cfg: dict, log: logging.Logger,
         use_ml = bool(_ml_cfg(cfg).get("enabled", True))
         sc_an = 0.55 if use_ml else 1.0                       # reparto del avance entre análisis léxico y ML
         sub = (lambda f, t, k=k, nm=spec["name"]: progress((k + f * sc_an) / total, f"[{nm}] {t}")) if progress else None
-        nd = analyze_network(spec, engine, cfg, log, sub, cancel)
+        try:
+            nd = analyze_network(spec, engine, cfg, log, sub, cancel)
+        except InterruptedError:
+            raise
+        except Exception as e:  # una fuente ilegible no pierde las demás
+            log.error(f"❌ [{spec['name']}] {e}")
+            log.error(traceback.format_exc())
+            clave = "Fuentes con error / Failed sources"
+            fila = pd.DataFrame([{"fuente": spec["name"],
+                                  "archivo": spec["path"],
+                                  "error": str(e)}])
+            result.tables[clave] = (pd.concat([result.tables[clave], fila],
+                                              ignore_index=True)
+                                    if clave in result.tables else fila)
+            continue
         if use_ml:
             sub_ml = (lambda f, t, k=k, nm=spec["name"]: progress((k + sc_an + f * (1 - sc_an)) / total, f"[{nm}] {t}")) if progress else None
             run_ml_network(nd, cfg, log, sub_ml, cancel)
@@ -4185,7 +4325,12 @@ def run_analysis(specs: List[dict], cfg: dict, log: logging.Logger,
         rep = build_network_report(nd, cfg)
         result.networks[nd.name] = nd
         result.net_reports[nd.name] = rep
-        precache_report(rep, cancel)
+        try:
+            precache_report(rep, cancel)
+        except InterruptedError:
+            raise
+        except Exception as e:  # renderizar PNG no debe perder el análisis
+            log.warning(f"⚠️ [{nd.name}] No se pudieron precargar gráficos: {e}")
         if on_network:
             on_network(nd, rep)
     if len(result.networks) >= 2:
@@ -4195,11 +4340,20 @@ def run_analysis(specs: List[dict], cfg: dict, log: logging.Logger,
         sub_c = (lambda f, t: progress((len(specs) + f * 0.9) / total, t)) if progress else None
         run_ml_comparative(result, cfg, log, sub_c, cancel)
         result.cmp_report = build_comparative(result, cfg)
-        precache_report(result.cmp_report, cancel)
+        try:
+            precache_report(result.cmp_report, cancel)
+        except InterruptedError:
+            raise
+        except Exception as e:
+            log.warning(f"⚠️ No se pudieron precargar gráficos comparativos: {e}")
         if on_compare:
             on_compare(result.cmp_report)
     else:
         log.warning("⚠️ Solo hay una red: el análisis comparativo requiere al menos dos.")
+    if not result.networks:
+        raise ValueError("Ninguna fuente pudo analizarse; revise los errores "
+                         "anteriores en el registro. / No source could be "
+                         "analysed; check the errors above in the log.")
     result.elapsed = (datetime.now() - t0).total_seconds()
     if progress:
         progress(1.0, "Análisis completado")
@@ -4394,6 +4548,13 @@ def _ensure_docx():
     """Devuelve el módulo python-docx; si falta intenta instalarlo (pip) una vez."""
     global _docx
     if _docx is None:
+        if any(k in os.environ for k in ("ANDROID_ARGUMENT", "ANDROID_PRIVATE")) \
+                or "android" in sys.platform.lower():
+            raise RuntimeError(
+                "Informe Word omitido: esta variante (básica) no incluye "
+                "python-docx; HTML, Excel y PNG sí se generan. / Word report "
+                "skipped: this (basic) variant does not include python-docx; "
+                "HTML, Excel and PNG are still generated.")
         import importlib
         import subprocess
         try:
@@ -5459,6 +5620,8 @@ def _parse_red(arg: str, formato: str = "auto") -> dict:
     if "=" not in arg:
         raise SystemExit(f"--red/--whatsapp debe tener el formato NOMBRE=archivo[|hoja]  (recibido: {arg})")
     name, rest = arg.split("=", 1)
+    if Path(rest.strip()).is_file():
+        return {"name": name.strip(), "path": rest.strip(), "sheet": 0, "formato": formato}
     path, _, sheet = rest.partition("|")
     return {"name": name.strip(), "path": path.strip(), "sheet": sheet.strip() or 0, "formato": formato}
 
@@ -5575,10 +5738,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             res = run_analysis(specs, cfg, log)
         except Exception as e:                                          # noqa: BLE001
             log.error(f"❌ {e}")
+            log.error(traceback.format_exc())
             return 1
         info = export_all(res, out, cfg, log, word=not args.sin_word, png=not args.sin_png)
         log.info("📦 Archivos generados: " + ", ".join(lbl for lbl, _ in info["files"]))
-        return 0
+        if info.get("errors"):
+            log.warning("⚠️ Exportaciones omitidas / Skipped exports: "
+                        + "; ".join(info["errors"]))
+        return 0 if info["files"] else 1
 
     if tk is None:
         print("Tkinter no está disponible. Instálelo (Linux: sudo apt install python3-tk) o use --headless.")

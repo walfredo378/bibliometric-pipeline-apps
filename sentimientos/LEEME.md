@@ -50,7 +50,7 @@ ese permiso solo se ven algunas. Añade tus exportaciones (WhatsApp
 cada fuente si quieres, activa anonimizar si vas a compartir, y
 ejecuta. Los resultados quedan en `Descargas/Sentimientos_<fecha>`
 (HTML, Excel, Word y PNG). Si la completa no compilara, existe la
-variante `basica` (sin Word/VADER).
+variante `basica` (sin Word/VADER; HTML se lee con parser propio y una fuente ilegible no pierde las demás desde la 1.0.2).
 Download the `Sentimientos-APK-completa` artifact, unzip it and
 install the APK inside. Open the app: the interface matches Windows
 (1 · Networks, chats & files → 2 · Analysis options →

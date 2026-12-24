@@ -23,9 +23,9 @@ source.exclude_dirs = bin,.buildozer,.github,.git,__pycache__,venv,tests,recipes
 source.exclude_patterns = LEEME.md,LEEME_subida.md,PARIDAD_FUNCIONAL.md,constraints-build.txt,pyproject.toml,verificar_repo_apk.py,verificar_ios.py,LICENSE.txt
 
 # Versión de la APK (el script incluido es Sentimientos v4.0).
-# 1.0.1: selector de archivos navegable + interfaz rediseñada.
-version = 1.0.1
-android.numeric_version = 101
+# 1.0.1: selector navegable + interfaz como Windows. 1.0.2: una fuente ilegible no tumba las demás, HTML sin lxml, error real visible.
+version = 1.0.2
+android.numeric_version = 102
 
 # Todas las dependencias Python puras van fijadas. Las nativas las fijan
 # las recetas locales/upstream del commit de p4a indicado abajo.
