@@ -237,7 +237,26 @@ jobs:
           unset PIP_CONSTRAINT
           PERFIL=""
           if [ "${{ matrix.variante }}" = "basica" ]; then PERFIL="-p basica"; fi
-          buildozer $PERFIL -v android debug 2>&1 | tee "$RUNNER_TEMP/buildozer.log"
+          # Dos intentos: un fallo transitorio de red/descarga de una
+          # receta no debe tumbar la variante (la completa falló el
+          # 2026-12-24 sin cambios de cadena; la básica compiló).
+          # Two attempts: a transient network/recipe download failure
+          # must not kill the variant.
+          for intento in 1 2; do
+            echo "=== Intento $intento / Attempt $intento ==="
+            if buildozer $PERFIL -v android debug 2>&1 | tee "$RUNNER_TEMP/buildozer-$intento.log"; then
+              cp "$RUNNER_TEMP/buildozer-$intento.log" "$RUNNER_TEMP/buildozer.log"
+              exit 0
+            fi
+            echo "::warning::Intento $intento falló / Attempt $intento failed"
+          done
+          cp "$RUNNER_TEMP/buildozer-2.log" "$RUNNER_TEMP/buildozer.log" || true
+          # Error real visible como anotación (consultable sin descargar
+          # el log) / Real error as annotation, readable without the log.
+          grep -i -E "error|failed|exception|traceback|not found|no matching|could not|cannot" "$RUNNER_TEMP/buildozer.log" | tail -n 5 | while IFS= read -r linea; do
+            echo "::error::$(echo "$linea" | cut -c1-250)"
+          done
+          exit 1
 
       - name: Guardar caché del proyecto solo si compiló / Save cache on success
         if: success() && steps.cache-proyecto.outputs.cache-hit != 'true'
@@ -257,6 +276,25 @@ jobs:
           APK=$(ls bin/*.apk | head -n 1)
           unzip -l "$APK" > "$RUNNER_TEMP/apk-list.txt"
           grep -E 'libpython3\.11|libmain|classes.*\.dex' "$RUNNER_TEMP/apk-list.txt" | head -n 20
+          # Léxico VADER dentro de la APK completa (causa del rc=1 en
+          # el Redmi): debe ir en el paquete, no solo el código.
+          # VADER lexicon inside the full APK, not just the code.
+          if [ "${{ matrix.variante }}" = "completa" ]; then
+            grep -i 'vader' "$RUNNER_TEMP/apk-list.txt" || true
+            # p4a mete las librerías Python en assets/private.tar*:
+            # hay que mirar dentro, no solo el listado de la APK.
+            mkdir -p "$RUNNER_TEMP/apk-x" && unzip -oq "$APK" -d "$RUNNER_TEMP/apk-x"
+            find "$RUNNER_TEMP/apk-x" -iname '*vader*' | head -n 20 || true
+            for tarball in "$RUNNER_TEMP"/apk-x/assets/private.tar*; do
+              [ -f "$tarball" ] && tar -tf "$tarball" 2>/dev/null | grep -i vader >> "$RUNNER_TEMP/apk-list.txt" || true
+            done
+            grep -i 'vader' "$RUNNER_TEMP/apk-list.txt" || true
+            if ! grep -qi 'vader_lexicon' "$RUNNER_TEMP/apk-list.txt"; then
+              echo "::error::vader_lexicon.txt NO va dentro de la APK completa / VADER lexicon missing from full APK"
+              exit 1
+            fi
+            echo "OK: vader_lexicon.txt dentro de la APK completa"
+          fi
           if grep -q 'cpython-314' "$RUNNER_TEMP/apk-list.txt"; then
             echo "::error::La APK contiene Python 3.14; la corrección no se aplicó."
             exit 1
