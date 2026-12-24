@@ -72,6 +72,7 @@ TEXTOS = {
 
 REQUERIDOS = [
     "buildozer.spec", "main.py", "sentimientos.py", "constraints-build.txt",
+    "vader_lexicon.txt", "emoji_utf8_lexicon.txt",
     "recipes/Pillow/__init__.py", "recipes/Pillow/setup.py.patch",
     "recipes/contourpy/__init__.py",
     "recipes/kivy/__init__.py", "recipes/kivy/no-ast-str.patch",

@@ -575,7 +575,24 @@ class SentimentEngine:
         if SentimentIntensityAnalyzer:
             try:
                 self.vader = SentimentIntensityAnalyzer()
-            except Exception as e:  # p. ej. vader_lexicon.txt no empaquetado en la APK
+            except Exception:
+                # p4a empaqueta el .py de vaderSentiment pero NO sus
+                # ficheros de datos: usar los léxicos incluidos junto a
+                # este script (vader_lexicon.txt va en la APK porque
+                # buildozer.spec incluye *.txt en el código fuente).
+                # p4a ships vaderSentiment's .py but NOT its data files:
+                # use the lexicons bundled next to this script.
+                try:
+                    _dir = os.path.dirname(os.path.abspath(__file__))
+                    self.vader = SentimentIntensityAnalyzer(
+                        lexicon_file=os.path.join(_dir, "vader_lexicon.txt"),
+                        emoji_lexicon=os.path.join(_dir, "emoji_utf8_lexicon.txt"))
+                    log.info("ℹ️ VADER cargado con el léxico incluido en la app. / "
+                             "VADER loaded with the lexicon bundled in the app.")
+                except Exception as _e:
+                    self.vader = None
+                    e = _e
+            if self.vader is None:
                 log.warning(f"⚠️ VADER no disponible ({e}); los textos en inglés "
                             f"usan el léxico básico integrado. / VADER unavailable; "
                             f"English texts use the built-in basic lexicon.")

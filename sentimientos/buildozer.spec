@@ -24,6 +24,7 @@ source.exclude_patterns = LEEME.md,LEEME_subida.md,PARIDAD_FUNCIONAL.md,constrai
 
 # Versión de la APK (el script incluido es Sentimientos v4.0).
 # 1.0.1: selector navegable + interfaz como Windows. 1.0.2: una fuente ilegible no tumba las demás, HTML sin lxml, error real visible.
+# 1.0.2 (recompilada): vader_lexicon.txt + emoji_utf8_lexicon.txt van en el código fuente (p4a no empaqueta los datos de vaderSentiment).
 version = 1.0.2
 android.numeric_version = 102
 
