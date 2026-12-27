@@ -1,8 +1,13 @@
 # Paridad funcional — Detector de nichos v1.6.4 / Functional parity
 
-Script empaquetado en las tres plataformas, sin modificar:
-`nicho_pipeline_v1_6_4.py`, SHA-256
-`5471aaa4a498dc974a50796166254e4ccd9b105df764175eb9a777dddb232033`
+Script empaquetado en las tres plataformas: v1.6.4 exacta salvo
+un parche de compatibilidad Python 3.11 en una línea (la f-string
+original llevaba una barra invertida en la expresión, sintaxis
+PEP 701 solo válida en Python 3.12+; comportamiento idéntico,
+verificado por selftest). Original SHA-256
+`5471aaa4a498dc974a50796166254e4ccd9b105df764175eb9a777dddb232033`;
+copia empaquetada SHA-256
+`aac052f923378d33d2fb26e2cf0685c1f1068365f68efb4443344c7870f44c0b`
 (verificado por hash en cada workflow antes de compilar).
 
 ## Windows (.exe) y Linux (binario)

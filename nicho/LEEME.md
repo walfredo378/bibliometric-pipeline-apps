@@ -1,7 +1,8 @@
 # Detector de nichos v1.6.4 — aplicaciones / Niche detector apps
 
-Ejecutables autónomos de `nicho_pipeline_v1_6_4.py` (copia exacta,
-SHA-256 `5471aaa4…3033`) para Windows, Linux y Android, compilados en
+Ejecutables autónomos de `nicho_pipeline_v1_6_4.py` (v1.6.4 con
+parche de compatibilidad Python 3.11 en una línea; original
+SHA-256 `5471aaa4…3033`, copia empaquetada `aac052f9…4c0b`) para Windows, Linux y Android, compilados en
 GitHub Actions. Paridad y límites en `PARIDAD_FUNCIONAL.md`.
 
 - Windows/Linux: PyInstaller onefile desde `escritorio/`

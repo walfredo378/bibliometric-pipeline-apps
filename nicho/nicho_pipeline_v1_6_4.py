@@ -13631,7 +13631,12 @@ def planificar_informes(cfg, preguntar=None):
         etiqueta = " + ".join(etiquetas[j] for j in grupo)
         c = _unir_configuraciones([partes[j][1] for j in grupo])
         nombre = "_y_".join(etiquetas[j].partition(": ")[2] for j in grupo)
-        c.output = str(raiz / f"{i:02d}_{re.sub(r'[^\w\-]+', '_', nombre).strip('_')[:60] or 'entrada'}")
+        # Parche de compatibilidad Python 3.11 (ejecutables): la
+        # f-string original llevaba una barra invertida dentro de la
+        # expresión (PEP 701, solo 3.12+); comportamiento idéntico.
+        seguro = re.sub(r"[^\w\-]+", "_", nombre).strip("_")[:60] \
+            or "entrada"
+        c.output = str(raiz / f"{i:02d}_{seguro}")
         plan.append((etiqueta, c))
     return plan
 

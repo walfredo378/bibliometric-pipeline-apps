@@ -18,8 +18,10 @@ import os
 import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHA_SCRIPT = ("5471aaa4a498dc974a50796166254e4ccd9b105df764175eb9a777dd"
-              "db232033")
+SHA_SCRIPT = ("aac052f923378d33d2fb26e2cf0685c1f1068365f68efb4443344c"
+              "7870f44c0b")
+# v1.6.4 exacta salvo parche de compatibilidad Python 3.11 en la
+# línea 13634 (f-string PEP 701); original SHA 5471aaa4...3033.
 
 FICHEROS = [
     "nicho_pipeline_v1_6_4.py",
