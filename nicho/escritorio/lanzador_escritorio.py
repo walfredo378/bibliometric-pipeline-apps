@@ -1,0 +1,108 @@
+# -*- coding: utf-8 -*-
+"""
+Lanzador de escritorio (Windows/Linux) del detector de nichos v1.6.4.
+Desktop launcher (Windows/Linux) for the niche detector v1.6.4.
+
+Se empaqueta con PyInstaller en un único ejecutable autónomo: el equipo
+destino no necesita Python ni ninguna dependencia instalada.
+Packaged with PyInstaller as a single standalone executable: the target
+machine needs neither Python nor any dependency installed.
+
+Uso / Usage:
+  Nicho                     abre la GUI tkinter / opens the tkinter GUI
+  Nicho --help              ayuda CLI / CLI help
+  Nicho --selftest          autoprueba / self-test
+  Nicho --nombre "Nombre Completo" --informes integrado
+  Nicho --version           versión / version
+  Nicho --comprobar-dependencias
+                            importa cada dependencia incluida / imports
+                            every bundled dependency
+
+No se modifica nicho_pipeline_v1_6_4.py (copia exacta, SHA-256
+5471aaa4…3033): se importa tal cual.
+nicho_pipeline_v1_6_4.py is not modified (exact copy): imported as-is.
+"""
+import multiprocessing
+import os
+import sys
+
+VERSION = "1.6.4"
+
+
+def _preparar_salida():
+    """Consola UTF-8 en Windows/Linux para mensajes con tildes."""
+    for flujo in (sys.stdout, sys.stderr):
+        try:
+            flujo.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
+def _ruta_script():
+    """Añade al sys.path la carpeta con nicho_pipeline_v1_6_4.py."""
+    if getattr(sys, "frozen", False):
+        return
+    aqui = os.path.dirname(os.path.abspath(__file__))
+    raiz = os.path.dirname(aqui)
+    for candidata in (raiz, aqui, os.getcwd()):
+        if os.path.isfile(os.path.join(candidata,
+                                       "nicho_pipeline_v1_6_4.py")):
+            if candidata not in sys.path:
+                sys.path.insert(0, candidata)
+            return
+
+
+# Todo lo que nicho_pipeline_v1_6_4.py importa, obligatorio u opcional,
+# salvo sentence-transformers/torch (embeddings «st», excluidos siempre
+# y declarados en PARIDAD_FUNCIONAL.md; Ollama/API sí van por red).
+# Everything the script imports, required or optional, except
+# sentence-transformers/torch (declared in PARIDAD_FUNCIONAL.md).
+MODULOS = [
+    "numpy", "pandas", "matplotlib", "matplotlib.pyplot", "sklearn",
+    "scipy", "docx", "reportlab", "openpyxl", "requests", "bs4",
+    "PIL", "lxml", "tkinter",
+]
+
+
+def comprobar_dependencias():
+    """Importa cada dependencia dentro del ejecutable; 0 si están todas."""
+    import importlib
+
+    faltan = []
+    for nombre in MODULOS:
+        try:
+            modulo = importlib.import_module(nombre)
+            print(f"  OK {nombre} {getattr(modulo, '__version__', '')}")
+        except Exception as exc:
+            faltan.append(nombre)
+            print(f"  FALTA/MISSING {nombre}: {exc}")
+    if faltan:
+        print(f"Dependencias incompletas / incomplete: {', '.join(faltan)}")
+        return 1
+    print("Dependencias completas / all dependencies present "
+          f"({len(MODULOS)}/{len(MODULOS)})")
+    return 0
+
+
+def main(argv=None):
+    # Imprescindible en ejecutables congelados que usan multiprocessing
+    # (sklearn/joblib): sin esto, Windows relanzaría la GUI en bucle.
+    multiprocessing.freeze_support()
+    _preparar_salida()
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args in (["--version"], ["-V"]):
+        print(f"Detector de nichos v{VERSION} / Niche detector v{VERSION} "
+              "(nicho_pipeline_v1_6_4.py)")
+        return 0
+    if args in (["--comprobar-dependencias"], ["--check-dependencies"]):
+        return comprobar_dependencias()
+    _ruta_script()
+    import nicho_pipeline_v1_6_4 as nicho  # exacto, sin modificar
+    # Sin argumentos abre su GUI tkinter; con argumentos es la CLI
+    # completa (--nombre, --selftest, …).
+    # No arguments: tkinter GUI; with arguments: the full CLI.
+    return nicho.main(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

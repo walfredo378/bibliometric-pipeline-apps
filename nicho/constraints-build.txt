@@ -1,0 +1,9 @@
+# Sin restricciones globales de pip.
+# No fijar aquí build/setuptools/wheel/Cython/numpy: cada receta declara
+# en recipes/*/__init__.py las versiones exactas de su hostpython y no
+# coinciden entre sí. En particular Kivy 2.3.1 exige setuptools~=69.2.0,
+# wheel~=0.44.0, packaging~=24.0 y cython<=3.0.11, mientras p4a exige
+# wheel~=0.43.0 para su propio entorno y otras recetas usan
+# setuptools==80.9.0. Una restricción global (PIP_CONSTRAINT) rompe la
+# resolución de pip de alguna de esas piezas.
+# El workflow además hace `unset PIP_CONSTRAINT` antes de compilar.
