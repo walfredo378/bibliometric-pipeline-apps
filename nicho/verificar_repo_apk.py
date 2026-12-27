@@ -22,6 +22,9 @@ FICHEROS = [
 
 def main():
     raiz = sys.argv[1] if len(sys.argv) > 1 else "."
+    print(f"::notice title=Preflight APK::Python "
+          f"{sys.version.split()[0]} en {sys.executable}; cwd={os.getcwd()}; "
+          f"raiz={os.path.abspath(raiz)}")
     errores = []
     for rel in FICHEROS:
         if not os.path.isfile(os.path.join(raiz, rel)):
@@ -42,6 +45,7 @@ def main():
     if errores:
         for e in errores:
             print(f"ERROR: {e}")
+            print(f"::error title=Preflight APK::{e}")
         return 1
     print("Preflight APK: OK (ficheros, script v1.6.4 exacto, p4a fijado)")
     return 0

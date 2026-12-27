@@ -42,6 +42,9 @@ MODULOS = {
 
 
 def main():
+    print(f"::notice title=Preflight escritorio::Python "
+          f"{sys.version.split()[0]} en {sys.executable}; cwd={os.getcwd()}; "
+          f"raiz={RAIZ}")
     errores = []
     if sys.version_info[:2] != (3, 11):
         errores.append(
@@ -70,6 +73,7 @@ def main():
     if errores:
         for e in errores:
             print(f"ERROR: {e}")
+            print(f"::error title=Preflight escritorio::{e}")
         print(f"Preflight escritorio: {len(errores)} error(es) / error(s)")
         return 1
     print("Preflight escritorio: OK "
