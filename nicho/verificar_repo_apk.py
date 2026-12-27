@@ -42,6 +42,54 @@ def main():
                       "pandas==v2.3.0", "INTERNET"):
             if marca not in texto:
                 errores.append(f"buildozer.spec sin / missing: {marca}")
+    # Replicar el resto del paso preflight del workflow (py_compile y
+    # greps) con anotaciones visibles sin sesión.
+    import glob
+    import re
+    for rel in (["main.py", "nicho_pipeline_v1_6_4.py"] +
+                sorted(glob.glob(os.path.join(raiz, "recipes", "*",
+                                              "__init__.py")))):
+        p = rel if os.path.isabs(rel) or os.path.sep in rel else \
+            os.path.join(raiz, rel)
+        if os.path.isfile(p):
+            try:
+                compile(open(p, encoding="utf-8").read(), p, "exec")
+            except Exception as exc:
+                errores.append(f"no compila / does not compile: {p}: "
+                               f"{type(exc).__name__}: {exc}")
+    marcas = [
+        ("buildozer.spec",
+         r"^p4a\.commit = 3762c88c56e3443efb8eba2a02a2604b680240fd$"),
+        ("buildozer.spec", r"^android\.ndk = 28c$"),
+        ("buildozer.spec", r"numpy==v2\.3\.0"),
+        ("buildozer.spec", r"pandas==v2\.3\.0"),
+        ("recipes/pandas/__init__.py", r'"Cython==3\.0\.12"'),
+        ("recipes/pandas/__init__.py", r'"numpy==2\.3\.0"'),
+        ("recipes/pandas/__init__.py", r'"--no-isolation"'),
+        ("recipes/kivy/__init__.py", r'"setuptools==69\.2\.0"'),
+        ("recipes/kivy/__init__.py", r'"wheel==0\.44\.0"'),
+        ("recipes/kivy/__init__.py", r'"packaging==24\.0"'),
+        ("recipes/kivy/__init__.py", r'"cython==3\.0\.11"'),
+        ("recipes/matplotlib/__init__.py", r'"meson-python==0\.16\.0"'),
+        ("recipes/kiwisolver/__init__.py",
+         r'"setuptools_scm\[toml\]==8\.3\.1"'),
+        ("recipes/lxml/__init__.py", r'"Cython==3\.0\.12"'),
+    ]
+    for rel, patron in marcas:
+        p = os.path.join(raiz, rel)
+        texto = open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
+        if not re.search(patron, texto, re.M):
+            errores.append(f"marca ausente / missing mark: {patron} en {rel}")
+    cons = os.path.join(raiz, "constraints-build.txt")
+    if os.path.isfile(cons) and re.search(
+            r"^(build|setuptools|wheel|Cython|numpy)\s*[=<>~!]",
+            open(cons, encoding="utf-8").read(), re.M):
+        errores.append("constraints-build.txt fija herramientas / pins tools")
+    if os.path.isfile(spec) and re.search(
+            r"p4a\.commit = 58d21141|"
+            r"requirements = python3,kivy,numpy,pandas(,|$)",
+            open(spec, encoding="utf-8").read()):
+        errores.append("configuración antigua / old configuration")
     if errores:
         for e in errores:
             print(f"ERROR: {e}")

@@ -55,14 +55,32 @@ def main():
             errores.append(f"falta / missing: {rel}")
     ruta = os.path.join(RAIZ, "nicho_pipeline_v1_6_4.py")
     if os.path.isfile(ruta):
-        h = hashlib.sha256()
-        with open(ruta, "rb") as f:
-            for bloque in iter(lambda: f.read(1 << 20), b""):
-                h.update(bloque)
-        if h.hexdigest() != SHA_SCRIPT:
+        # Normalizar CRLF->LF: el checkout de Windows convierte los
+        # saltos de línea y cambiaría el hash sin cambiar el código.
+        datos = open(ruta, "rb").read().replace(b"\r\n", b"\n")
+        h = hashlib.sha256(datos).hexdigest()
+        if h != SHA_SCRIPT:
             errores.append(
                 "nicho_pipeline_v1_6_4.py no es la v1.6.4 exacta: "
-                f"SHA-256 {h.hexdigest()} != {SHA_SCRIPT}")
+                f"SHA-256 {h} != {SHA_SCRIPT}")
+    # Replicar el resto del paso preflight del workflow con
+    # anotaciones visibles sin sesión: compilar e importar tkinter.
+    for rel in (os.path.join("escritorio", "lanzador_escritorio.py"),
+                os.path.join("escritorio", "verificar_escritorio.py"),
+                "nicho_pipeline_v1_6_4.py", "main.py"):
+        p = os.path.join(RAIZ, rel)
+        if os.path.isfile(p):
+            try:
+                compile(open(p, encoding="utf-8").read(), rel, "exec")
+            except Exception as exc:
+                errores.append(f"no compila / does not compile: {rel}: "
+                               f"{type(exc).__name__}: {exc}")
+    try:
+        import tkinter
+        print(f"::notice title=Preflight escritorio::tkinter "
+              f"{tkinter.TkVersion} importable")
+    except Exception as exc:
+        errores.append(f"tkinter no importable / not importable: {exc}")
     if "--deps" in sys.argv[1:]:
         for modulo, paquete in MODULOS.items():
             try:
