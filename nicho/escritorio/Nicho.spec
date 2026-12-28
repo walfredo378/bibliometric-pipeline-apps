@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
 Spec de PyInstaller: ejecutable autónomo onefile del detector de
-nichos v1.6.4. / PyInstaller spec: standalone onefile executable.
+nichos v1.6.5. / PyInstaller spec: standalone onefile executable.
 
 Se ejecuta desde la carpeta nicho/ del repositorio:
 Run from the repository's nicho/ folder:
@@ -25,7 +25,7 @@ RAIZ = os.path.abspath(os.path.join(SPECPATH, ".."))
 datas = []
 binaries = []
 hiddenimports = [
-    "nicho_pipeline_v1_6_4",
+    "nicho_pipeline_v1_6_5",
     "tkinter", "tkinter.ttk", "tkinter.filedialog", "tkinter.messagebox",
     "tkinter.scrolledtext", "tkinter.simpledialog",
     "docx", "openpyxl", "reportlab", "requests", "bs4", "soupsieve",

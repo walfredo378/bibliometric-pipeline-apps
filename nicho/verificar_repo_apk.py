@@ -9,12 +9,12 @@ import hashlib
 import os
 import sys
 
-SHA_SCRIPT = ("aac052f923378d33d2fb26e2cf0685c1f1068365f68efb4443344c"
-              "7870f44c0b")
-# v1.6.4 exacta salvo parche de compatibilidad Python 3.11 en la
-# línea 13634 (f-string PEP 701); original SHA 5471aaa4...3033.
+SHA_SCRIPT = ("23537212d23fe2b0ff5a33761d72235bd2c1acb5b8522c9c"
+              "dd4edcb8afada602")
+# v1.6.5 exacta salvo parche de compatibilidad Python 3.11 en la
+# línea 14510 (f-string PEP 701); original SHA 71e6deea...599e.
 FICHEROS = [
-    "buildozer.spec", "main.py", "nicho_pipeline_v1_6_4.py",
+    "buildozer.spec", "main.py", "nicho_pipeline_v1_6_5.py",
     "constraints-build.txt",
     os.path.join("recipes", "pandas", "__init__.py"),
     os.path.join("recipes", "numpy", "__init__.py"),
@@ -31,11 +31,11 @@ def main():
     for rel in FICHEROS:
         if not os.path.isfile(os.path.join(raiz, rel)):
             errores.append(f"falta / missing: {rel}")
-    ruta = os.path.join(raiz, "nicho_pipeline_v1_6_4.py")
+    ruta = os.path.join(raiz, "nicho_pipeline_v1_6_5.py")
     if os.path.isfile(ruta):
         h = hashlib.sha256(open(ruta, "rb").read()).hexdigest()
         if h != SHA_SCRIPT:
-            errores.append(f"script no exacto v1.6.4: SHA-256 {h}")
+            errores.append(f"script no exacto v1.6.5: SHA-256 {h}")
     spec = os.path.join(raiz, "buildozer.spec")
     if os.path.isfile(spec):
         texto = open(spec, encoding="utf-8").read()
@@ -48,7 +48,7 @@ def main():
     # greps) con anotaciones visibles sin sesión.
     import glob
     import re
-    for rel in (["main.py", "nicho_pipeline_v1_6_4.py"] +
+    for rel in (["main.py", "nicho_pipeline_v1_6_5.py"] +
                 sorted(glob.glob(os.path.join(raiz, "recipes", "*",
                                               "__init__.py")))):
         p = rel if os.path.isabs(rel) or os.path.sep in rel else \
@@ -97,7 +97,7 @@ def main():
             print(f"ERROR: {e}")
             print(f"::error title=Preflight APK::{e}")
         return 1
-    print("Preflight APK: OK (ficheros, script v1.6.4 exacto, p4a fijado)")
+    print("Preflight APK: OK (ficheros, script v1.6.5 exacto, p4a fijado)")
     return 0
 
 

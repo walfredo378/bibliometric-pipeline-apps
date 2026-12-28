@@ -1,13 +1,13 @@
-# Paridad funcional — Detector de nichos v1.6.4 / Functional parity
+# Paridad funcional — Detector de nichos v1.6.5 / Functional parity
 
-Script empaquetado en las tres plataformas: v1.6.4 exacta salvo
+Script empaquetado en las tres plataformas: v1.6.5 exacta salvo
 un parche de compatibilidad Python 3.11 en una línea (la f-string
 original llevaba una barra invertida en la expresión, sintaxis
 PEP 701 solo válida en Python 3.12+; comportamiento idéntico,
 verificado por selftest). Original SHA-256
-`5471aaa4a498dc974a50796166254e4ccd9b105df764175eb9a777dddb232033`;
+`71e6deeaaa8b3d146395ef46cf73f3a56618b468f64e104990f3b0f6231b599e`;
 copia empaquetada SHA-256
-`aac052f923378d33d2fb26e2cf0685c1f1068365f68efb4443344c7870f44c0b`
+`23537212d23fe2b0ff5a33761d72235bd2c1acb5b8522c9cdd4edcb8afada602`
 (verificado por hash en cada workflow antes de compilar).
 
 ## Windows (.exe) y Linux (binario)
@@ -17,7 +17,9 @@ copia empaquetada SHA-256
 - Suelo: Windows 10/11 64 bits; Linux x86_64 glibc ≥ 2.35
   (Ubuntu 22.04+, Debian 12+, Fedora 36+).
 - 100 % de funcionalidades: GUI tkinter idéntica a la del script y CLI
-  completa (`--nombre`, `--selftest`, …), con pandas, numpy,
+  completa (`--nombre`, `--selftest`, `--taxonomia`,
+  `--exportar-taxonomia`, `--umbral-nicho-obras/pct/anios`, …), con
+  clasificación y nicho en 3 niveles (T65-T70), pandas, numpy,
   scikit-learn, matplotlib, python-docx, reportlab, openpyxl,
   requests y beautifulsoup4 dentro.
 - Única degradación declarada: embeddings locales
@@ -32,7 +34,10 @@ copia empaquetada SHA-256
 - Lanzador Kivy que replica la GUI de Windows en estructura, rótulos
   y orden (Datos/Parámetros/Progreso/Resultados/Registro), bilingüe
   ES/EN en vivo, selector que navega el almacenamiento, y ejecuta el
-  mismo núcleo v1.6.4 con los mismos argumentos CLI.
+  mismo núcleo v1.6.5 con los mismos argumentos CLI, incluidos los
+  botones Cargar/Exportar taxonomía 3 niveles (JSON/CSV, espejo de
+  escritorio en Datos) y los campos del umbral mínimo de nicho
+  (artículos / % clasificado / años, defecto 5/10/3).
 - Dentro: numpy, pandas, matplotlib, Pillow, lxml, openpyxl,
   python-docx, reportlab, requests, beautifulsoup4. Búsqueda por
   nombre, cronología, índices, Word/PDF/Excel y gráficas sí.

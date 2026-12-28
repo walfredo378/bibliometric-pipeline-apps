@@ -1,21 +1,30 @@
 # -*- coding: utf-8 -*-
 """
-Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.4.
-Android Kivy launcher for the Knowledge Niche Detector v1.6.4.
+Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.5.
+Android Kivy launcher for the Knowledge Niche Detector v1.6.5.
 
-El núcleo es ``nicho_pipeline_v1_6_4.py`` (copia exacta, un solo fichero,
-hash verificable) junto a este ``main.py`` en la APK; NO se modifica.
-Se importa como módulo (``import nicho_pipeline_v1_6_4``) y se llama a
+El núcleo es ``nicho_pipeline_v1_6_5.py`` (v1.6.5 exacta salvo un
+parche de compatibilidad Python 3.11 en una línea, hash verificable)
+junto a este ``main.py`` en la APK; no se modifica su lógica.
+Novedades v1.6.5 espejadas de la GUI de escritorio: clasificación y
+nicho en 3 niveles (área > subárea > especialidad, T65-T70), botones
+Cargar/Exportar taxonomía 3 niveles (JSON/CSV) y campos del umbral
+mínimo de nicho (artículos / % clasificado / años).
+Se importa como módulo (``import nicho_pipeline_v1_6_5``) y se llama a
 su ``main(argv)`` (firma verificada: ``def main(argv=None)``,
-``VERSION = "1.6.4"``) en un hilo, con los mismos argumentos CLI que en
+``VERSION = "1.6.5"``) en un hilo, con los mismos argumentos CLI que en
 escritorio. La interfaz replica en estructura, rótulos y orden la GUI
 tkinter de escritorio: cabecera, Ejecutar/Cancelar/Ayuda, selector
 Idioma/Language (bilingüe/es/en en vivo) y pestañas
 Datos/Parámetros/Progreso/Resultados/Registro.
 
-The core is ``nicho_pipeline_v1_6_4.py`` (exact copy, single file,
-verifiable hash) next to this ``main.py`` in the APK; it is NOT
-modified. It is imported as a module and its ``main(argv)`` is called
+The core is ``nicho_pipeline_v1_6_5.py`` (exact v1.6.5 except a
+one-line Python 3.11 compatibility patch, verifiable hash) next to
+this ``main.py`` in the APK; its logic is not modified. v1.6.5 news
+mirrored from the desktop GUI: 3-level classification and niche
+(area > subarea > specialty, T65-T70), Load/Export 3-level taxonomy
+buttons (JSON/CSV) and niche-threshold fields (articles / %
+classified / years). It is imported as a module and its ``main(argv)`` is called
 in a thread with the same CLI arguments as on desktop. The UI mirrors
 the desktop tkinter GUI structure, labels and order.
 
@@ -58,9 +67,9 @@ ES_ANDROID = (
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
-MODULO_NUCLEO = "nicho_pipeline_v1_6_4"
+MODULO_NUCLEO = "nicho_pipeline_v1_6_5"
 SCRIPT = os.path.join(APP_DIR, MODULO_NUCLEO + ".py")
-VERSION_ESPERADA = "1.6.4"
+VERSION_ESPERADA = "1.6.5"
 RAIZ_ALMACENAMIENTO = "/storage/emulated/0"
 DESCARGA_PUBLICA = RAIZ_ALMACENAMIENTO + "/Download"
 
@@ -69,6 +78,7 @@ EXT_FICHEROS = (".txt", ".md")
 EXT_BIBLIOGRAFIA = (".bib", ".ris", ".csv", ".tsv", ".txt")
 EXT_SCHOLAR_HTML = (".html", ".htm")
 EXT_FOTO = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")
+EXT_TAXONOMIA = (".json", ".csv")
 
 MODOS = ("unico", "varios", "instituciones", "auto")
 OPCIONES_ENTRE = ("comparar_autores", "explorar_areas_comunes",
@@ -131,6 +141,30 @@ TEXTOS = {
                    "Enrich pasted/file profiles without dated works by searching (recommended)"),
     "foto_pista": ("Foto aportada por el usuario para el informe (opcional; si el perfil público no sirve foto, se muestra el recuadro de foto no disponible). Sin reconocimiento facial.",
                    "User-supplied photo for the report (optional; if the public profile serves no photo, the photo-not-available box is shown). No facial recognition."),
+    "cargar_taxonomia": ("Cargar taxonomía 3 niveles…",
+                         "Load 3-level taxonomy…"),
+    "exportar_taxonomia": ("Exportar taxonomía 3 niveles…",
+                           "Export 3-level taxonomy…"),
+    "taxonomia_pista": ("Clasificación en 3 niveles (área > subárea > especialidad): taxonomía curada bilingüe incorporada; cargue la suya (JSON/CSV) si su disciplina necesita otras subáreas. Exportar la guarda en Descargas como taxonomia_3_niveles.json para editarla.",
+                        "3-level classification (area > subarea > specialty): built-in curated bilingual taxonomy; load your own (JSON/CSV) if your discipline needs other subareas. Export saves it to Downloads as taxonomia_3_niveles.json for editing."),
+    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.5",
+                          "Active taxonomy: built-in v1.6.5"),
+    "taxonomia_activa": ("Taxonomía propia cargada:",
+                         "Custom taxonomy loaded:"),
+    "taxonomia_exportada": ("Taxonomía exportada a:",
+                            "Taxonomy exported to:"),
+    "taxonomia_error": ("No se pudo cargar/exportar la taxonomía:",
+                        "Could not load/export the taxonomy:"),
+    "umbral_titulo": ("Umbral mínimo de nicho nivel 3",
+                      "Minimum level-3 niche threshold"),
+    "umbral_obras": ("Artículos mínimos en la especialidad:",
+                     "Minimum articles in the specialty:"),
+    "umbral_pct": ("% mínimo del corpus clasificado:",
+                   "Minimum % of the classified corpus:"),
+    "umbral_anios": ("Años mínimos con presencia:",
+                     "Minimum years present:"),
+    "umbral_pista": ("Por debajo del umbral hay temática presente/emergente y puede existir autor sin nicho (T65-T70). Defecto: 5 artículos, 10 %, 3 años.",
+                     "Below the threshold there is present/emerging subject matter and an author may have no niche (T65-T70). Default: 5 articles, 10%, 3 years."),
     "fuentes": ("Fuentes de perfiles", "Profile sources"),
     "pegado_pista": ("Texto de perfiles pegado a mano (bloques separados por líneas «----» o «PERFIL:»)",
                      "Manually pasted profile text (blocks separated by «----» lines or «PROFILE:»)"),
@@ -283,8 +317,8 @@ TEXTOS = {
     "ayuda_titulo": ("Ayuda del detector de nichos", "Niche detector help"),
     "cerrar": ("Cerrar", "Close"),
     "ayuda_texto": (
-        "1) En Datos elija el modo y las opciones entre profesores (cada una independiente: Preguntar/Sí/No). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico o bibliografía BibTeX/RIS/CSV; quedan en la Cola de perfiles. 3) En Parámetros ajuste claves, motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>).\n\nAndroid: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre pasos. Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
-        "1) On Data choose the mode and the between-researcher options (each independent: Ask/Yes/No). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML or BibTeX/RIS/CSV bibliography; they go to the Profile queue. 3) On Parameters set keys, LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>).\n\nAndroid: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between steps. No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
+        "1) En Datos elija el modo y las opciones entre profesores (cada una independiente: Preguntar/Sí/No). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico o bibliografía BibTeX/RIS/CSV; quedan en la Cola de perfiles. 3) En Datos ajuste también la taxonomía 3 niveles (cargar/exportar JSON/CSV) y el umbral mínimo de nicho; en Parámetros, claves, motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>).\n\nAndroid: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre pasos. Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
+        "1) On Data choose the mode and the between-researcher options (each independent: Ask/Yes/No). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML or BibTeX/RIS/CSV bibliography; they go to the Profile queue. 3) On Data also set the 3-level taxonomy (load/export JSON/CSV) and the minimum niche threshold; on Parameters, keys, LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>).\n\nAndroid: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between steps. No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
 }
 
 
@@ -330,6 +364,14 @@ def _tokens(valor):
 def _entero(valor, defecto, minimo, maximo):
     try:
         n = int(float(str(valor).strip()))
+    except (TypeError, ValueError):
+        n = defecto
+    return max(minimo, min(maximo, n))
+
+
+def _decimal(valor, defecto, minimo, maximo):
+    try:
+        n = float(str(valor).strip().replace(",", "."))
     except (TypeError, ValueError):
         n = defecto
     return max(minimo, min(maximo, n))
@@ -390,12 +432,14 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
                          explorar_areas_comunes="preguntar",
                          tareas_entre_varios="preguntar",
                          nombre_hint="", buscar_autores=True,
+                         taxonomia="", umbral_obras=5, umbral_pct=10,
+                         umbral_anios=3,
                          idioma="bilingue", top=25, temas=4, salida="",
                          informes=None, scopus_key="",
                          llm="ninguno", llm_key="", llm_url="", llm_modelo="",
                          embeddings="ninguno", emb_proveedor="openai",
                          emb_url="", emb_key="", emb_modelo=""):
-    """Argumentos CLI de nicho_pipeline_v1_6_4.main(argv). Función pura.
+    """Argumentos CLI de nicho_pipeline_v1_6_5.main(argv). Función pura.
 
     - «preguntar» se pasa tal cual si no se resolvió antes con diálogo
       (sin consola interactiva el núcleo lo trata como «no», declarado).
@@ -431,6 +475,14 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
         args += ["--nombre-hint", str(nombre_hint).strip()]
     if not buscar_autores:
         args.append("--sin-buscar-autores")
+    if str(taxonomia or "").strip():
+        args += ["--taxonomia", str(taxonomia).strip()]
+    args += ["--umbral-nicho-obras",
+             str(_entero(umbral_obras, 5, 1, 1000)),
+             "--umbral-nicho-pct",
+             ("%g" % _decimal(umbral_pct, 10.0, 0.0, 100.0)),
+             "--umbral-nicho-anios",
+             str(_entero(umbral_anios, 3, 1, 100))]
     if informes in ("integrado", "separados"):
         args += ["--informes", informes]
     if str(scopus_key or "").strip():
@@ -729,7 +781,10 @@ def selftest_lanzador():
         cola=cola, pegado="Nombre: Ana\n----\nNombre: Luis", modo="varios",
         comparar_autores="si", explorar_areas_comunes="no",
         tareas_entre_varios="preguntar", nombre_hint="Ana",
-        buscar_autores=False, idioma="es", top=99, temas=1,
+        buscar_autores=False,
+        taxonomia="/storage/emulated/0/Download/taxonomia.json",
+        umbral_obras=7, umbral_pct="12,5", umbral_anios=4,
+        idioma="es", top=99, temas=1,
         salida="/storage/emulated/0/Download/Nicho_2026-12-27_1200",
         informes="integrado", scopus_key="SECRETA1", llm="groq",
         llm_key="SECRETA2", llm_modelo="m1", embeddings="st")
@@ -748,6 +803,10 @@ def selftest_lanzador():
                 "--researchgate", "Maria-Perez",
                 "--scopus-autor", "12345678900",
                 "--nombre-hint", "Ana", "--sin-buscar-autores",
+                "--taxonomia",
+                "/storage/emulated/0/Download/taxonomia.json",
+                "--umbral-nicho-obras", "7", "--umbral-nicho-pct", "12.5",
+                "--umbral-nicho-anios", "4",
                 "--informes", "integrado", "--scopus-key", "SECRETA1",
                 "--idioma", "es", "--top", "60", "--temas", "2",
                 "--output", "/storage/emulated/0/Download/Nicho_2026-12-27_1200",
@@ -775,6 +834,12 @@ def selftest_lanzador():
     assert "--embeddings" in args2 and "ollama" in args2
     assert "--embeddings-api-url" in args2 and "--api-url" in args2
     assert "--sin-buscar-autores" not in args2  # casilla activa por defecto
+    # Umbral por defecto v1.6.5 sin taxonomía propia.
+    assert "--taxonomia" not in args2
+    i = args2.index("--umbral-nicho-obras")
+    assert args2[i:i + 6] == ["--umbral-nicho-obras", "5",
+                              "--umbral-nicho-pct", "10",
+                              "--umbral-nicho-anios", "3"]
     print("selftest-lanzador OK: construir_argumentos, contar_entradas, "
           "redactar_argumentos, texto, estimar_progreso, listar_carpeta")
     return 0
@@ -868,6 +933,7 @@ if KIVY_OK:
             self._widgets_texto = []  # [(widget, clave)]
             self._carpeta_base = ""   # base elegida; vacío = Descargas
             self._carpeta_resultados = ""
+            self.taxonomia_ruta = ""
             self._cargar_ajustes()
 
             raiz = BoxLayout(orientation="vertical", padding=dp(10),
@@ -1079,7 +1145,28 @@ if KIVY_OK:
                       lambda *_: self._abrir_selector(
                           EXT_FOTO, lambda rutas: self._anadir_rutas(
                               "foto", rutas)))
+            fila_tax = BoxLayout(orientation="horizontal", size_hint_y=None,
+                                 height=dp(58), spacing=dp(6))
+            tarjeta.add_widget(fila_tax)
+            self._btn(fila_tax, "cargar_taxonomia",
+                      lambda *_: self._abrir_selector(
+                          EXT_TAXONOMIA, self._elegir_taxonomia))
+            self._btn(fila_tax, "exportar_taxonomia",
+                      self._exportar_taxonomia,
+                      fondo=GRIS_BOTON, tinta=TINTA)
+            self.taxonomia_label = _etiqueta_auto(tamano=13, alto_min=30)
+            tarjeta.add_widget(self.taxonomia_label)
             self.buscar_check = self._check(tarjeta, "enriquecer", True)
+            self._lbl(tarjeta, "umbral_titulo", tamano=15, color=TINTA,
+                      negrita=True)
+            self.umbral_obras_input = self._campo(
+                tarjeta, "umbral_obras", texto_ini="5")
+            self.umbral_pct_input = self._campo(
+                tarjeta, "umbral_pct", texto_ini="10")
+            self.umbral_anios_input = self._campo(
+                tarjeta, "umbral_anios", texto_ini="3")
+            self._lbl(tarjeta, "umbral_pista", tamano=13)
+            self._lbl(tarjeta, "taxonomia_pista", tamano=13)
             self._lbl(tarjeta, "foto_pista", tamano=13)
 
             tarjeta = self._tarjeta(caja, "fuentes")
@@ -1280,6 +1367,7 @@ if KIVY_OK:
                 boton.color = (1, 1, 1, 1) if activo else TINTA
 
         def _refrescar_textos(self):
+            self._refrescar_taxonomia()
             for widget, clave in self._widgets_texto:
                 widget.text = texto(clave, self.idioma)
             self.boton_run.text = texto("ejecutar", self.idioma)
@@ -1361,6 +1449,61 @@ if KIVY_OK:
                 self._seleccionada = (len(self.cola) - 1
                                       if self.cola else None)
                 self._refrescar_cola()
+
+        def _refrescar_taxonomia(self):
+            if not hasattr(self, "taxonomia_label"):
+                return
+            if self.taxonomia_ruta:
+                self.taxonomia_label.text = (
+                    texto("taxonomia_activa", self.idioma) + "\n"
+                    + self.taxonomia_ruta)
+            else:
+                self.taxonomia_label.text = texto("taxonomia_ninguna",
+                                                  self.idioma)
+
+        def _elegir_taxonomia(self, rutas):
+            if not rutas:
+                return
+            ruta = str(rutas[0])
+            # Validación inmediata como en escritorio, en hilo: el
+            # núcleo carga la taxonomía y declara especialidades o error.
+            def trabajo():
+                try:
+                    import nicho_pipeline_v1_6_5 as nucleo
+                    n, err = nucleo.cargar_taxonomia3(ruta)
+                except Exception as exc:
+                    n, err = 0, f"{type(exc).__name__}: {exc}"
+                def aplicar(_dt):
+                    if err:
+                        self._aviso(texto("taxonomia_error", self.idioma)
+                                    + "\n" + str(err))
+                    else:
+                        self.taxonomia_ruta = ruta
+                        self._refrescar_taxonomia()
+                        self._guardar_ajustes()
+                        self._aviso(
+                            texto("taxonomia_activa", self.idioma)
+                            + f" {n} / " + ruta)
+                Clock.schedule_once(aplicar, 0)
+            threading.Thread(target=trabajo, daemon=True).start()
+
+        def _exportar_taxonomia(self, *_args):
+            base = _carpeta_descargas() or self.work_dir
+            ruta = os.path.join(base, "taxonomia_3_niveles.json")
+            def trabajo():
+                try:
+                    import nicho_pipeline_v1_6_5 as nucleo
+                    if self.taxonomia_ruta:
+                        nucleo.cargar_taxonomia3(self.taxonomia_ruta)
+                    destino = nucleo.exportar_taxonomia3(ruta)
+                    mensaje = (texto("taxonomia_exportada", self.idioma)
+                               + "\n" + str(destino))
+                except Exception as exc:
+                    mensaje = (texto("taxonomia_error", self.idioma)
+                               + f"\n{type(exc).__name__}: {exc}")
+                Clock.schedule_once(
+                    lambda _dt: self._aviso(mensaje), 0)
+            threading.Thread(target=trabajo, daemon=True).start()
 
         def _refrescar_cola(self):
             if not hasattr(self, "caja_cola"):
@@ -1720,6 +1863,11 @@ if KIVY_OK:
             if self._ajustes.get("emb_via") in ("auto", "ollama", "api"):
                 self.emb_via = self._ajustes["emb_via"]
             self._carpeta_base = str(self._ajustes.get("salida_base", ""))
+            self.taxonomia_ruta = str(
+                self._ajustes.get("taxonomia_ruta", "") or "")
+            if self.taxonomia_ruta and not os.path.isfile(
+                    self.taxonomia_ruta):
+                self.taxonomia_ruta = ""
 
         def _aplicar_ajustes(self):
             self.buscar_check.active = bool(
@@ -1731,6 +1879,13 @@ if KIVY_OK:
                 self.emb_prov_spinner.text = self._ajustes["emb_proveedor"]
             self.top_input.text = str(self._ajustes.get("top", "25"))
             self.temas_input.text = str(self._ajustes.get("temas", "4"))
+            self.umbral_obras_input.text = str(
+                self._ajustes.get("umbral_obras", "5"))
+            self.umbral_pct_input.text = str(
+                self._ajustes.get("umbral_pct", "10"))
+            self.umbral_anios_input.text = str(
+                self._ajustes.get("umbral_anios", "3"))
+            self._refrescar_taxonomia()
 
         def _guardar_ajustes(self):
             if not hasattr(self, "top_input"):
@@ -1743,6 +1898,10 @@ if KIVY_OK:
                      "emb_proveedor": self.emb_prov_spinner.text,
                      "top": self.top_input.text.strip(),
                      "temas": self.temas_input.text.strip(),
+                     "umbral_obras": self.umbral_obras_input.text.strip(),
+                     "umbral_pct": self.umbral_pct_input.text.strip(),
+                     "umbral_anios": self.umbral_anios_input.text.strip(),
+                     "taxonomia_ruta": self.taxonomia_ruta,
                      "salida_base": self._carpeta_base}
             datos.update(self.opciones)
             try:
@@ -1894,6 +2053,10 @@ if KIVY_OK:
                     "tareas_entre_varios"],
                 nombre_hint=self.hint_input.text.strip(),
                 buscar_autores=bool(self.buscar_check.active),
+                taxonomia=self.taxonomia_ruta,
+                umbral_obras=self.umbral_obras_input.text,
+                umbral_pct=self.umbral_pct_input.text,
+                umbral_anios=self.umbral_anios_input.text,
                 idioma=self.idioma, top=self.top_input.text,
                 temas=self.temas_input.text, salida=salida,
                 informes=informes,
@@ -1981,7 +2144,7 @@ if KIVY_OK:
                     + " ".join(redactar_argumentos(args_script)) + "\n")
                 with contextlib.redirect_stdout(self._registro), \
                         contextlib.redirect_stderr(self._registro):
-                    import nicho_pipeline_v1_6_4 as nucleo
+                    import nicho_pipeline_v1_6_5 as nucleo
                     version = getattr(nucleo, "VERSION", "?")
                     self._registro.write(
                         f"nucleo/core {MODULO_NUCLEO} v{version} "
