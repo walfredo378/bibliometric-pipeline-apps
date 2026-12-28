@@ -1,12 +1,14 @@
-# Detector de nichos v1.6.6 — aplicaciones / Niche detector apps
+# Detector de nichos v1.6.7 — aplicaciones / Niche detector apps
 
-Ejecutables autónomos de `nicho_pipeline_v1_6_6.py` (v1.6.6 con
+Ejecutables autónomos de `nicho_pipeline_v1_6_7.py` (v1.6.7 con
 parche de compatibilidad Python 3.11 en una línea; original
-SHA-256 `5527d271…7ba`, copia empaquetada `926a0b83…0afb`) para Windows, Linux y Android,
+SHA-256 `6aebe56f…7b0d`, copia empaquetada `1057f691…96f2`) para Windows, Linux y Android,
 compilados en GitHub Actions. Novedades: clasificación y nicho en 3 niveles (T65-T70),
 taxonomía cargable/exportable, umbral mínimo de nicho y, en
-v1.6.6, clusterización opcional como cuarta opción independiente
-(T71-T76, G26-G27) en GUI/CLI y en Android. Paridad y límites en `PARIDAD_FUNCIONAL.md`.
+clusterización opcional como cuarta opción independiente
+(T71-T76, G26-G27) y, en v1.6.7, regla objeto-disciplina
+universal (aprendizaje/enseñanza de X) con taxonomía 11/53/116,
+en GUI/CLI y en Android. Paridad y límites en `PARIDAD_FUNCIONAL.md`.
 
 - Windows/Linux: PyInstaller onefile desde `escritorio/`
   (`Nicho.spec`, lanzador y requirements fijados). Sin argumentos
