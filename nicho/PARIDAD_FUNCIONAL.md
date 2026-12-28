@@ -7,8 +7,13 @@ PEP 701 solo válida en Python 3.12+; comportamiento idéntico,
 verificado por selftest). Original SHA-256
 `71e6deeaaa8b3d146395ef46cf73f3a56618b468f64e104990f3b0f6231b599e`;
 copia empaquetada SHA-256
-`23537212d23fe2b0ff5a33761d72235bd2c1acb5b8522c9cdd4edcb8afada602`
-(verificado por hash en cada workflow antes de compilar).
+`08ba505bb3798079200c897e5dae4b84c84eaa7ab98cd9622a3cb6347d260f66`
+(verificado por hash en cada workflow antes de compilar). Segundo parche declarado, solo en la copia empaquetada: tablas PDF
+de más de 10 columnas (T69, 18) con fuente menor y texto acotado,
+porque con reportlab la v1.6.5 canónica aborta el PDF con
+LayoutError y su selftest da 86/87; con el parche, 87/87. La
+canónica en Drive no lleva este arreglo: pendiente de corregir
+en origen (v1.6.6).
 
 ## Windows (.exe) y Linux (binario)
 

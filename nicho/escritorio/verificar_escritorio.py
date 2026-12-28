@@ -18,8 +18,8 @@ import os
 import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHA_SCRIPT = ("23537212d23fe2b0ff5a33761d72235bd2c1acb5b8522c9c"
-              "dd4edcb8afada602")
+SHA_SCRIPT = ("08ba505bb3798079200c897e5dae4b84c84eaa7ab98cd962"
+              "2a3cb6347d260f66")
 # v1.6.5 exacta salvo parche de compatibilidad Python 3.11 en la
 # línea 14510 (f-string PEP 701); original SHA 71e6deea...599e.
 

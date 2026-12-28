@@ -11784,9 +11784,28 @@ def _pdf_tabla(ctx, H, t, m, st, compactar_razones=False, tope=110):
     if t["id"] == "47":
         w_raz = 16.6 * 0.30 * _cm
         anchos = [(16.6 * _cm - w_raz) / max(1, len(cab) - 1)] * (len(cab) - 1) + [w_raz]
-    data = [[Paragraph(str(c), st["cellb"]) for c in cab]]
+    # [Parche ejecutables v1.6.5] Tablas muy anchas (T69: 18 columnas):
+    # con la fuente normal cada celda envuelve a una altura mayor que
+    # la página y reportlab aborta con LayoutError (selftest 86/87 con
+    # reportlab instalado). Fuente menor y texto acotado solo en
+    # tablas de más de 10 columnas; el CSV/Excel conserva todo.
+    # [v1.6.5 executables patch] Very wide tables (T69: 18 columns)
+    # wrap taller than the page at normal font size and reportlab
+    # aborts with LayoutError; smaller font and capped text only for
+    # tables over 10 columns; CSV/Excel keep everything.
+    if len(cab) > 10:
+        from reportlab.lib.styles import ParagraphStyle as _PS
+        _celda = _PS("cell_ancha", parent=st["cell"], fontSize=5.4,
+                     leading=6.6)
+        _celda_b = _PS("cellb_ancha", parent=st["cellb"], fontSize=5.4,
+                       leading=6.6)
+        _tope_txt = 140
+    else:
+        _celda, _celda_b, _tope_txt = st["cell"], st["cellb"], 300
+    data = [[Paragraph(str(c)[:80], _celda_b) for c in cab]]
     for fila in filas[:tope]:
-        data.append([Paragraph(str(v)[:300], st["cell"]) for v in fila])
+        data.append([Paragraph(str(v)[:_tope_txt], _celda)
+                     for v in fila])
     tt = Table(data, colWidths=anchos, repeatRows=1)
     tt.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), "#dbe9f4"),
