@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.8.
-Android Kivy launcher for the Knowledge Niche Detector v1.6.8.
+Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.10.
+Android Kivy launcher for the Knowledge Niche Detector v1.6.10.
 
-El núcleo es ``nicho_pipeline_v1_6_8.py`` (v1.6.8 exacta salvo un
+El núcleo es ``nicho_pipeline_v1_6_10.py`` (v1.6.10 exacta salvo un
 parche de compatibilidad Python 3.11 en una línea, hash verificable)
 junto a este ``main.py`` en la APK; no se modifica su lógica.
 Novedades espejadas de la GUI de escritorio: clasificación y nicho
@@ -14,17 +14,33 @@ opción independiente: clusterización opcional (co-palabras/
 Callon, acoplamiento, co-citación, densidad; T71-T76, G26-G27),
 Preguntar/Sí/No, ninguna opción implica otra; regla
 objeto-disciplina universal y taxonomía 11/53/116 (v1.6.7) en
-el núcleo. v1.6.8 corrige en origen el LayoutError de PDF con
-tablas anchas (sin cambios de interfaz).
-Se importa como módulo (``import nicho_pipeline_v1_6_8``) y se llama a
+el núcleo. Espejo v1.6.9/v1.6.10 de la GUI de Windows: barras
+de scroll visibles en todas las pestañas y en el Registro, que
+sigue en vivo solo si está abajo del todo (si sube a leer no se
+le arrastra; la posición se conserva también al cambiar el
+idioma); pie siempre visible fuera del scroll con progreso,
+autor/informe n/total, latido «GUI activa · última actividad
+hace Xs», porcentaje y contador hecho/total abajo a la
+derecha; pintado por lotes (solo si el registro cambió) sin
+saturar el hilo principal; cada fuente se anuncia antes de
+esperarla con timeout total acotado (núcleo), todo llega con
+hora y flush al registro en vivo y a registro_corrida_gui.log,
+y Cancelar se respeta entre fuentes, trozos y reintentos.
+Brechas declaradas: no hay consola MS-DOS en Android (registro
+en vivo + ficheros hacen esa función) ni diálogo de
+desambiguación (sin consola interactiva el núcleo elige el
+mejor candidato y lo declara; ninguna espera modal), y la
+rueda/teclas de escritorio se sustituyen por arrastre táctil
+y barra arrastrable.
+Se importa como módulo (``import nicho_pipeline_v1_6_10``) y se llama a
 su ``main(argv)`` (firma verificada: ``def main(argv=None)``,
-``VERSION = "1.6.8"``) en un hilo, con los mismos argumentos CLI que en
+``VERSION = "1.6.10"``) en un hilo, con los mismos argumentos CLI que en
 escritorio. La interfaz replica en estructura, rótulos y orden la GUI
 tkinter de escritorio: cabecera, Ejecutar/Cancelar/Ayuda, selector
 Idioma/Language (bilingüe/es/en en vivo) y pestañas
 Datos/Parámetros/Progreso/Resultados/Registro.
 
-The core is ``nicho_pipeline_v1_6_8.py`` (exact v1.6.8 except a
+The core is ``nicho_pipeline_v1_6_10.py`` (exact v1.6.10 except a
 one-line Python 3.11 compatibility patch, verifiable hash) next to
 this ``main.py`` in the APK; its logic is not modified. News
 mirrored from the desktop GUI: 3-level classification and niche
@@ -33,8 +49,24 @@ buttons (JSON/CSV), niche-threshold fields (articles / %
 classified / years) and the fourth independent option: optional
 clustering (co-words/Callon, coupling, co-citation, density;
 T71-T76, G26-G27), Ask/Yes/No, no option implies another.
-v1.6.8 fixes the wide-table PDF LayoutError at the source (no UI
-changes). It is imported as a module and its ``main(argv)`` is called
+v1.6.9/v1.6.10 mirror of the Windows GUI: visible scroll bars
+on every tab and on the Log, which follows live only while at
+the very bottom (scroll up to read and it will not drag you;
+position is also kept when switching language); an always
+visible footer outside the scroll area with progress, current
+author/report n/total, a “GUI alive · last activity Xs ago”
+heartbeat, percentage and the done/total counter at bottom
+right; batched repainting (only when the log changed) so the
+main thread never saturates; every source is announced before
+it is awaited with a bounded total timeout (core), everything
+arrives timestamped and flushed to the live log and to
+registro_corrida_gui.log, and Cancel is honoured between
+sources, chunks and retries. Declared gaps: Android has no
+MS-DOS console (live log + files serve that purpose) and no
+disambiguation dialog (with no interactive console the core
+picks the best candidate and declares it; no modal wait), and
+desktop wheel/keys are replaced by touch drag and a draggable
+bar. It is imported as a module and its ``main(argv)`` is called
 in a thread with the same CLI arguments as on desktop. The UI mirrors
 the desktop tkinter GUI structure, labels and order.
 
@@ -47,8 +79,10 @@ Limitaciones declaradas de Android / Declared Android limitations:
   omitirlos; se generan siempre si las librerías están en la APK. Las
   casillas se muestran marcadas y deshabilitadas, declarado.
 - Cancelar es cooperativo: se inyecta la bandera del lanzador en el
-  ``Pipeline`` del núcleo (sin tocar su fichero); el núcleo la comprueba
-  entre pasos, no interrumpe una descarga o cálculo ya en curso.
+  ``Pipeline`` del núcleo (sin tocar su fichero); desde v1.6.10 el
+  núcleo la comprueba entre fuentes, trozos de descarga y
+  reintentos, con timeout total acotado por petición: una petición
+  en curso termina a más tardar al agotarse su plazo declarado.
 - Sin reconocimiento facial; la foto es solo la aportada por el usuario
   o la pública del perfil. No se instala ningún paquete en el equipo.
 """
@@ -65,6 +99,7 @@ import json
 import re
 import shutil
 import threading
+import time
 import traceback
 from collections import deque
 from datetime import datetime
@@ -77,9 +112,9 @@ ES_ANDROID = (
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
-MODULO_NUCLEO = "nicho_pipeline_v1_6_8"
+MODULO_NUCLEO = "nicho_pipeline_v1_6_10"
 SCRIPT = os.path.join(APP_DIR, MODULO_NUCLEO + ".py")
-VERSION_ESPERADA = "1.6.8"
+VERSION_ESPERADA = "1.6.10"
 RAIZ_ALMACENAMIENTO = "/storage/emulated/0"
 DESCARGA_PUBLICA = RAIZ_ALMACENAMIENTO + "/Download"
 
@@ -159,8 +194,8 @@ TEXTOS = {
                            "Export 3-level taxonomy…"),
     "taxonomia_pista": ("Clasificación en 3 niveles (área > subárea > especialidad): taxonomía curada bilingüe incorporada; cargue la suya (JSON/CSV) si su disciplina necesita otras subáreas. Exportar la guarda en Descargas como taxonomia_3_niveles.json para editarla.",
                         "3-level classification (area > subarea > specialty): built-in curated bilingual taxonomy; load your own (JSON/CSV) if your discipline needs other subareas. Export saves it to Downloads as taxonomia_3_niveles.json for editing."),
-    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.8",
-                          "Active taxonomy: built-in v1.6.8"),
+    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.10",
+                          "Active taxonomy: built-in v1.6.10"),
     "taxonomia_activa": ("Taxonomía propia cargada:",
                          "Custom taxonomy loaded:"),
     "taxonomia_exportada": ("Taxonomía exportada a:",
@@ -272,8 +307,11 @@ TEXTOS = {
     "resultados_vacios": ("Todavía no hay ficheros generados.",
                           "No generated files yet."),
     "abrir_carpeta": ("Abrir carpeta", "Open folder"),
-    "registro_nota": ("Registro completo en vivo, con el error real y su traceback si lo hay (nunca solo el código de salida).",
-                      "Full live log, with the real error and its traceback if any (never just the exit code)."),
+    "registro_nota": ("Registro completo en vivo, con hora y flush por línea: cada fuente se anuncia antes de esperarla (timeout total acotado) y el error real va con su traceback si lo hay (nunca solo el código de salida). Queda también en registro_corrida_gui.log.",
+                      "Full live log, timestamped and flushed per line: every source is announced before it is awaited (bounded total timeout) and the real error carries its traceback if any (never just the exit code). Also kept in registro_corrida_gui.log."),
+    "registro_scroll_nota": ("Desplácese con la barra vertical o arrastrando. Si sube a leer, el registro no lo arrastrará; vuelva abajo del todo para seguirlo en vivo.",
+                             "Scroll with the vertical bar or by dragging. If you scroll up to read, the log will not drag you down; return to the very bottom to follow it live."),
+    "hecho_total": ("Hecho / total:", "Done / total:"),
     # Permiso / selector
     "acceso": ("Dar acceso a todos los archivos", "Grant all-files access"),
     "sin_permiso": ("⚠ Sin permiso de acceso amplio solo se ven algunas carpetas. Toca el botón y activa «Permitir acceso a todos los archivos» para esta app; luego vuelve aquí.",
@@ -321,8 +359,8 @@ TEXTOS = {
     "falta_url_inst": ("Añadió páginas HTML de Google Académico sin la URL de la búsqueda institucional de esa universidad. Sin esa URL el script no sabe de qué universidad son y no podrá usarlas. ¿Continuar igualmente (se avisará en el registro)?",
                        "You added Google Scholar HTML pages without the institutional search URL of that university. Without that URL the script does not know which university they belong to and cannot use them. Continue anyway (a warning will be logged)?"),
     "continuar": ("Continuar", "Continue"),
-    "cancelando": ("Cancelación pedida: el núcleo la respeta entre pasos; una descarga o cálculo en curso puede tardar en parar. No se mata el hilo a la fuerza.",
-                   "Cancellation requested: the core honours it between steps; an ongoing download or computation may take a while to stop. The thread is not force-killed."),
+    "cancelando": ("Deteniendo…: el núcleo respeta la cancelación entre fuentes, trozos y reintentos; la petición en curso termina a más tardar al agotarse su timeout total acotado. No se mata el hilo a la fuerza.",
+                   "Stopping…: the core honours cancellation between sources, chunks and retries; the current request ends at the latest when its bounded total timeout runs out. The thread is not force-killed."),
     "error_real": ("Error:", "Error:"),
     "ver_registro": ("Revise la pestaña Registro: ahí está el error completo con su traceback.",
                      "Check the Log tab: the full error with its traceback is there."),
@@ -331,8 +369,8 @@ TEXTOS = {
     "ayuda_titulo": ("Ayuda del detector de nichos", "Niche detector help"),
     "cerrar": ("Cerrar", "Close"),
     "ayuda_texto": (
-        "1) En Datos elija el modo y las cuatro opciones independientes (comparar, áreas comunes, tareas entre varios y clusterización opcional T71-T76; cada una Preguntar/Sí/No, ninguna implica otra). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico o bibliografía BibTeX/RIS/CSV; quedan en la Cola de perfiles. 3) En Datos ajuste también la taxonomía 3 niveles (cargar/exportar JSON/CSV) y el umbral mínimo de nicho; en Parámetros, claves, motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>).\n\nAndroid: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre pasos. Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
-        "1) On Data choose the mode and the four independent options (compare, common areas, joint tasks and optional clustering T71-T76; each Ask/Yes/No, none implies another). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML or BibTeX/RIS/CSV bibliography; they go to the Profile queue. 3) On Data also set the 3-level taxonomy (load/export JSON/CSV) and the minimum niche threshold; on Parameters, keys, LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>).\n\nAndroid: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between steps. No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
+        "1) En Datos elija el modo y las cuatro opciones independientes (comparar, áreas comunes, tareas entre varios y clusterización opcional T71-T76; cada una Preguntar/Sí/No, ninguna implica otra). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico o bibliografía BibTeX/RIS/CSV; quedan en la Cola de perfiles. 3) En Datos ajuste también la taxonomía 3 niveles (cargar/exportar JSON/CSV) y el umbral mínimo de nicho; en Parámetros, claves, motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>). Registro, Progreso y Resultados tienen barra de scroll visible: arrastre o use la barra; el registro sigue en vivo solo si está abajo del todo, si sube a leer no lo arrastrará. El pie, siempre visible, muestra progreso, autor/informe n/total, latido «GUI activa», porcentaje y contador hecho/total abajo a la derecha. Cada fuente se anuncia antes de esperarla con timeout total acotado; todo se registra con hora y flush en vivo y en registro_corrida_gui.log; si un informe falla se declara y se continúa con los demás.\n\nAndroid: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre fuentes, trozos y reintentos (timeout total acotado). Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
+        "1) On Data choose the mode and the four independent options (compare, common areas, joint tasks and optional clustering T71-T76; each Ask/Yes/No, none implies another). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML or BibTeX/RIS/CSV bibliography; they go to the Profile queue. 3) On Data also set the 3-level taxonomy (load/export JSON/CSV) and the minimum niche threshold; on Parameters, keys, LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>). Log, Progress and Results have a visible scroll bar: drag or use the bar; the log follows live only while at the very bottom, scroll up to read and it will not drag you down. The always visible footer shows progress, current author/report n/total, a “GUI alive” heartbeat, percentage and the done/total counter at bottom right. Every source is announced before it is awaited with a bounded total timeout; everything is logged timestamped and flushed live and in registro_corrida_gui.log; if one report fails it is declared and the rest continue.\n\nAndroid: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between sources, chunks and retries (bounded total timeout). No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
 }
 
 
@@ -454,7 +492,7 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
                          llm="ninguno", llm_key="", llm_url="", llm_modelo="",
                          embeddings="ninguno", emb_proveedor="openai",
                          emb_url="", emb_key="", emb_modelo=""):
-    """Argumentos CLI de nicho_pipeline_v1_6_8.main(argv). Función pura.
+    """Argumentos CLI de nicho_pipeline_v1_6_10.main(argv). Función pura.
 
     - «preguntar» se pasa tal cual si no se resolvió antes con diálogo
       (sin consola interactiva el núcleo lo trata como «no», declarado).
@@ -561,20 +599,110 @@ def ultimo_error(registro_texto):
     return ""
 
 
-def estimar_progreso(registro_texto):
-    """(porcentaje, último paso) desde las líneas «> N. paso: estado». Pura.
+def _sin_sello(linea):
+    """Quita el sello «[HH:MM:SS] » de la consola viva v1.6.10. Pura."""
+    return re.sub(r"^\[\d{2}:\d{2}:\d{2}\]\s*", "", linea or "")
 
-    El núcleo emite 27 unidades; el paso N (0–26) aproxima el avance.
-    Sin pasos todavía devuelve (0, ""): la barra no inventa avance.
+
+def extraer_contador(registro_texto):
+    """(hecho, total) del último progreso «[hecho/total]» v1.6.10. Pura.
+
+    Sin líneas de progreso devuelve (0, 0): no se inventa avance.
     """
-    pct, paso = 0, ""
+    hecho, total = 0, 0
     for linea in (registro_texto or "").splitlines():
-        m = re.match(r">\s*(\d+)\.\s*(.+?):\s*(running|ok|error)\b", linea)
-        if m:
-            pct = max(pct, min(99, round(int(m.group(1)) / 27 * 100)))
-            paso = linea[2:].strip()[:160]
-    return pct, paso
+        m = re.match(r"\[(\d+)\s*/\s*(\d+)\]\s*(.*)$",
+                     _sin_sello(linea.strip()))
+        if m and int(m.group(2)) > 0:
+            hecho, total = int(m.group(1)), int(m.group(2))
+    return hecho, total
 
+
+def extraer_autor_actual(registro_texto):
+    """(i, total, etiqueta) del informe/autor en curso. Pura.
+
+    Lee «=== Informe i de N: etiqueta ===» (CLI), «Autor i de N:
+    etiqueta» / «Author i of N: label» (GUI) y, si aún no hay
+    n/total, el nombre de la última fuente anunciada
+    «Consultando X para «nombre»…» como (0, 0, nombre).
+    """
+    actual = (0, 0, "")
+    for linea in (registro_texto or "").splitlines():
+        limpia = _sin_sello(linea.strip()).strip("= ").strip()
+        m = re.match(r"(?:Informe|Report|Autor|Author)\s+(\d+)\s+"
+                     r"(?:de|of)\s+(\d+)\s*:\s*(.+)$", limpia)
+        if m:
+            actual = (int(m.group(1)), int(m.group(2)),
+                      m.group(3).strip()[:80])
+            continue
+        m = re.search(r"(?:Consultando|Querying)\s+\S.*?\s+"
+                      r"(?:para|for)\s+«(.+?)»", limpia)
+        if m and not actual[1]:
+            actual = (0, 0, m.group(1).strip()[:80])
+    return actual
+
+
+def debe_seguir_log(scroll_y):
+    """Autoscroll condicional (espejo v1.6.9): en Kivy scroll_y=0 es
+    abajo del todo y 1 arriba; seguir en vivo solo si está abajo.
+    Pura."""
+    try:
+        return float(scroll_y) <= 0.02
+    except (TypeError, ValueError):
+        return True
+
+
+def formatear_autor(i, total, etiqueta, idioma="bilingue"):
+    """«Autor i/total: etiqueta» bilingüe según el modo. Pura."""
+    if not etiqueta:
+        return ""
+    if not total:
+        return str(etiqueta)
+    pref = {"es": "Autor", "en": "Author"}.get(idioma, "Autor / Author")
+    return f"{pref} {i}/{total}: {etiqueta}"
+
+
+def formatear_latido(segundos, idioma="bilingue"):
+    """Latido «GUI activa · última actividad hace Xs» v1.6.10. Pura."""
+    seg = max(0, int(segundos or 0))
+    if idioma == "es":
+        return f"GUI activa · última actividad hace {seg} s"
+    if idioma == "en":
+        return f"GUI alive · last activity {seg} s ago"
+    return (f"GUI activa / alive · última actividad / "
+            f"last activity {seg} s")
+
+
+def estimar_progreso(registro_texto):
+    """(porcentaje, último paso) del registro en vivo. Pura.
+
+    v1.6.10: las líneas llevan sello «[HH:MM:SS] », el progreso va
+    como «[hecho/total] etiqueta» y cada fuente se anuncia
+    («Consultando X para «nombre»…») antes de esperarla: ese
+    anuncio es el paso visible mientras se espera la red. Sin
+    progreso todavía devuelve (0, paso): la barra no inventa avance.
+    """
+    hecho, total = extraer_contador(registro_texto)
+    pct = min(99, round(hecho / total * 100)) if total else 0
+    paso = ""
+    for linea in (registro_texto or "").splitlines():
+        limpia = _sin_sello(linea.strip())
+        m = re.match(r"\[(\d+)\s*/\s*(\d+)\]\s*(.*)$", limpia)
+        if m:
+            if m.group(3).strip():
+                paso = m.group(3).strip()[:160]
+            continue
+        m = re.match(r">\s*(\d+)\.\s*(.+?):\s*(running|ok|error)\b",
+                     limpia)
+        if m:
+            if not total:
+                pct = max(pct, min(99, round(int(m.group(1)) / 27 * 100)))
+            paso = limpia[2:].strip()[:160]
+            continue
+        if re.search(r"(?:Consultando|Querying)\s+\S", limpia):
+            paso = re.sub(r"^\[(?:info|aviso|error)\]\s*", "",
+                          limpia)[:160]
+    return pct, paso
 
 def listar_resultados(carpeta):
     """[(ruta_relativa, bytes)] recursivo ordenado; [] si no existe."""
@@ -704,25 +832,82 @@ def abrir_ajuste_todos_archivos():
 
 
 class RegistroSeguro:
-    """Buffer de log acotado y seguro entre hilos para stdout/stderr."""
+    """Buffer de log acotado y seguro entre hilos para stdout/stderr.
+
+    v1.6.10: cada línea completa se vuelca con flush al fichero
+    registro_corrida_gui.log si está fijado, se marca la hora de
+    última actividad (latido del pie) y sube una versión para que
+    el pintado por lotes solo repinte cuando algo cambió.
+    """
 
     def __init__(self, max_lineas=4000):
         self._lineas = deque(maxlen=max_lineas)
         self._parcial = ""
         self._lock = threading.Lock()
+        self._fichero = None
+        self._ultima_actividad = time.time()
+        self._version = 0
+
+    def fijar_fichero(self, ruta):
+        """Abre (append) el registro de la corrida; True si se pudo."""
+        try:
+            fichero = open(ruta, "a", encoding="utf-8")
+        except OSError:
+            return False
+        with self._lock:
+            if self._fichero is not None:
+                try:
+                    self._fichero.close()
+                except OSError:
+                    pass
+            self._fichero = fichero
+        return True
+
+    def cerrar_fichero(self):
+        with self._lock:
+            if self._fichero is not None:
+                try:
+                    self._fichero.flush()
+                    self._fichero.close()
+                except OSError:
+                    pass
+                self._fichero = None
+
+    def ultima_actividad(self):
+        with self._lock:
+            return self._ultima_actividad
+
+    def version(self):
+        with self._lock:
+            return self._version
 
     def write(self, datos):
         if not datos:
             return 0
         with self._lock:
+            self._ultima_actividad = time.time()
+            self._version += 1
             partes = (self._parcial + str(datos)).split("\n")
             self._parcial = partes.pop()
             for parte in partes:
-                self._lineas.append(parte.rstrip("\r"))
+                linea = parte.rstrip("\r")
+                self._lineas.append(linea)
+                if self._fichero is not None:
+                    try:
+                        self._fichero.write(linea + "\n")
+                        self._fichero.flush()
+                    except OSError:
+                        pass
         return len(datos)
 
     def flush(self):
-        pass
+        with self._lock:
+            self._ultima_actividad = time.time()
+            if self._fichero is not None:
+                try:
+                    self._fichero.flush()
+                except OSError:
+                    pass
 
     def isatty(self):
         return False
@@ -840,6 +1025,48 @@ def selftest_lanzador():
     assert dividir_lista(" a; b\na ") == ["a", "b"]
     assert estimar_progreso("> 0. Inicio: ok\n> 13. Análisis: running") == (
         48, "13. Análisis: running")
+    # v1.6.10: sello de hora, progreso [hecho/total] y fuente anunciada.
+    registro_v1610 = (
+        "=== Informe 6 de 9: Teresa Pérez Soza ===\n"
+        "[12:00:01] [info] Consultando ORCID para «Teresa Pérez Soza»: "
+        "esperando respuesta (timeout total por petición acotado)…\n"
+        "[12:00:02] > 2. Adquisición: running\n"
+        "[12:00:03] [7/27] 2. Adquisición")
+    assert estimar_progreso(registro_v1610) == (26, "2. Adquisición")
+    assert extraer_contador(registro_v1610) == (7, 27)
+    assert extraer_autor_actual(registro_v1610) == (
+        6, 9, "Teresa Pérez Soza")
+    assert extraer_autor_actual(
+        "[12:00:01] [info] Consultando OpenAlex para «Ana Pérez»: "
+        "esperando respuesta…") == (0, 0, "Ana Pérez")
+    assert estimar_progreso(
+        "[12:00:01] [info] Consultando OpenAlex para «Ana Pérez»: "
+        "esperando respuesta…")[1].startswith("Consultando OpenAlex")
+    # Scroll condicional: abajo sigue, arriba no arrastra.
+    assert debe_seguir_log(0.0) and debe_seguir_log(0.01)
+    assert not debe_seguir_log(0.5) and not debe_seguir_log(1.0)
+    assert formatear_autor(6, 9, "Teresa Pérez Soza", "es") == \
+        "Autor 6/9: Teresa Pérez Soza"
+    assert formatear_autor(6, 9, "Teresa Pérez Soza", "en") == \
+        "Author 6/9: Teresa Pérez Soza"
+    assert "GUI activa" in formatear_latido(3, "es")
+    assert "GUI alive" in formatear_latido(3, "en")
+    assert "GUI activa / alive" in formatear_latido(3, "bilingue")
+    assert texto("registro_scroll_nota", "en").startswith("Scroll with")
+    assert texto("hecho_total", "es") == "Hecho / total:"
+    # Registro con flush a fichero y versión para pintado por lotes.
+    import tempfile
+    with tempfile.TemporaryDirectory() as _td:
+        _ruta = os.path.join(_td, "registro_corrida_gui.log")
+        _reg = RegistroSeguro()
+        assert _reg.fijar_fichero(_ruta)
+        _v0 = _reg.version()
+        _reg.write("[12:00:01] [info] Consultando ORCID…\n")
+        _reg.flush()
+        with open(_ruta, encoding="utf-8") as _f:
+            assert "Consultando ORCID" in _f.read()
+        assert _reg.version() > _v0
+        _reg.cerrar_fichero()
     assert carpeta_padre("/storage/emulated/0/Download") == \
         "/storage/emulated/0"
     assert listar_carpeta("/no/existe/nicho")["error"] == "no_existe"
@@ -852,14 +1079,16 @@ def selftest_lanzador():
     assert "--embeddings" in args2 and "ollama" in args2
     assert "--embeddings-api-url" in args2 and "--api-url" in args2
     assert "--sin-buscar-autores" not in args2  # casilla activa por defecto
-    # Umbral por defecto v1.6.8 sin taxonomía propia.
+    # Umbral por defecto (5/10/3) sin taxonomía propia.
     assert "--taxonomia" not in args2
     i = args2.index("--umbral-nicho-obras")
     assert args2[i:i + 6] == ["--umbral-nicho-obras", "5",
                               "--umbral-nicho-pct", "10",
                               "--umbral-nicho-anios", "3"]
     print("selftest-lanzador OK: construir_argumentos, contar_entradas, "
-          "redactar_argumentos, texto, estimar_progreso, listar_carpeta")
+          "redactar_argumentos, texto, estimar_progreso, listar_carpeta, "
+          "scroll condicional, contador/autor n/total, latido, "
+          "registro con flush")
     return 0
 
 
@@ -952,6 +1181,10 @@ if KIVY_OK:
             self._carpeta_base = ""   # base elegida; vacío = Descargas
             self._carpeta_resultados = ""
             self.taxonomia_ruta = ""
+            self._scrolls = {}        # clave pestaña -> ScrollView
+            self._autor_actual = (0, 0, "")
+            self._contador = (0, 0)
+            self._registro_version_pintada = -1
             self._cargar_ajustes()
 
             raiz = BoxLayout(orientation="vertical", padding=dp(10),
@@ -1033,7 +1266,50 @@ if KIVY_OK:
                 item.content = construir()
                 self.panel.add_widget(item)
                 self._pestanas[clave_tab] = item
+                self._scrolls[clave_tab] = item.content
             raiz.add_widget(self.panel)
+
+            # Pie SIEMPRE visible, fuera del área con scroll (espejo
+            # v1.6.9/v1.6.10 de Windows): progreso, autor/informe
+            # n/total, latido, porcentaje y contador hecho/total
+            # abajo a la derecha, desde cualquier pestaña.
+            pie = BoxLayout(orientation="vertical", size_hint_y=None,
+                            height=dp(64), spacing=dp(2),
+                            padding=(dp(2), dp(2)))
+            self.progreso_pie = ProgressBar(max=100, value=0,
+                                            size_hint_y=None,
+                                            height=dp(14))
+            pie.add_widget(self.progreso_pie)
+            fila_pie = BoxLayout(orientation="horizontal",
+                                 size_hint_y=None, height=dp(42),
+                                 spacing=dp(6))
+            self.autor_label = Label(
+                text="", halign="left", valign="middle", shorten=True,
+                shorten_from="right", color=AZUL_OSCURO, bold=True,
+                font_size=sp(13), size_hint_x=0.40)
+            self.autor_label.bind(width=lambda i, w: setattr(
+                i, "text_size", (w, None)))
+            self.latido_label = Label(
+                text="", halign="left", valign="middle", shorten=True,
+                shorten_from="right", color=TINTA_SUAVE,
+                font_size=sp(12), size_hint_x=0.32)
+            self.latido_label.bind(width=lambda i, w: setattr(
+                i, "text_size", (w, None)))
+            self.pct_pie_label = Label(
+                text="0 %", halign="right", valign="middle",
+                color=AZUL_OSCURO, bold=True, font_size=sp(13),
+                size_hint_x=0.10)
+            self.contador_label = Label(
+                text="", halign="right", valign="middle",
+                color=AZUL_OSCURO, bold=True, font_size=sp(13),
+                size_hint_x=0.18)
+            fila_pie.add_widget(self.autor_label)
+            fila_pie.add_widget(self.latido_label)
+            fila_pie.add_widget(self.pct_pie_label)
+            fila_pie.add_widget(self.contador_label)
+            pie.add_widget(fila_pie)
+            raiz.add_widget(pie)
+            Clock.schedule_interval(self._latido, 1)
 
             self._aplicar_ajustes()
             self._refrescar_textos()
@@ -1042,7 +1318,10 @@ if KIVY_OK:
 
         def _scroll(self):
             scroll = ScrollView(do_scroll_x=False, do_scroll_y=True,
-                                bar_width=dp(6))
+                                bar_width=dp(10),
+                                scroll_type=["bars", "content"],
+                                bar_color=AZUL,
+                                bar_inactive_color=(0.55, 0.65, 0.80, 1))
             caja = BoxLayout(orientation="vertical", padding=dp(10),
                              spacing=dp(12), size_hint_y=None)
             caja.bind(minimum_height=caja.setter("height"))
@@ -1343,8 +1622,13 @@ if KIVY_OK:
             scroll, caja = self._scroll()
             tarjeta = self._tarjeta(caja, "tab_log")
             self._lbl(tarjeta, "registro_nota", tamano=13)
-            scroll_log = ScrollView(do_scroll_x=False, size_hint_y=None,
-                                    height=dp(520), bar_width=dp(6))
+            self._lbl(tarjeta, "registro_scroll_nota", tamano=13)
+            scroll_log = ScrollView(
+                do_scroll_x=False, size_hint_y=None, height=dp(520),
+                bar_width=dp(12), scroll_type=["bars", "content"],
+                bar_color=(0.55, 0.85, 0.60, 1),
+                bar_inactive_color=(0.35, 0.50, 0.40, 1))
+            self.scroll_log = scroll_log
             _fondo(scroll_log, (0.08, 0.10, 0.13, 1), radio=10)
             self.registro_label = Label(
                 text="", halign="left", valign="top",
@@ -1360,9 +1644,29 @@ if KIVY_OK:
 
         # ---------- idioma y refresco ----------
         def _cambiar_idioma(self, idioma):
+            # Conservar contenido y posición de desplazamiento de
+            # cada pestaña y del registro al cambiar el idioma.
+            posiciones = {}
+            for clave, scroll in getattr(self, "_scrolls", {}).items():
+                try:
+                    posiciones[clave] = scroll.scroll_y
+                except Exception:
+                    pass
+            if hasattr(self, "scroll_log"):
+                posiciones["__log__"] = self.scroll_log.scroll_y
             self.idioma = idioma
             self._refrescar_textos()
             self._guardar_ajustes()
+
+            def restaurar(_dt):
+                for clave, scroll in getattr(self, "_scrolls",
+                                             {}).items():
+                    if clave in posiciones:
+                        scroll.scroll_y = posiciones[clave]
+                if "__log__" in posiciones and hasattr(self,
+                                                      "scroll_log"):
+                    self.scroll_log.scroll_y = posiciones["__log__"]
+            Clock.schedule_once(restaurar, 0.05)
 
         def _elegir(self, atributo, valor):
             setattr(self, atributo, valor)
@@ -1402,6 +1706,56 @@ if KIVY_OK:
             self._refrescar_resultados()
             if not self._ejecutando:
                 self.estado_label.text = texto("listo", self.idioma)
+            self._refrescar_pie()
+
+        def _refrescar_pie(self):
+            """Pie fijo: autor n/total, contador y latido en el idioma."""
+            if not hasattr(self, "autor_label"):
+                return
+            i, total, etiqueta = self._autor_actual
+            self.autor_label.text = formatear_autor(
+                i, total, etiqueta, self.idioma)
+            hecho, total_c = self._contador
+            self.contador_label.text = (
+                texto("hecho_total", self.idioma)
+                + f" {hecho}/{total_c}")
+            self._latido()
+
+        def _latido(self, *_args):
+            """Prueba de vida cada segundo: si este texto se actualiza,
+            la ventana no está congelada aunque una fuente tarde."""
+            if not hasattr(self, "latido_label"):
+                return
+            seg = time.time() - self._registro.ultima_actividad()
+            self.latido_label.text = formatear_latido(seg, self.idioma)
+
+        def _pintar_registro(self, registro_texto):
+            """Registro en vivo con autoscroll condicional v1.6.9: solo
+            sigue si estaba abajo del todo; si subió a leer conserva
+            su posición (distancia desde arriba) al crecer el texto."""
+            if registro_texto == self.registro_label.text:
+                return
+            scroll = getattr(self, "scroll_log", None)
+            seguir = True
+            distancia_arriba = 0
+            if scroll is not None:
+                seguir = debe_seguir_log(scroll.scroll_y)
+                recorrido = max(0, self.registro_label.height
+                                - scroll.height)
+                distancia_arriba = (1 - scroll.scroll_y) * recorrido
+            self.registro_label.text = registro_texto
+            if scroll is None:
+                return
+
+            def restaurar(_dt):
+                if seguir:
+                    scroll.scroll_y = 0
+                else:
+                    recorrido = max(1, self.registro_label.height
+                                    - scroll.height)
+                    scroll.scroll_y = max(
+                        0.0, min(1.0, 1 - distancia_arriba / recorrido))
+            Clock.schedule_once(restaurar, 0.05)
 
         def _refrescar_permiso(self):
             if not ES_ANDROID:
@@ -1487,7 +1841,7 @@ if KIVY_OK:
             # núcleo carga la taxonomía y declara especialidades o error.
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_8 as nucleo
+                    import nicho_pipeline_v1_6_10 as nucleo
                     n, err = nucleo.cargar_taxonomia3(ruta)
                 except Exception as exc:
                     n, err = 0, f"{type(exc).__name__}: {exc}"
@@ -1510,7 +1864,7 @@ if KIVY_OK:
             ruta = os.path.join(base, "taxonomia_3_niveles.json")
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_8 as nucleo
+                    import nicho_pipeline_v1_6_10 as nucleo
                     if self.taxonomia_ruta:
                         nucleo.cargar_taxonomia3(self.taxonomia_ruta)
                     destino = nucleo.exportar_taxonomia3(ruta)
@@ -1676,7 +2030,10 @@ if KIVY_OK:
             contenido = BoxLayout(orientation="vertical", padding=dp(14),
                                   spacing=dp(10))
             _fondo(contenido, FONDO, radio=0)
-            scroll = ScrollView(do_scroll_x=False, bar_width=dp(6))
+            scroll = ScrollView(do_scroll_x=False, bar_width=dp(10),
+                                scroll_type=["bars", "content"],
+                                bar_color=AZUL,
+                                bar_inactive_color=(0.55, 0.65, 0.80, 1))
             etiqueta = _etiqueta_auto(texto("ayuda_texto", self.idioma),
                                       tamano=15, alto_min=60)
             scroll.add_widget(etiqueta)
@@ -1743,7 +2100,10 @@ if KIVY_OK:
                                                   alto_min=50)
             fila_ruta.add_widget(self._sel_ruta_label)
             contenido.add_widget(fila_ruta)
-            scroll = ScrollView(do_scroll_x=False, bar_width=dp(6))
+            scroll = ScrollView(do_scroll_x=False, bar_width=dp(10),
+                                scroll_type=["bars", "content"],
+                                bar_color=AZUL,
+                                bar_inactive_color=(0.55, 0.65, 0.80, 1))
             self._sel_lista = BoxLayout(orientation="vertical",
                                         spacing=dp(8), size_hint_y=None)
             self._sel_lista.bind(
@@ -2043,7 +2403,13 @@ if KIVY_OK:
 
         def _pedir_cancelar(self, *_args):
             if self._ejecutando:
+                # Detener de verdad: señal al trabajador (el núcleo la
+                # consulta entre fuentes/trozos/reintentos, timeout
+                # total acotado). Sin diálogo de desambiguación en
+                # Android: ninguna espera modal que cerrar.
                 self._cancelar.set()
+                self.boton_cancel.disabled = True
+                self.boton_cancel.opacity = 0.45
                 self.estado_label.text = texto("cancelando", self.idioma)
                 self._registro.write(
                     "⚠️ " + texto("cancelando", self.idioma) + "\n")
@@ -2100,9 +2466,25 @@ if KIVY_OK:
             self.boton_cancel.disabled = False
             self.boton_cancel.opacity = 1
             self.progreso.value = 0
+            self.progreso_pie.value = 0
             self.pct_label.text = "0 %"
+            self.pct_pie_label.text = "0 %"
+            self._autor_actual = (0, 0, "")
+            self._contador = (0, 0)
+            self._registro_version_pintada = -1
+            self._refrescar_pie()
             self.estado_label.text = texto("ejecutando", self.idioma)
             self.registro_label.text = ""
+            if hasattr(self, "scroll_log"):
+                self.scroll_log.scroll_y = 0
+            # Registro de la corrida con hora y flush por línea, en la
+            # carpeta de salida (espejo de registro_corrida_gui.log).
+            ruta_registro = os.path.join(
+                salida, "registro_corrida_gui.log")
+            if self._registro.fijar_fichero(ruta_registro):
+                self._registro.write(
+                    "=== Corrida GUI v" + VERSION_ESPERADA + ": "
+                    + ruta_registro + " ===\n")
             if not en_descargas:
                 self._registro.write(
                     "⚠️ " + texto("sin_descargas", self.idioma) + "\n")
@@ -2122,21 +2504,35 @@ if KIVY_OK:
                     self._registro.write(
                         "⚠️ No existe / Missing: " + item["entrada"] + "\n")
             self._wake_lock(True)
+            # Sondeo acotado: repinta por lotes solo si el registro
+            # cambió; el hilo principal nunca se satura.
             self._evento_poll = Clock.schedule_interval(
-                self._pintar_progreso, 0.7)
-            self.panel.switch_to(self._pestanas["tab_prog"])
+                self._pintar_progreso, 0.5)
+            # Ver lo que pasa desde el primer momento (espejo Windows);
+            # el pie fijo muestra el progreso desde cualquier pestaña.
+            self.panel.switch_to(self._pestanas["tab_log"])
             hilo = threading.Thread(target=self._trabajo,
                                     args=(args, salida, en_descargas),
                                     daemon=True)
             hilo.start()
 
         def _pintar_progreso(self, *_args):
+            # Lote acotado antibloqueo: si el registro no cambió desde
+            # el último pintado, no se toca la interfaz.
+            version = self._registro.version()
+            if version == self._registro_version_pintada:
+                return
+            self._registro_version_pintada = version
             registro = self._registro.cola()
-            self.registro_label.text = registro
+            self._pintar_registro(registro)
             pct, paso = estimar_progreso(registro)
-            if pct > self.progreso.value:
-                self.progreso.value = pct
-                self.pct_label.text = f"{pct} %"
+            self.progreso.value = pct
+            self.progreso_pie.value = pct
+            self.pct_label.text = f"{pct} %"
+            self.pct_pie_label.text = f"{pct} %"
+            self._contador = extraer_contador(registro)
+            self._autor_actual = extraer_autor_actual(registro)
+            self._refrescar_pie()
             if paso:
                 self.paso_label.text = paso
 
@@ -2164,14 +2560,15 @@ if KIVY_OK:
                     + " ".join(redactar_argumentos(args_script)) + "\n")
                 with contextlib.redirect_stdout(self._registro), \
                         contextlib.redirect_stderr(self._registro):
-                    import nicho_pipeline_v1_6_8 as nucleo
+                    import nicho_pipeline_v1_6_10 as nucleo
                     version = getattr(nucleo, "VERSION", "?")
                     self._registro.write(
                         f"nucleo/core {MODULO_NUCLEO} v{version} "
                         f"(esperada/expected v{VERSION_ESPERADA})\n")
                     # Cancelación cooperativa: se inyecta la bandera del
                     # lanzador en Pipeline sin tocar el fichero del núcleo;
-                    # el núcleo la comprueba entre pasos (check()).
+                    # v1.6.10 la comprueba entre fuentes, trozos y
+                    # reintentos (timeout total acotado por petición).
                     try:
                         init_original = nucleo.Pipeline.__init__
                         cancelar = self._cancelar
@@ -2242,19 +2639,27 @@ if KIVY_OK:
             except Exception:
                 pass
             registro = self._registro.completo()
-            self.registro_label.text = self._registro.cola()
+            self._registro_version_pintada = -1
+            self._pintar_progreso()
+            self._registro.cerrar_fichero()
             if cancelado:
                 estado = texto("detenida", self.idioma)
                 self.progreso.value = 0
+                self.progreso_pie.value = 0
                 self.pct_label.text = "0 %"
+                self.pct_pie_label.text = "0 %"
             elif rc == 0:
                 estado = texto("terminado", self.idioma)
                 self.progreso.value = 100
+                self.progreso_pie.value = 100
                 self.pct_label.text = "100 %"
+                self.pct_pie_label.text = "100 %"
             else:
                 estado = texto("error_fatal", self.idioma)
                 self.progreso.value = 0
+                self.progreso_pie.value = 0
                 self.pct_label.text = "0 %"
+                self.pct_pie_label.text = "0 %"
             estado += f" (rc={rc})"
             if rc != 0:
                 detalle = ultimo_error(registro)

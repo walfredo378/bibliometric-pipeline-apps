@@ -1,11 +1,20 @@
-# Detector de nichos v1.6.8 — aplicaciones / Niche detector apps
+# Detector de nichos v1.6.10 — aplicaciones / Niche detector apps
 
-Ejecutables autónomos de `nicho_pipeline_v1_6_8.py` (v1.6.8 con
+Ejecutables autónomos de `nicho_pipeline_v1_6_10.py` (v1.6.10 con
 parche de compatibilidad Python 3.11 en una línea; original
-SHA-256 `97bc938d…cd1`, copia empaquetada `ac36e650…9f56`) para Windows, Linux y Android,
-compilados en GitHub Actions. Novedades v1.6.8: corrección en
-origen del LayoutError de PDF con tablas anchas (bloques de
-columnas y continuaciones «↪», sin truncar; selftest 90/90),
+SHA-256 `56540559…f50`, copia empaquetada `5afcb8c5…b83f`) para Windows, Linux y Android,
+compilados en GitHub Actions. Novedades v1.6.10: antibloqueo
+GUI/consola (poll acotado por lote, cada fuente anunciada antes
+de esperarla con timeout total acotado y cancelación entre
+fuentes/trozos/reintentos, consola en vivo con hora y flush,
+registro_corrida_gui.log, autor n/total y latido en el pie,
+fallo de un autor declarado y se continúa con los demás) y
+scroll real v1.6.9 en Registro/Progreso/Resultados (barra
+visible, rueda/teclado, autoscroll solo si está abajo del todo,
+contador hecho/total fijo abajo a la derecha; selftest 92/92),
+sobre la corrección en origen del LayoutError de PDF con tablas
+anchas de v1.6.8 (bloques de columnas y continuaciones «↪»,
+sin truncar),
 sobre la clasificación y nicho en 3 niveles (T65-T70), la
 clusterización opcional como cuarta opción independiente
 (T71-T76, G26-G27) y la regla objeto-disciplina universal

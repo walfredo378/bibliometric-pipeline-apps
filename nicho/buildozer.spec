@@ -1,6 +1,6 @@
 # ============================================================
-# buildozer.spec — APK Android del detector de nichos v1.6.8
-# Buildozer spec — Android APK for the niche detector v1.6.8
+# buildozer.spec — APK Android del detector de nichos v1.6.10
+# Buildozer spec — Android APK for the niche detector v1.6.10
 #
 # Cadena YA PROBADA en pipeline/sentimientos (2026-12-22/24): p4a
 # fijado por commit anterior al salto a Python 3.14 (Python 3.11.13 +
@@ -20,14 +20,15 @@ source.include_exts = py,png,jpg,kv,atlas,txt,md
 source.exclude_dirs = bin,.buildozer,.github,.git,__pycache__,venv,tests,recipes,src,escritorio,build,dist
 source.exclude_patterns = LEEME.md,PARIDAD_FUNCIONAL.md,constraints-build.txt,verificar_repo_apk.py
 
-# Versión de la APK (el script incluido es nicho_pipeline v1.6.8
+# Versión de la APK (el script incluido es nicho_pipeline v1.6.10
 # con parche de compatibilidad Python 3.11 en una línea; original
-# SHA-256 97bc938d…cd1, copia empaquetada verificada por hash).
-version = 1.6.8
-android.numeric_version = 168
+# SHA-256 56540559…f50, copia empaquetada 5afcb8c5…b83f,
+# verificada por hash).
+version = 1.6.10
+android.numeric_version = 1610
 
 # Dependencias: conjunto probado del pipeline reducido a lo que
-# nicho_pipeline_v1_6_8.py importa, más beautifulsoup4/soupsieve
+# nicho_pipeline_v1_6_10.py importa, más beautifulsoup4/soupsieve
 # (Python puro). numpy/pandas llevan v (==v2.3.0): etiqueta git p4a.
 # Sin scikit-learn/scipy en Android (sin receta en este p4a): TF-IDF/
 # NMF/PCA de sklearn degradan al TF-IDF puro del script, declarado en
