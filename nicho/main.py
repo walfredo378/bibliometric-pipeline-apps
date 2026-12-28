@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
 """
-Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.11.
-Android Kivy launcher for the Knowledge Niche Detector v1.6.11.
+Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.14.
+Android Kivy launcher for the Knowledge Niche Detector v1.6.14.
 
-El núcleo es ``nicho_pipeline_v1_6_11.py`` (v1.6.11 exacta salvo un
+El núcleo es ``nicho_pipeline_v1_6_14.py`` (v1.6.14 exacta salvo un
 parche de compatibilidad Python 3.11 en una línea, hash verificable;
 selftest apto para congelado sin leer código fuente)
 junto a este ``main.py`` en la APK; no se modifica su lógica.
-Novedades espejadas de la GUI de escritorio: clasificación y nicho
-en 3 niveles (área > subárea > especialidad, T65-T70), botones
+Novedades espejadas de la GUI de escritorio: unión proceso×dominio
+(T77-T82, nicho compuesto al mismo umbral que el nivel 3, facetas,
+programas y veredicto unificado, siempre activa en el núcleo),
+clasificación y nicho en 3 niveles (área > subárea > especialidad, T65-T70), botones
 Cargar/Exportar taxonomía 3 niveles (JSON/CSV), campos del umbral
 mínimo de nicho (artículos / % clasificado / años) y la cuarta
 opción independiente: clusterización opcional (co-palabras/
@@ -33,18 +35,21 @@ desambiguación (sin consola interactiva el núcleo elige el
 mejor candidato y lo declara; ninguna espera modal), y la
 rueda/teclas de escritorio se sustituyen por arrastre táctil
 y barra arrastrable.
-Se importa como módulo (``import nicho_pipeline_v1_6_11``) y se llama a
+Se importa como módulo (``import nicho_pipeline_v1_6_14``) y se llama a
 su ``main(argv)`` (firma verificada: ``def main(argv=None)``,
-``VERSION = "1.6.11"``) en un hilo, con los mismos argumentos CLI que en
+``VERSION = "1.6.14"``) en un hilo, con los mismos argumentos CLI que en
 escritorio. La interfaz replica en estructura, rótulos y orden la GUI
 tkinter de escritorio: cabecera, Ejecutar/Cancelar/Ayuda, selector
 Idioma/Language (bilingüe/es/en en vivo) y pestañas
 Datos/Parámetros/Progreso/Resultados/Registro.
 
-The core is ``nicho_pipeline_v1_6_11.py`` (exact v1.6.11 except a
+The core is ``nicho_pipeline_v1_6_14.py`` (exact v1.6.14 except a
 one-line Python 3.11 compatibility patch, verifiable hash) next to
 this ``main.py`` in the APK; its logic is not modified. News
-mirrored from the desktop GUI: 3-level classification and niche
+mirrored from the desktop GUI: process×domain union (T77-T82,
+composite niche at the same threshold as level 3, facets,
+programmes and unified verdict, always on in the core), 3-level
+classification and niche
 (area > subarea > specialty, T65-T70), Load/Export 3-level taxonomy
 buttons (JSON/CSV), niche-threshold fields (articles / %
 classified / years) and the fourth independent option: optional
@@ -113,9 +118,9 @@ ES_ANDROID = (
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
-MODULO_NUCLEO = "nicho_pipeline_v1_6_11"
+MODULO_NUCLEO = "nicho_pipeline_v1_6_14"
 SCRIPT = os.path.join(APP_DIR, MODULO_NUCLEO + ".py")
-VERSION_ESPERADA = "1.6.11"
+VERSION_ESPERADA = "1.6.14"
 RAIZ_ALMACENAMIENTO = "/storage/emulated/0"
 DESCARGA_PUBLICA = RAIZ_ALMACENAMIENTO + "/Download"
 
@@ -195,8 +200,8 @@ TEXTOS = {
                            "Export 3-level taxonomy…"),
     "taxonomia_pista": ("Clasificación en 3 niveles (área > subárea > especialidad): taxonomía curada bilingüe incorporada; cargue la suya (JSON/CSV) si su disciplina necesita otras subáreas. Exportar la guarda en Descargas como taxonomia_3_niveles.json para editarla.",
                         "3-level classification (area > subarea > specialty): built-in curated bilingual taxonomy; load your own (JSON/CSV) if your discipline needs other subareas. Export saves it to Downloads as taxonomia_3_niveles.json for editing."),
-    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.11",
-                          "Active taxonomy: built-in v1.6.11"),
+    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.14",
+                          "Active taxonomy: built-in v1.6.14"),
     "taxonomia_activa": ("Taxonomía propia cargada:",
                          "Custom taxonomy loaded:"),
     "taxonomia_exportada": ("Taxonomía exportada a:",
@@ -370,8 +375,8 @@ TEXTOS = {
     "ayuda_titulo": ("Ayuda del detector de nichos", "Niche detector help"),
     "cerrar": ("Cerrar", "Close"),
     "ayuda_texto": (
-        "1) En Datos elija el modo y las cuatro opciones independientes (comparar, áreas comunes, tareas entre varios y clusterización opcional T71-T76; cada una Preguntar/Sí/No, ninguna implica otra). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico o bibliografía BibTeX/RIS/CSV; quedan en la Cola de perfiles. 3) En Datos ajuste también la taxonomía 3 niveles (cargar/exportar JSON/CSV) y el umbral mínimo de nicho; en Parámetros, claves, motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>). Registro, Progreso y Resultados tienen barra de scroll visible: arrastre o use la barra; el registro sigue en vivo solo si está abajo del todo, si sube a leer no lo arrastrará. El pie, siempre visible, muestra progreso, autor/informe n/total, latido «GUI activa», porcentaje y contador hecho/total abajo a la derecha. Cada fuente se anuncia antes de esperarla con timeout total acotado; todo se registra con hora y flush en vivo y en registro_corrida_gui.log; si un informe falla se declara y se continúa con los demás.\n\nAndroid: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre fuentes, trozos y reintentos (timeout total acotado). Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
-        "1) On Data choose the mode and the four independent options (compare, common areas, joint tasks and optional clustering T71-T76; each Ask/Yes/No, none implies another). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML or BibTeX/RIS/CSV bibliography; they go to the Profile queue. 3) On Data also set the 3-level taxonomy (load/export JSON/CSV) and the minimum niche threshold; on Parameters, keys, LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>). Log, Progress and Results have a visible scroll bar: drag or use the bar; the log follows live only while at the very bottom, scroll up to read and it will not drag you down. The always visible footer shows progress, current author/report n/total, a “GUI alive” heartbeat, percentage and the done/total counter at bottom right. Every source is announced before it is awaited with a bounded total timeout; everything is logged timestamped and flushed live and in registro_corrida_gui.log; if one report fails it is declared and the rest continue.\n\nAndroid: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between sources, chunks and retries (bounded total timeout). No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
+        "1) En Datos elija el modo y las cuatro opciones independientes (comparar, áreas comunes, tareas entre varios y clusterización opcional T71-T76; cada una Preguntar/Sí/No, ninguna implica otra). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico o bibliografía BibTeX/RIS/CSV; quedan en la Cola de perfiles. 3) En Datos ajuste también la taxonomía 3 niveles (cargar/exportar JSON/CSV) y el umbral mínimo de nicho; en Parámetros, claves, motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>). Registro, Progreso y Resultados tienen barra de scroll visible: arrastre o use la barra; el registro sigue en vivo solo si está abajo del todo, si sube a leer no lo arrastrará. El pie, siempre visible, muestra progreso, autor/informe n/total, latido «GUI activa», porcentaje y contador hecho/total abajo a la derecha. Cada fuente se anuncia antes de esperarla con timeout total acotado; todo se registra con hora y flush en vivo y en registro_corrida_gui.log; si un informe falla se declara y se continúa con los demás.\n\nLa unión proceso×dominio (T77-T82) va siempre activa en el núcleo: nicho compuesto al mismo umbral que el nivel 3, facetas, programas y veredicto unificado en informe/tablas; en Android no hay pantalla propia de ejes (brecha declarada: se lee en el informe, como en escritorio el detalle va en T77-T82). Android: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre fuentes, trozos y reintentos (timeout total acotado). Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
+        "1) On Data choose the mode and the four independent options (compare, common areas, joint tasks and optional clustering T71-T76; each Ask/Yes/No, none implies another). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML or BibTeX/RIS/CSV bibliography; they go to the Profile queue. 3) On Data also set the 3-level taxonomy (load/export JSON/CSV) and the minimum niche threshold; on Parameters, keys, LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>). Log, Progress and Results have a visible scroll bar: drag or use the bar; the log follows live only while at the very bottom, scroll up to read and it will not drag you down. The always visible footer shows progress, current author/report n/total, a “GUI alive” heartbeat, percentage and the done/total counter at bottom right. Every source is announced before it is awaited with a bounded total timeout; everything is logged timestamped and flushed live and in registro_corrida_gui.log; if one report fails it is declared and the rest continue.\n\nThe process×domain union (T77-T82) is always on in the core: composite niche at the same threshold as level 3, facets, programmes and unified verdict in report/tables; Android has no dedicated axes screen (declared gap: read it in the report, as on desktop the detail is in T77-T82). Android: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between sources, chunks and retries (bounded total timeout). No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
 }
 
 
@@ -493,7 +498,7 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
                          llm="ninguno", llm_key="", llm_url="", llm_modelo="",
                          embeddings="ninguno", emb_proveedor="openai",
                          emb_url="", emb_key="", emb_modelo=""):
-    """Argumentos CLI de nicho_pipeline_v1_6_11.main(argv). Función pura.
+    """Argumentos CLI de nicho_pipeline_v1_6_14.main(argv). Función pura.
 
     - «preguntar» se pasa tal cual si no se resolvió antes con diálogo
       (sin consola interactiva el núcleo lo trata como «no», declarado).
@@ -1842,7 +1847,7 @@ if KIVY_OK:
             # núcleo carga la taxonomía y declara especialidades o error.
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_11 as nucleo
+                    import nicho_pipeline_v1_6_14 as nucleo
                     n, err = nucleo.cargar_taxonomia3(ruta)
                 except Exception as exc:
                     n, err = 0, f"{type(exc).__name__}: {exc}"
@@ -1865,7 +1870,7 @@ if KIVY_OK:
             ruta = os.path.join(base, "taxonomia_3_niveles.json")
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_11 as nucleo
+                    import nicho_pipeline_v1_6_14 as nucleo
                     if self.taxonomia_ruta:
                         nucleo.cargar_taxonomia3(self.taxonomia_ruta)
                     destino = nucleo.exportar_taxonomia3(ruta)
@@ -2561,7 +2566,7 @@ if KIVY_OK:
                     + " ".join(redactar_argumentos(args_script)) + "\n")
                 with contextlib.redirect_stdout(self._registro), \
                         contextlib.redirect_stderr(self._registro):
-                    import nicho_pipeline_v1_6_11 as nucleo
+                    import nicho_pipeline_v1_6_14 as nucleo
                     version = getattr(nucleo, "VERSION", "?")
                     self._registro.write(
                         f"nucleo/core {MODULO_NUCLEO} v{version} "
