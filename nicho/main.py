@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.10.
-Android Kivy launcher for the Knowledge Niche Detector v1.6.10.
+Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.11.
+Android Kivy launcher for the Knowledge Niche Detector v1.6.11.
 
-El núcleo es ``nicho_pipeline_v1_6_10.py`` (v1.6.10 exacta salvo un
-parche de compatibilidad Python 3.11 en una línea, hash verificable)
+El núcleo es ``nicho_pipeline_v1_6_11.py`` (v1.6.11 exacta salvo un
+parche de compatibilidad Python 3.11 en una línea, hash verificable;
+selftest apto para congelado sin leer código fuente)
 junto a este ``main.py`` en la APK; no se modifica su lógica.
 Novedades espejadas de la GUI de escritorio: clasificación y nicho
 en 3 niveles (área > subárea > especialidad, T65-T70), botones
@@ -32,15 +33,15 @@ desambiguación (sin consola interactiva el núcleo elige el
 mejor candidato y lo declara; ninguna espera modal), y la
 rueda/teclas de escritorio se sustituyen por arrastre táctil
 y barra arrastrable.
-Se importa como módulo (``import nicho_pipeline_v1_6_10``) y se llama a
+Se importa como módulo (``import nicho_pipeline_v1_6_11``) y se llama a
 su ``main(argv)`` (firma verificada: ``def main(argv=None)``,
-``VERSION = "1.6.10"``) en un hilo, con los mismos argumentos CLI que en
+``VERSION = "1.6.11"``) en un hilo, con los mismos argumentos CLI que en
 escritorio. La interfaz replica en estructura, rótulos y orden la GUI
 tkinter de escritorio: cabecera, Ejecutar/Cancelar/Ayuda, selector
 Idioma/Language (bilingüe/es/en en vivo) y pestañas
 Datos/Parámetros/Progreso/Resultados/Registro.
 
-The core is ``nicho_pipeline_v1_6_10.py`` (exact v1.6.10 except a
+The core is ``nicho_pipeline_v1_6_11.py`` (exact v1.6.11 except a
 one-line Python 3.11 compatibility patch, verifiable hash) next to
 this ``main.py`` in the APK; its logic is not modified. News
 mirrored from the desktop GUI: 3-level classification and niche
@@ -112,9 +113,9 @@ ES_ANDROID = (
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
-MODULO_NUCLEO = "nicho_pipeline_v1_6_10"
+MODULO_NUCLEO = "nicho_pipeline_v1_6_11"
 SCRIPT = os.path.join(APP_DIR, MODULO_NUCLEO + ".py")
-VERSION_ESPERADA = "1.6.10"
+VERSION_ESPERADA = "1.6.11"
 RAIZ_ALMACENAMIENTO = "/storage/emulated/0"
 DESCARGA_PUBLICA = RAIZ_ALMACENAMIENTO + "/Download"
 
@@ -194,8 +195,8 @@ TEXTOS = {
                            "Export 3-level taxonomy…"),
     "taxonomia_pista": ("Clasificación en 3 niveles (área > subárea > especialidad): taxonomía curada bilingüe incorporada; cargue la suya (JSON/CSV) si su disciplina necesita otras subáreas. Exportar la guarda en Descargas como taxonomia_3_niveles.json para editarla.",
                         "3-level classification (area > subarea > specialty): built-in curated bilingual taxonomy; load your own (JSON/CSV) if your discipline needs other subareas. Export saves it to Downloads as taxonomia_3_niveles.json for editing."),
-    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.10",
-                          "Active taxonomy: built-in v1.6.10"),
+    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.11",
+                          "Active taxonomy: built-in v1.6.11"),
     "taxonomia_activa": ("Taxonomía propia cargada:",
                          "Custom taxonomy loaded:"),
     "taxonomia_exportada": ("Taxonomía exportada a:",
@@ -492,7 +493,7 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
                          llm="ninguno", llm_key="", llm_url="", llm_modelo="",
                          embeddings="ninguno", emb_proveedor="openai",
                          emb_url="", emb_key="", emb_modelo=""):
-    """Argumentos CLI de nicho_pipeline_v1_6_10.main(argv). Función pura.
+    """Argumentos CLI de nicho_pipeline_v1_6_11.main(argv). Función pura.
 
     - «preguntar» se pasa tal cual si no se resolvió antes con diálogo
       (sin consola interactiva el núcleo lo trata como «no», declarado).
@@ -1841,7 +1842,7 @@ if KIVY_OK:
             # núcleo carga la taxonomía y declara especialidades o error.
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_10 as nucleo
+                    import nicho_pipeline_v1_6_11 as nucleo
                     n, err = nucleo.cargar_taxonomia3(ruta)
                 except Exception as exc:
                     n, err = 0, f"{type(exc).__name__}: {exc}"
@@ -1864,7 +1865,7 @@ if KIVY_OK:
             ruta = os.path.join(base, "taxonomia_3_niveles.json")
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_10 as nucleo
+                    import nicho_pipeline_v1_6_11 as nucleo
                     if self.taxonomia_ruta:
                         nucleo.cargar_taxonomia3(self.taxonomia_ruta)
                     destino = nucleo.exportar_taxonomia3(ruta)
@@ -2560,7 +2561,7 @@ if KIVY_OK:
                     + " ".join(redactar_argumentos(args_script)) + "\n")
                 with contextlib.redirect_stdout(self._registro), \
                         contextlib.redirect_stderr(self._registro):
-                    import nicho_pipeline_v1_6_10 as nucleo
+                    import nicho_pipeline_v1_6_11 as nucleo
                     version = getattr(nucleo, "VERSION", "?")
                     self._registro.write(
                         f"nucleo/core {MODULO_NUCLEO} v{version} "

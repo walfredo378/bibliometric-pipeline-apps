@@ -9,13 +9,13 @@ import hashlib
 import os
 import sys
 
-SHA_SCRIPT = ("5afcb8c53ad68d44895eb8f207582511087d18327119e53b"
-              "9d2d0ce219f7b83f")
-# v1.6.10 exacta salvo parche de compatibilidad Python 3.11 en la
+SHA_SCRIPT = ("8d0b1d24638ba6454d981db60714b07c3d267be7b000330f"
+              "f400fd023f950f1a")
+# v1.6.11 exacta salvo parche de compatibilidad Python 3.11 en la
 # línea 16555 de la canónica (f-string PEP 701); sin parche PDF
-# (arreglo en origen v1.6.8). Original SHA 56540559...f50.
+# (arreglo en origen v1.6.8). Original SHA 550a3a70...bb5d.
 FICHEROS = [
-    "buildozer.spec", "main.py", "nicho_pipeline_v1_6_10.py",
+    "buildozer.spec", "main.py", "nicho_pipeline_v1_6_11.py",
     "constraints-build.txt",
     os.path.join("recipes", "pandas", "__init__.py"),
     os.path.join("recipes", "numpy", "__init__.py"),
@@ -32,11 +32,11 @@ def main():
     for rel in FICHEROS:
         if not os.path.isfile(os.path.join(raiz, rel)):
             errores.append(f"falta / missing: {rel}")
-    ruta = os.path.join(raiz, "nicho_pipeline_v1_6_10.py")
+    ruta = os.path.join(raiz, "nicho_pipeline_v1_6_11.py")
     if os.path.isfile(ruta):
         h = hashlib.sha256(open(ruta, "rb").read()).hexdigest()
         if h != SHA_SCRIPT:
-            errores.append(f"script no exacto v1.6.10: SHA-256 {h}")
+            errores.append(f"script no exacto v1.6.11: SHA-256 {h}")
     spec = os.path.join(raiz, "buildozer.spec")
     if os.path.isfile(spec):
         texto = open(spec, encoding="utf-8").read()
@@ -49,7 +49,7 @@ def main():
     # greps) con anotaciones visibles sin sesión.
     import glob
     import re
-    for rel in (["main.py", "nicho_pipeline_v1_6_10.py"] +
+    for rel in (["main.py", "nicho_pipeline_v1_6_11.py"] +
                 sorted(glob.glob(os.path.join(raiz, "recipes", "*",
                                               "__init__.py")))):
         p = rel if os.path.isabs(rel) or os.path.sep in rel else \
@@ -93,12 +93,20 @@ def main():
             r"requirements = python3,kivy,numpy,pandas(,|$)",
             open(spec, encoding="utf-8").read()):
         errores.append("configuración antigua / old configuration")
+
+    # [v1.6.11] Preflight anti-congelado: sin lectura de fuente en runtime.
+    _token = "get" + "source"
+    for rel in ("nicho_pipeline_v1_6_11.py", "main.py"):
+        p = os.path.join(raiz, rel)
+        if os.path.isfile(p) and _token in open(p, encoding="utf-8").read():
+            errores.append(f"lectura de fuente en tiempo de ejecución / "
+                           f"runtime source reading: {rel}")
     if errores:
         for e in errores:
             print(f"ERROR: {e}")
             print(f"::error title=Preflight APK::{e}")
         return 1
-    print("Preflight APK: OK (ficheros, script v1.6.10 exacto, p4a fijado)")
+    print("Preflight APK: OK (ficheros, script v1.6.11 exacto, p4a fijado)")
     return 0
 
 

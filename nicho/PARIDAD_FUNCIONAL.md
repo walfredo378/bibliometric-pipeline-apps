@@ -1,23 +1,24 @@
-# Paridad funcional — Detector de nichos v1.6.10 / Functional parity
+# Paridad funcional — Detector de nichos v1.6.11 / Functional parity
 
-Script empaquetado en las tres plataformas: v1.6.10 exacta salvo
+Script empaquetado en las tres plataformas: v1.6.11 exacta salvo
 un parche de compatibilidad Python 3.11 en una línea (la f-string
 original llevaba una barra invertida en la expresión, sintaxis
 PEP 701 solo válida en Python 3.12+; comportamiento idéntico,
 verificado por selftest). Original SHA-256
-`565405598acea8fcd9a03a3d93b0cfb8b9c53e7fe81d9706c124ccc0f6c20f50`;
+`550a3a700d2febe46123a1289aa759db07b2d911e867c82f7a4d159cdd6ebb5d`;
 copia empaquetada SHA-256
-`5afcb8c53ad68d44895eb8f207582511087d18327119e53b9d2d0ce219f7b83f`
+`8d0b1d24638ba6454d981db60714b07c3d267be7b000330ff400fd023f950f1a`
 (verificado por hash en cada workflow antes de compilar). Sin
 segundo parche: el arreglo del LayoutError de PDF con tablas
 anchas (T69, 18 columnas) ya va en origen desde la canónica
 v1.6.8 (bloques de ≤6 columnas con la primera repetida,
-continuaciones «↪» sin truncar, escape XML) y v1.6.10 lo
+continuaciones «↪» sin truncar, escape XML) y v1.6.11 lo
 conserva, así que la copia empaquetada no lleva parche PDF.
 El único parche sigue siendo el de Python 3.11: la canónica
-v1.6.10 conserva la f-string con barra invertida dentro de la
-expresión (línea 16555) y las tres plataformas compilan con
-Python 3.11. Selftest de la canónica: 92/92.
+v1.6.11 conserva la f-string con barra invertida dentro de la
+expresión (línea 16572) y las tres plataformas compilan con
+Python 3.11. Selftest de la canónica: 92/92, también dentro del ejecutable
+congelado (v1.6.11: ninguna regresión lee código fuente).
 
 ## Windows (.exe) y Linux (binario)
 
@@ -31,7 +32,7 @@ Python 3.11. Selftest de la canónica: 92/92.
   scroll v1.6.9 en Registro/Progreso/Resultados (barra visible,
   rueda/teclado PgUp/PgDn/flechas/Home/End, autoscroll solo si
   está abajo del todo, contador hecho/total fijo abajo a la
-  derecha) y antibloqueo v1.6.10 (poll acotado 100 eventos/50 ms,
+  derecha) y antibloqueo v1.6.11 (poll acotado 100 eventos/50 ms,
   fuente anunciada antes de esperarla, timeout total por petición
   y cancelación entre fuentes/trozos/reintentos, consola con hora
   y flush por línea, registro_corrida_gui.log, autor n/total y
@@ -52,13 +53,13 @@ Python 3.11. Selftest de la canónica: 92/92.
 - Lanzador Kivy que replica la GUI de Windows en estructura, rótulos
   y orden (Datos/Parámetros/Progreso/Resultados/Registro), bilingüe
   ES/EN en vivo, selector que navega el almacenamiento, y ejecuta el
-  mismo núcleo v1.6.10 con los mismos argumentos CLI, incluidos los
+  mismo núcleo v1.6.11 con los mismos argumentos CLI, incluidos los
   botones Cargar/Exportar taxonomía 3 niveles (JSON/CSV, espejo de
   escritorio en Datos), los campos del umbral mínimo de nicho
   (artículos / % clasificado / años, defecto 5/10/3) y la cuarta
   opción independiente clusterización opcional (Preguntar/Sí/No,
   diálogo al ejecutar si queda en Preguntar, también con un autor).
-  Espejo v1.6.9/v1.6.10 en Android: barras de scroll visibles
+  Espejo v1.6.9/v1.6.11 en Android: barras de scroll visibles
   (bars+content) en todas las pestañas, Registro y Ayuda/selector;
   el registro sigue en vivo solo si está abajo del todo (si sube a
   leer no se le arrastra y se conserva su posición, también al
@@ -68,7 +69,7 @@ Python 3.11. Selftest de la canónica: 92/92.
   abajo a la derecha; pintado por lotes (solo si el registro
   cambió, sondeo 0,5 s) sin saturar el hilo principal; cada fuente
   se anuncia en Registro/Progreso antes de esperarla (núcleo
-  v1.6.10, timeout total acotado); todo paso/registro/progreso
+  v1.6.11, timeout total acotado); todo paso/registro/progreso
   llega con hora y flush al registro en vivo y a
   registro_corrida_gui.log en la carpeta de salida (además de
   log_consola.txt al terminar); Cancelar se respeta entre

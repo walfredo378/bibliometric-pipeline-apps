@@ -1,9 +1,11 @@
-# Detector de nichos v1.6.10 — aplicaciones / Niche detector apps
+# Detector de nichos v1.6.11 — aplicaciones / Niche detector apps
 
-Ejecutables autónomos de `nicho_pipeline_v1_6_10.py` (v1.6.10 con
+Ejecutables autónomos de `nicho_pipeline_v1_6_11.py` (v1.6.11 con
 parche de compatibilidad Python 3.11 en una línea; original
-SHA-256 `56540559…f50`, copia empaquetada `5afcb8c5…b83f`) para Windows, Linux y Android,
-compilados en GitHub Actions. Novedades v1.6.10: antibloqueo
+SHA-256 `550a3a70…bb5d`, copia empaquetada `8d0b1d24…0f1a`) para Windows, Linux y Android,
+compilados en GitHub Actions. Novedades v1.6.11: selftest apto para ejecutable congelado
+(sin leer código fuente en tiempo de ejecución; regresiones de
+scroll/antibloqueo conductuales) sobre el antibloqueo
 GUI/consola (poll acotado por lote, cada fuente anunciada antes
 de esperarla con timeout total acotado y cancelación entre
 fuentes/trozos/reintentos, consola en vivo con hora y flush,
