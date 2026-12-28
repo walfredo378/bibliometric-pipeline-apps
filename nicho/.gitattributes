@@ -1,5 +1,5 @@
 # Saltos de línea LF siempre: el checkout de Windows no debe
-# convertir a CRLF (cambiaría el SHA-256 del script v1.6.5 exacto).
+# convertir a CRLF (cambiaría el SHA-256 del script v1.6.6 exacto).
 # Always LF: Windows checkout must not convert to CRLF (it would
-# change the exact v1.6.5 script SHA-256).
+# change the exact v1.6.6 script SHA-256).
 * text=auto eol=lf

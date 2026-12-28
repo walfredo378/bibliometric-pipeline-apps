@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-Lanzador de escritorio (Windows/Linux) del detector de nichos v1.6.5.
-Desktop launcher (Windows/Linux) for the niche detector v1.6.5.
+Lanzador de escritorio (Windows/Linux) del detector de nichos v1.6.6.
+Desktop launcher (Windows/Linux) for the niche detector v1.6.6.
 
 Se empaqueta con PyInstaller en un único ejecutable autónomo: el equipo
 destino no necesita Python ni ninguna dependencia instalada.
@@ -18,17 +18,17 @@ Uso / Usage:
                             importa cada dependencia incluida / imports
                             every bundled dependency
 
-nicho_pipeline_v1_6_5.py es la v1.6.5 exacta (SHA-256 original
-71e6deea…599e) salvo un parche de compatibilidad Python 3.11 en una
+nicho_pipeline_v1_6_6.py es la v1.6.6 exacta (SHA-256 original
+5527d271…7ba) salvo un parche de compatibilidad Python 3.11 en una
 línea; se importa tal cual, sin tocar su lógica.
-nicho_pipeline_v1_6_5.py is exact v1.6.5 except a one-line Python
+nicho_pipeline_v1_6_6.py is exact v1.6.6 except a one-line Python
 3.11 compatibility patch; imported as-is.
 """
 import multiprocessing
 import os
 import sys
 
-VERSION = "1.6.5"
+VERSION = "1.6.6"
 
 
 def _preparar_salida():
@@ -41,20 +41,20 @@ def _preparar_salida():
 
 
 def _ruta_script():
-    """Añade al sys.path la carpeta con nicho_pipeline_v1_6_5.py."""
+    """Añade al sys.path la carpeta con nicho_pipeline_v1_6_6.py."""
     if getattr(sys, "frozen", False):
         return
     aqui = os.path.dirname(os.path.abspath(__file__))
     raiz = os.path.dirname(aqui)
     for candidata in (raiz, aqui, os.getcwd()):
         if os.path.isfile(os.path.join(candidata,
-                                       "nicho_pipeline_v1_6_5.py")):
+                                       "nicho_pipeline_v1_6_6.py")):
             if candidata not in sys.path:
                 sys.path.insert(0, candidata)
             return
 
 
-# Todo lo que nicho_pipeline_v1_6_5.py importa, obligatorio u opcional,
+# Todo lo que nicho_pipeline_v1_6_6.py importa, obligatorio u opcional,
 # salvo sentence-transformers/torch (embeddings «st», excluidos siempre
 # y declarados en PARIDAD_FUNCIONAL.md; Ollama/API sí van por red).
 # Everything the script imports, required or optional, except
@@ -94,12 +94,12 @@ def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if args in (["--version"], ["-V"]):
         print(f"Detector de nichos v{VERSION} / Niche detector v{VERSION} "
-              "(nicho_pipeline_v1_6_5.py)")
+              "(nicho_pipeline_v1_6_6.py)")
         return 0
     if args in (["--comprobar-dependencias"], ["--check-dependencies"]):
         return comprobar_dependencias()
     _ruta_script()
-    import nicho_pipeline_v1_6_5 as nicho  # v1.6.5, parche 3.11 declarado
+    import nicho_pipeline_v1_6_6 as nicho  # v1.6.6, parche 3.11 declarado
     # Sin argumentos abre su GUI tkinter; con argumentos es la CLI
     # completa (--nombre, --selftest, …).
     # No arguments: tkinter GUI; with arguments: the full CLI.

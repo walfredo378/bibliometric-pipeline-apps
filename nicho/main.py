@@ -1,30 +1,35 @@
 # -*- coding: utf-8 -*-
 """
-Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.5.
-Android Kivy launcher for the Knowledge Niche Detector v1.6.5.
+Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.6.
+Android Kivy launcher for the Knowledge Niche Detector v1.6.6.
 
-El núcleo es ``nicho_pipeline_v1_6_5.py`` (v1.6.5 exacta salvo un
+El núcleo es ``nicho_pipeline_v1_6_6.py`` (v1.6.6 exacta salvo un
 parche de compatibilidad Python 3.11 en una línea, hash verificable)
 junto a este ``main.py`` en la APK; no se modifica su lógica.
-Novedades v1.6.5 espejadas de la GUI de escritorio: clasificación y
-nicho en 3 niveles (área > subárea > especialidad, T65-T70), botones
-Cargar/Exportar taxonomía 3 niveles (JSON/CSV) y campos del umbral
-mínimo de nicho (artículos / % clasificado / años).
-Se importa como módulo (``import nicho_pipeline_v1_6_5``) y se llama a
+Novedades espejadas de la GUI de escritorio: clasificación y nicho
+en 3 niveles (área > subárea > especialidad, T65-T70), botones
+Cargar/Exportar taxonomía 3 niveles (JSON/CSV), campos del umbral
+mínimo de nicho (artículos / % clasificado / años) y, en v1.6.6, la
+cuarta opción independiente: clusterización opcional
+(co-palabras/Callon, acoplamiento, co-citación, densidad; T71-T76,
+G26-G27), Preguntar/Sí/No, ninguna opción implica otra.
+Se importa como módulo (``import nicho_pipeline_v1_6_6``) y se llama a
 su ``main(argv)`` (firma verificada: ``def main(argv=None)``,
-``VERSION = "1.6.5"``) en un hilo, con los mismos argumentos CLI que en
+``VERSION = "1.6.6"``) en un hilo, con los mismos argumentos CLI que en
 escritorio. La interfaz replica en estructura, rótulos y orden la GUI
 tkinter de escritorio: cabecera, Ejecutar/Cancelar/Ayuda, selector
 Idioma/Language (bilingüe/es/en en vivo) y pestañas
 Datos/Parámetros/Progreso/Resultados/Registro.
 
-The core is ``nicho_pipeline_v1_6_5.py`` (exact v1.6.5 except a
+The core is ``nicho_pipeline_v1_6_6.py`` (exact v1.6.6 except a
 one-line Python 3.11 compatibility patch, verifiable hash) next to
-this ``main.py`` in the APK; its logic is not modified. v1.6.5 news
+this ``main.py`` in the APK; its logic is not modified. v1.6.6 news
 mirrored from the desktop GUI: 3-level classification and niche
 (area > subarea > specialty, T65-T70), Load/Export 3-level taxonomy
-buttons (JSON/CSV) and niche-threshold fields (articles / %
-classified / years). It is imported as a module and its ``main(argv)`` is called
+buttons (JSON/CSV), niche-threshold fields (articles / %
+classified / years) and, in v1.6.6, the fourth independent option:
+optional clustering (co-words/Callon, coupling, co-citation,
+density; T71-T76, G26-G27), Ask/Yes/No, no option implies another. It is imported as a module and its ``main(argv)`` is called
 in a thread with the same CLI arguments as on desktop. The UI mirrors
 the desktop tkinter GUI structure, labels and order.
 
@@ -67,9 +72,9 @@ ES_ANDROID = (
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
-MODULO_NUCLEO = "nicho_pipeline_v1_6_5"
+MODULO_NUCLEO = "nicho_pipeline_v1_6_6"
 SCRIPT = os.path.join(APP_DIR, MODULO_NUCLEO + ".py")
-VERSION_ESPERADA = "1.6.5"
+VERSION_ESPERADA = "1.6.6"
 RAIZ_ALMACENAMIENTO = "/storage/emulated/0"
 DESCARGA_PUBLICA = RAIZ_ALMACENAMIENTO + "/Download"
 
@@ -82,7 +87,7 @@ EXT_TAXONOMIA = (".json", ".csv")
 
 MODOS = ("unico", "varios", "instituciones", "auto")
 OPCIONES_ENTRE = ("comparar_autores", "explorar_areas_comunes",
-                  "tareas_entre_varios")
+                  "tareas_entre_varios", "clusterizacion")
 VALORES_OPCION = ("preguntar", "si", "no")
 LLM_BACKENDS = ("ninguno", "ollama", "lmstudio", "groq", "openrouter",
                 "gemini", "anthropic", "cerebras", "nvidia", "sambanova",
@@ -117,14 +122,16 @@ TEXTOS = {
                            "Institutions (each profile/ID is an institution)"),
     "modo_auto": ("Automático (se infiere de cada perfil)",
                   "Automatic (inferred from each profile)"),
-    "opciones_entre": ("Opciones entre profesores (independientes, opcionales)",
-                       "Between-researcher options (independent, optional)"),
+    "opciones_entre": ("Opciones independientes (opcionales)",
+                       "Independent options (optional)"),
     "comparar_autores": ("Comparar autores (métricas relativas entre personas):",
                          "Compare authors (relative metrics between people):"),
     "explorar_areas_comunes": ("Explorar áreas comunes / puntos de contacto (sin comparar):",
                                "Explore common areas / contact points (without comparing):"),
     "tareas_entre_varios": ("Tareas entre varios (propuestas conjuntas T54):",
                             "Joint tasks (shared proposals T54):"),
+    "clusterizacion": ("Clusterización opcional (co-palabras, acoplamiento, co-citación, densidad; T71-T76):",
+                       "Optional clustering (co-words, coupling, co-citation, density; T71-T76):"),
     "preguntar": ("Preguntar", "Ask"),
     "si": ("Sí", "Yes"),
     "no": ("No", "No"),
@@ -147,8 +154,8 @@ TEXTOS = {
                            "Export 3-level taxonomy…"),
     "taxonomia_pista": ("Clasificación en 3 niveles (área > subárea > especialidad): taxonomía curada bilingüe incorporada; cargue la suya (JSON/CSV) si su disciplina necesita otras subáreas. Exportar la guarda en Descargas como taxonomia_3_niveles.json para editarla.",
                         "3-level classification (area > subarea > specialty): built-in curated bilingual taxonomy; load your own (JSON/CSV) if your discipline needs other subareas. Export saves it to Downloads as taxonomia_3_niveles.json for editing."),
-    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.5",
-                          "Active taxonomy: built-in v1.6.5"),
+    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.6",
+                          "Active taxonomy: built-in v1.6.6"),
     "taxonomia_activa": ("Taxonomía propia cargada:",
                          "Custom taxonomy loaded:"),
     "taxonomia_exportada": ("Taxonomía exportada a:",
@@ -298,6 +305,8 @@ TEXTOS = {
                    "Explore common areas / contact points among researchers (without comparing or ranking people)?"),
     "preg_tareas": ("¿Proponer tareas entre varios profesores (T54 conjuntas)?",
                     "Propose joint tasks among researchers (T54)?"),
+    "preg_clusterizacion": ("¿Activar la clusterización opcional de la producción científica (T71-T76)?",
+                            "Enable optional clustering of the scientific production (T71-T76)?"),
     "informes_titulo": ("Informes juntos o separados",
                         "Combined or separate reports"),
     "informes_preg": ("Hay varias entradas. ¿Un solo informe integrado con todas, o un informe separado por entrada?",
@@ -317,8 +326,8 @@ TEXTOS = {
     "ayuda_titulo": ("Ayuda del detector de nichos", "Niche detector help"),
     "cerrar": ("Cerrar", "Close"),
     "ayuda_texto": (
-        "1) En Datos elija el modo y las opciones entre profesores (cada una independiente: Preguntar/Sí/No). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico o bibliografía BibTeX/RIS/CSV; quedan en la Cola de perfiles. 3) En Datos ajuste también la taxonomía 3 niveles (cargar/exportar JSON/CSV) y el umbral mínimo de nicho; en Parámetros, claves, motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>).\n\nAndroid: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre pasos. Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
-        "1) On Data choose the mode and the between-researcher options (each independent: Ask/Yes/No). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML or BibTeX/RIS/CSV bibliography; they go to the Profile queue. 3) On Data also set the 3-level taxonomy (load/export JSON/CSV) and the minimum niche threshold; on Parameters, keys, LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>).\n\nAndroid: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between steps. No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
+        "1) En Datos elija el modo y las cuatro opciones independientes (comparar, áreas comunes, tareas entre varios y clusterización opcional T71-T76; cada una Preguntar/Sí/No, ninguna implica otra). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico o bibliografía BibTeX/RIS/CSV; quedan en la Cola de perfiles. 3) En Datos ajuste también la taxonomía 3 niveles (cargar/exportar JSON/CSV) y el umbral mínimo de nicho; en Parámetros, claves, motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>).\n\nAndroid: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre pasos. Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
+        "1) On Data choose the mode and the four independent options (compare, common areas, joint tasks and optional clustering T71-T76; each Ask/Yes/No, none implies another). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML or BibTeX/RIS/CSV bibliography; they go to the Profile queue. 3) On Data also set the 3-level taxonomy (load/export JSON/CSV) and the minimum niche threshold; on Parameters, keys, LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>).\n\nAndroid: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between steps. No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
 }
 
 
@@ -431,6 +440,7 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
                          comparar_autores="preguntar",
                          explorar_areas_comunes="preguntar",
                          tareas_entre_varios="preguntar",
+                         clusterizacion="preguntar",
                          nombre_hint="", buscar_autores=True,
                          taxonomia="", umbral_obras=5, umbral_pct=10,
                          umbral_anios=3,
@@ -439,7 +449,7 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
                          llm="ninguno", llm_key="", llm_url="", llm_modelo="",
                          embeddings="ninguno", emb_proveedor="openai",
                          emb_url="", emb_key="", emb_modelo=""):
-    """Argumentos CLI de nicho_pipeline_v1_6_5.main(argv). Función pura.
+    """Argumentos CLI de nicho_pipeline_v1_6_6.main(argv). Función pura.
 
     - «preguntar» se pasa tal cual si no se resolvió antes con diálogo
       (sin consola interactiva el núcleo lo trata como «no», declarado).
@@ -452,7 +462,8 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
     args = ["--autor", modo if modo in MODOS else "auto"]
     for bandera, valor in (("--comparar-autores", comparar_autores),
                            ("--areas-comunes", explorar_areas_comunes),
-                           ("--tareas-entre-varios", tareas_entre_varios)):
+                           ("--tareas-entre-varios", tareas_entre_varios),
+                           ("--clusterizacion", clusterizacion)):
         args += [bandera, valor if valor in VALORES_OPCION else "preguntar"]
     for nombre in g["nombres"]:
         args += ["--nombre", nombre]
@@ -780,7 +791,8 @@ def selftest_lanzador():
     args = construir_argumentos(
         cola=cola, pegado="Nombre: Ana\n----\nNombre: Luis", modo="varios",
         comparar_autores="si", explorar_areas_comunes="no",
-        tareas_entre_varios="preguntar", nombre_hint="Ana",
+        tareas_entre_varios="preguntar", clusterizacion="si",
+        nombre_hint="Ana",
         buscar_autores=False,
         taxonomia="/storage/emulated/0/Download/taxonomia.json",
         umbral_obras=7, umbral_pct="12,5", umbral_anios=4,
@@ -790,6 +802,7 @@ def selftest_lanzador():
         llm_key="SECRETA2", llm_modelo="m1", embeddings="st")
     esperado = ["--autor", "varios", "--comparar-autores", "si",
                 "--areas-comunes", "no", "--tareas-entre-varios", "preguntar",
+                "--clusterizacion", "si",
                 "--nombre", "María Pérez García", "--nombre", "Juan López",
                 "--foto", "/storage/emulated/0/DCIM/foto.jpg",
                 "--pegado", "Nombre: Ana\n----\nNombre: Luis",
@@ -834,7 +847,7 @@ def selftest_lanzador():
     assert "--embeddings" in args2 and "ollama" in args2
     assert "--embeddings-api-url" in args2 and "--api-url" in args2
     assert "--sin-buscar-autores" not in args2  # casilla activa por defecto
-    # Umbral por defecto v1.6.5 sin taxonomía propia.
+    # Umbral por defecto v1.6.6 sin taxonomía propia.
     assert "--taxonomia" not in args2
     i = args2.index("--umbral-nicho-obras")
     assert args2[i:i + 6] == ["--umbral-nicho-obras", "5",
@@ -1469,7 +1482,7 @@ if KIVY_OK:
             # núcleo carga la taxonomía y declara especialidades o error.
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_5 as nucleo
+                    import nicho_pipeline_v1_6_6 as nucleo
                     n, err = nucleo.cargar_taxonomia3(ruta)
                 except Exception as exc:
                     n, err = 0, f"{type(exc).__name__}: {exc}"
@@ -1492,7 +1505,7 @@ if KIVY_OK:
             ruta = os.path.join(base, "taxonomia_3_niveles.json")
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_5 as nucleo
+                    import nicho_pipeline_v1_6_6 as nucleo
                     if self.taxonomia_ruta:
                         nucleo.cargar_taxonomia3(self.taxonomia_ruta)
                     destino = nucleo.exportar_taxonomia3(ruta)
@@ -1993,7 +2006,8 @@ if KIVY_OK:
                           if self.opciones[k] == "preguntar"]
             preguntas = {"comparar_autores": "preg_comparar",
                          "explorar_areas_comunes": "preg_areas",
-                         "tareas_entre_varios": "preg_tareas"}
+                         "tareas_entre_varios": "preg_tareas",
+                         "clusterizacion": "preg_clusterizacion"}
 
             def siguiente():
                 if not pendientes:
@@ -2051,6 +2065,7 @@ if KIVY_OK:
                     "explorar_areas_comunes"],
                 tareas_entre_varios=self._opciones_resueltas[
                     "tareas_entre_varios"],
+                clusterizacion=self._opciones_resueltas["clusterizacion"],
                 nombre_hint=self.hint_input.text.strip(),
                 buscar_autores=bool(self.buscar_check.active),
                 taxonomia=self.taxonomia_ruta,
@@ -2144,7 +2159,7 @@ if KIVY_OK:
                     + " ".join(redactar_argumentos(args_script)) + "\n")
                 with contextlib.redirect_stdout(self._registro), \
                         contextlib.redirect_stderr(self._registro):
-                    import nicho_pipeline_v1_6_5 as nucleo
+                    import nicho_pipeline_v1_6_6 as nucleo
                     version = getattr(nucleo, "VERSION", "?")
                     self._registro.write(
                         f"nucleo/core {MODULO_NUCLEO} v{version} "
