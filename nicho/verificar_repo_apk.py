@@ -9,13 +9,13 @@ import hashlib
 import os
 import sys
 
-SHA_SCRIPT = ("1057f6912b05a5b3dbc85d02a5c78708d6d9fc52c0efcc69"
-              "98dd0ad0b02896f2")
-# v1.6.7 exacta salvo parche de compatibilidad Python 3.11 en la
-# línea 15778 (f-string PEP 701) y parche PDF tablas anchas;
-# original SHA 6aebe56f...7b0d.
+SHA_SCRIPT = ("ac36e650ca290b9dab78c92866a0fd4dacd791a6cee8ff29"
+              "93a1c87f241a9f56")
+# v1.6.8 exacta salvo parche de compatibilidad Python 3.11 en la
+# línea 15899 de la canónica (f-string PEP 701); sin parche PDF
+# (arreglo en origen). Original SHA 97bc938d...cd1.
 FICHEROS = [
-    "buildozer.spec", "main.py", "nicho_pipeline_v1_6_7.py",
+    "buildozer.spec", "main.py", "nicho_pipeline_v1_6_8.py",
     "constraints-build.txt",
     os.path.join("recipes", "pandas", "__init__.py"),
     os.path.join("recipes", "numpy", "__init__.py"),
@@ -32,11 +32,11 @@ def main():
     for rel in FICHEROS:
         if not os.path.isfile(os.path.join(raiz, rel)):
             errores.append(f"falta / missing: {rel}")
-    ruta = os.path.join(raiz, "nicho_pipeline_v1_6_7.py")
+    ruta = os.path.join(raiz, "nicho_pipeline_v1_6_8.py")
     if os.path.isfile(ruta):
         h = hashlib.sha256(open(ruta, "rb").read()).hexdigest()
         if h != SHA_SCRIPT:
-            errores.append(f"script no exacto v1.6.7: SHA-256 {h}")
+            errores.append(f"script no exacto v1.6.8: SHA-256 {h}")
     spec = os.path.join(raiz, "buildozer.spec")
     if os.path.isfile(spec):
         texto = open(spec, encoding="utf-8").read()
@@ -49,7 +49,7 @@ def main():
     # greps) con anotaciones visibles sin sesión.
     import glob
     import re
-    for rel in (["main.py", "nicho_pipeline_v1_6_7.py"] +
+    for rel in (["main.py", "nicho_pipeline_v1_6_8.py"] +
                 sorted(glob.glob(os.path.join(raiz, "recipes", "*",
                                               "__init__.py")))):
         p = rel if os.path.isabs(rel) or os.path.sep in rel else \
@@ -98,7 +98,7 @@ def main():
             print(f"ERROR: {e}")
             print(f"::error title=Preflight APK::{e}")
         return 1
-    print("Preflight APK: OK (ficheros, script v1.6.7 exacto, p4a fijado)")
+    print("Preflight APK: OK (ficheros, script v1.6.8 exacto, p4a fijado)")
     return 0
 
 

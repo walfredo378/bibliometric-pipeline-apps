@@ -1,18 +1,23 @@
-# Paridad funcional — Detector de nichos v1.6.7 / Functional parity
+# Paridad funcional — Detector de nichos v1.6.8 / Functional parity
 
-Script empaquetado en las tres plataformas: v1.6.7 exacta salvo
+Script empaquetado en las tres plataformas: v1.6.8 exacta salvo
 un parche de compatibilidad Python 3.11 en una línea (la f-string
 original llevaba una barra invertida en la expresión, sintaxis
 PEP 701 solo válida en Python 3.12+; comportamiento idéntico,
 verificado por selftest). Original SHA-256
-`6aebe56ffa40882b2a7806c72eaf56eb54c6e84a585d29f14163f82651cc7b0d`;
+`97bc938d922fc22d49e3630c45d0d80ef5b9fb4182de473046d011334a3f4cd1`;
 copia empaquetada SHA-256
-`1057f6912b05a5b3dbc85d02a5c78708d6d9fc52c0efcc6998dd0ad0b02896f2`
-(verificado por hash en cada workflow antes de compilar). Segundo parche declarado, solo en la copia empaquetada: tablas PDF
-de más de 10 columnas (T69, 18) con fuente menor y texto acotado,
-porque con reportlab la canónica aborta el PDF con LayoutError
-y su selftest da 88/89; con el parche, 89/89. La canónica en
-Drive no lleva este arreglo: pendiente de corregir en origen.
+`ac36e650ca290b9dab78c92866a0fd4dacd791a6cee8ff2993a1c87f241a9f56`
+(verificado por hash en cada workflow antes de compilar). Sin
+segundo parche: el arreglo del LayoutError de PDF con tablas
+anchas (T69, 18 columnas) ya va en origen en la canónica
+v1.6.8 (bloques de ≤6 columnas con la primera repetida,
+continuaciones «↪» sin truncar, escape XML; selftest 90/90),
+así que la copia empaquetada ya no necesita el parche PDF de
+v1.6.5-v1.6.7. El único parche sigue siendo el de Python 3.11:
+la canónica conserva la f-string con barra invertida dentro de
+la expresión (línea 15899) y las tres plataformas compilan con
+Python 3.11.
 
 ## Windows (.exe) y Linux (binario)
 
@@ -38,7 +43,7 @@ Drive no lleva este arreglo: pendiente de corregir en origen.
 - Lanzador Kivy que replica la GUI de Windows en estructura, rótulos
   y orden (Datos/Parámetros/Progreso/Resultados/Registro), bilingüe
   ES/EN en vivo, selector que navega el almacenamiento, y ejecuta el
-  mismo núcleo v1.6.7 con los mismos argumentos CLI, incluidos los
+  mismo núcleo v1.6.8 con los mismos argumentos CLI, incluidos los
   botones Cargar/Exportar taxonomía 3 niveles (JSON/CSV, espejo de
   escritorio en Datos), los campos del umbral mínimo de nicho
   (artículos / % clasificado / años, defecto 5/10/3) y la cuarta

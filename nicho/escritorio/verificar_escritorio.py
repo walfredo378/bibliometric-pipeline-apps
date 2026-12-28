@@ -5,10 +5,10 @@ Preflight check for the Windows/Linux executables.
 
 Falla en segundos, antes de instalar/compilar nada, si falta un fichero
 del proyecto, si el Python no es 3.11 o si el script empaquetado no es
-la v1.6.7 exacta por SHA-256. Con --deps exige además que todas las
+la v1.6.8 exacta por SHA-256. Con --deps exige además que todas las
 dependencias fijadas estén importables (tras pip install).
 Fails in seconds if a project file is missing, Python is not 3.11, or
-the packaged script is not the exact v1.6.7 by SHA-256.
+the packaged script is not the exact v1.6.8 by SHA-256.
 
 Uso / Usage:  python escritorio/verificar_escritorio.py [--deps]
 (Se ejecuta desde nicho/; los workflows viven en la raíz del repo.)
@@ -18,14 +18,14 @@ import os
 import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHA_SCRIPT = ("1057f6912b05a5b3dbc85d02a5c78708d6d9fc52c0efcc69"
-              "98dd0ad0b02896f2")
-# v1.6.7 exacta salvo parche de compatibilidad Python 3.11 en la
-# línea 15778 (f-string PEP 701) y parche PDF tablas anchas;
-# original SHA 6aebe56f...7b0d.
+SHA_SCRIPT = ("ac36e650ca290b9dab78c92866a0fd4dacd791a6cee8ff29"
+              "93a1c87f241a9f56")
+# v1.6.8 exacta salvo parche de compatibilidad Python 3.11 en la
+# línea 15899 de la canónica (f-string PEP 701); sin parche PDF
+# (arreglo en origen). Original SHA 97bc938d...cd1.
 
 FICHEROS = [
-    "nicho_pipeline_v1_6_7.py",
+    "nicho_pipeline_v1_6_8.py",
     "main.py",
     "buildozer.spec",
     os.path.join("escritorio", "lanzador_escritorio.py"),
@@ -56,7 +56,7 @@ def main():
     for rel in FICHEROS:
         if not os.path.isfile(os.path.join(RAIZ, rel)):
             errores.append(f"falta / missing: {rel}")
-    ruta = os.path.join(RAIZ, "nicho_pipeline_v1_6_7.py")
+    ruta = os.path.join(RAIZ, "nicho_pipeline_v1_6_8.py")
     if os.path.isfile(ruta):
         # Normalizar CRLF->LF: el checkout de Windows convierte los
         # saltos de línea y cambiaría el hash sin cambiar el código.
@@ -64,13 +64,13 @@ def main():
         h = hashlib.sha256(datos).hexdigest()
         if h != SHA_SCRIPT:
             errores.append(
-                "nicho_pipeline_v1_6_7.py no es la v1.6.7 exacta: "
+                "nicho_pipeline_v1_6_8.py no es la v1.6.8 exacta: "
                 f"SHA-256 {h} != {SHA_SCRIPT}")
     # Replicar el resto del paso preflight del workflow con
     # anotaciones visibles sin sesión: compilar e importar tkinter.
     for rel in (os.path.join("escritorio", "lanzador_escritorio.py"),
                 os.path.join("escritorio", "verificar_escritorio.py"),
-                "nicho_pipeline_v1_6_7.py", "main.py"):
+                "nicho_pipeline_v1_6_8.py", "main.py"):
         p = os.path.join(RAIZ, rel)
         if os.path.isfile(p):
             try:
@@ -98,7 +98,7 @@ def main():
         print(f"Preflight escritorio: {len(errores)} error(es) / error(s)")
         return 1
     print("Preflight escritorio: OK "
-          f"(Python 3.11, {len(FICHEROS)} ficheros, script v1.6.7 exacto"
+          f"(Python 3.11, {len(FICHEROS)} ficheros, script v1.6.8 exacto"
           + (f", {len(MODULOS)} módulos" if "--deps" in sys.argv[1:] else "")
           + ")")
     return 0
