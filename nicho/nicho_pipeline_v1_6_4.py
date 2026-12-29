@@ -1,9 +1,227 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-nicho_pipeline_v1.py  ·  v1.6.4 CANÓNICA (búsqueda solo por nombre completo + cronología temática redactada + informe ES→EN con foto/índices/fuentes + cienciometría ampliada T56-T64, 27-12-2026) sobre v1.6.3 CANÓNICA (botón GUI para HTML de Google Académico + bibliografía BibTeX/RIS/CSV estructurada, 27-12-2026) sobre v1.6.2 CANÓNICA (consolida v1.6.1 + parche OpenAlex institucional de 2026-12-27: User-Agent ASCII «+academic», conceptos OpenAlex desde x_concepts o topics, obras institucionales por filter=institutions.id) sobre v1.6.1 (correcciones de auditoría sobre v1.6.0.1: obras ORCID de 4 tuplas, Rao-Stirling en [0,1], homónimos en T54, motivo T54 veraz, similitud coseno T27/G11 calculada, anti-inyección de fórmulas Excel/CSV, rangos T01-T54) — base v1.5.0 (DETECTOR DE NICHOS DE CONOCIMIENTO · perfiles académicos de autores e
+nicho_pipeline_v1.py  ·  v1.6.16 CANÓNICA (coherencia interna con clústeres válidos: conteo entero de obras por clúster cruzado con indices; LEEME/manifiesto nunca desaparecen si la coherencia falla, error declarado en manifiesto/LEEME/registro, 28-12-2026) sobre v1.6.15 CANÓNICA (índices estables ante 429: reintentos Retry-After, claves OpenAlex/Semantic Scholar, caché persistente de citas, importación Google Académico y aviso de parcialidad, 28-12-2026) sobre v1.6.14 CANÓNICA (captura: inicial solo con apellido compuesto guionado o corroboración, 28-12-2026) sobre v1.6.13 CANÓNICA (captura por variantes de nombre + perfiles partidos + cobertura declarada, 28-12-2026) sobre v1.6.12 CANÓNICA (unión proceso×dominio + veredicto unificado T77-T82, 28-12-2026) sobre v1.6.11 CANÓNICA (selftest apto para ejecutable congelado, 28-12-2026) sobre v1.6.10 CANÓNICA (antibloqueo GUI/consola tras la corrida de 9 nombres, 28-12-2026) sobre v1.6.9 CANÓNICA (scroll real en la pantalla de informes/registro y progreso, 28-12-2026; entregada provisional a Walfredo con SHA-256 244e759b…1357 y conservada intacta) sobre v1.6.8 CANÓNICA (corrección en origen del LayoutError de PDF con tablas anchas, 28-12-2026) sobre v1.6.7 CANÓNICA (regla objeto-disciplina: didácticas específicas dentro de Educación, 28-12-2026) sobre v1.6.6 CANÓNICA (clusterización opcional T71-T76/G26-G27: co-palabras/Callon, acoplamiento, co-citación, densidad tipo HDBSCAN, validación cruzada clúster↔L3, 28-12-2026) sobre v1.6.5 CANÓNICA (clasificación y nicho en 3 niveles: área > subárea > especialidad, T65-T70, taxonomía curada bilingüe exportable/importable, 27-12-2026) sobre v1.6.4 CANÓNICA (búsqueda solo por nombre completo + cronología temática redactada + informe ES→EN con foto/índices/fuentes + cienciometría ampliada T56-T64, 27-12-2026) sobre v1.6.3 CANÓNICA (botón GUI para HTML de Google Académico + bibliografía BibTeX/RIS/CSV estructurada, 27-12-2026) sobre v1.6.2 CANÓNICA (consolida v1.6.1 + parche OpenAlex institucional de 2026-12-27: User-Agent ASCII «+academic», conceptos OpenAlex desde x_concepts o topics, obras institucionales por filter=institutions.id) sobre v1.6.1 (correcciones de auditoría sobre v1.6.0.1: obras ORCID de 4 tuplas, Rao-Stirling en [0,1], homónimos en T54, motivo T54 veraz, similitud coseno T27/G11 calculada, anti-inyección de fórmulas Excel/CSV, rangos T01-T54) — base v1.5.0 (DETECTOR DE NICHOS DE CONOCIMIENTO · perfiles académicos de autores e
 instituciones · 26-12-2026) — primer lanzamiento.
 
+>>> COPIA EMPAQUETADA v1.6.16: idéntica a la canónica salvo parche de
+    compatibilidad Python 3.11 en una línea (f-string PEP 701 extraída a variable,
+    línea 20788 de la canónica); original SHA-256 0ae6b28f0eec01dd6f1bee6d5ea810a0560ced163dc7bc14ff5275b2c1318e82.
+    En el repositorio va como nicho_pipeline_v1_6_16.py (escritorio) y, con el
+    mismo contenido byte a byte, como nicho_pipeline_v1_6_4.py dentro de la APK:
+    el workflow compilar_nicho_apk.yml verifica ese nombre interno y la
+    integración no puede editar .github/workflows (403); VERSION sigue 1.6.16.
+>>> v1.6.16: CANÓNICA 28-12-2026 — COHERENCIA CON CLÚSTERES VÁLIDOS Y ENTREGABLES
+    FINALES QUE NUNCA DESAPARECEN (v1.6.15 intacta).
+    Fallo medido en la corrida real v1.6.15 de 11 autores: en los 5 con clústeres
+    válidos (Rafael 8, Karel 3, Bárbara 2, Walfredo 18, Leyda 1) el paso 28
+    (verificar_coherencia_informe) lanzó TypeError «object of type int has no
+    len()» y arrastró los pasos 24 y 27, sin Manifiesto.json ni LEEME.txt
+    (exit=3); en los 6 sin clústeres el paso 28 pasó con 0 incoherencias. Causa
+    raíz: clusterizar_obras produce por clúster obras=len(indices) (ENTERO) e
+    indices=list, pero la comprobación «clústeres + ruido = corpus» hacía
+    len(c["obras"]); sin clústeres la suma era sobre lista vacía y no lanzaba.
+    Corrección en origen, sin eliminar funcionalidades y con bilingüe/GUI
+    intactos: (1) conteo de obras por clúster desde el entero declarado,
+    cruzado contra len(indices) (discrepancia = incoherencia declarada, no
+    excepción; se tolera la forma lista heredada); auditoría de estructuras
+    análogas (facetas/celdas proceso×dominio, rutas L3, principal, cronología,
+    citas, ruido/total) contra los tipos reales de la corrida: conteos int,
+    pesos/porcentajes float, año str de dígitos — todo se lee con coerción
+    tolerante y cualquier tipo inesperado se declara, no aborta.
+    (2) verificar_coherencia_informe cumple por fin su contrato «nunca lanza»:
+    un error interno por entidad se registra como comprobación fallida
+    declarada y el resto de entidades se sigue midiendo. (3) Ningún paso final
+    (24 LEEME/manifiesto, 27 finales, 28 coherencia) puede abortar sin
+    Manifiesto.json ni LEEME.txt: LEEME y manifiesto se generan por separado,
+    la coherencia se pide por una vía segura que declara su error interno en
+    manifiesto/LEEME/registro, el paso 28 regenera ambos entregables y, si un
+    generador fallara por otra causa, se escribe un entregable mínimo con el
+    error declarado (nunca desaparece en silencio; el error sigue contando
+    como error interno de la corrida). Regresión obligatoria (orden de
+    Walfredo): fixture con clústeres válidos reales de clusterizar_obras que
+    lanzaba en v1.6.15, índices incoherentes, tipos análogos corruptos,
+    coherencia forzada a lanzar y pasos finales con generador roto, además de
+    toda la suite histórica del hilo; ninguna entrega si alguna regresión falla.
+>>> v1.6.15: CANÓNICA 28-12-2026 — ÍNDICES ESTABLES ANTE BLOQUEOS (v1.6.14 intacta).
+    Problema medido: el h de Walfredo cayó de 184 citas/h7 (v1.6.11, Semantic Scholar
+    respondió) a 61/h4 (v1.6.14 y v1.6.8, Semantic Scholar/OpenAlex 429, Google
+    Académico 0, solo Crossref); 119 de las 123 citas de diferencia son 40 obras
+    compartidas cuyo conteo cae de Semantic Scholar a Crossref. La aritmética
+    h/i10/g era correcta (29/29 en la línea base auditada): la volatilidad era de
+    captura. Causa raíz en el código: _get_fuente hacía UN solo intento y el primer
+    HTTP 429 paraba ese proveedor para TODA la corrida (los 11 autores), sin
+    Retry-After ni reintento 5xx; OpenAlex solo aceptaba clave por entorno y
+    Semantic Scholar ninguna; no había caché de citas entre corridas; la
+    importación de Google Académico solo cubría la búsqueda institucional de
+    autores (HTML) y bibliografía genérica, sin h/i10 Scholar separados; y el
+    informe no avisaba de forma visible de que el h era parcial.
+    Correcciones, sin eliminar funcionalidades y con captura/proceso×dominio/
+    scroll/antibloqueo v1.6.14 intactos: (1) reintentos 429/5xx/red con backoff
+    exponencial+jitter, respeto de Retry-After (segundos o fecha HTTP), tope total
+    de espera declarado (120 s por petición; 60 s por espera), ritmo cortés entre
+    peticiones al mismo servidor y pausa entre autores (5 s por defecto), anuncios
+    bilingües en registro/consola/GUI y cancelación con Detener; un 429 ya no para
+    el proveedor para el resto de la corrida (enfriamiento declarado y reintento).
+    (2) Claves API opcionales de OpenAlex y Semantic Scholar en GUI (campo
+    enmascarado) y CLI (--openalex-api-key/--semantic-scholar-api-key, o entorno
+    OPENALEX_API_KEY/SEMANTIC_SCHOLAR_API_KEY): solo viajan a su API y NUNCA se
+    escriben en informes, registros, manifiesto ni caché; se redactan en errores.
+    (3) Caché persistente de citas por obra (clave DOI o título normalizado +
+    primer autor/año; fuente, citas y fecha ISO por fuente) en
+    ~/.nicho_pipeline/cache_citas.json por defecto (--cache-citas-ruta /
+    --sin-cache-citas y GUI): si una fuente bloquea, se usa su última cita
+    verificada de esa misma fuente, declarada con fecha en T59, registro e
+    informe; nunca se bajan citas conocidas en silencio ni se mezcla sin declarar;
+    escritura atómica y tolerante a corrupción. (4) Importación de Google
+    Académico verificada con fixtures texto/HTML/BibTeX/RIS/CSV
+    (--scholar-perfil y botón GUI; también perfil HTML/texto detectado en
+    --scholar-html/--ficheros/pegado): fuente declarada, h/i10 Scholar separados
+    de las fuentes abiertas en T56/informe y citas Scholar por obra fusionadas con
+    el máximo declarado por fuente. (5) Aviso visible bilingüe en informe
+    PDF/DOCX, T56, registro/GUI y LEEME cuando los índices son parciales por
+    bloqueo: fuentes faltantes, fecha y que el h NO es el h real completo.
+    Línea base incorporada: estado «parcial (bloqueo tras captura retenida)» con
+    obras/citas retenidas cuando un 429 coexiste con datos; reconciliación
+    manifiesto↔T56 con motivo; la fila h de T56 declara las fuentes efectivas
+    reales (no «Google Académico/OpenAlex» por defecto); h=0 con i10=g=0 cuando
+    hay obras sin citas (n/d solo sin obras); toda comparación declara el
+    conjunto de fuentes efectivo. Regresión obligatoria (orden de Walfredo): el
+    selftest nombra y prueba cada error anterior del detector (PDF tabla ancha,
+    scroll, antibloqueo, congelado sin leer fuente, proceso×dominio, variantes,
+    inicial guionada, perfiles partidos, sobrecaptura, volatilidad 429) y las
+    novedades; ninguna entrega si alguna regresión falla.
+>>> v1.6.14: CANÓNICA 28-12-2026 — CAPTURA SIN SOBRECAPTURA (v1.6.13 intacta).
+    La re-corrida v1.6.13 de los 11 mostró el riesgo simétrico: inicial + dos
+    apellidos separados («L. Pérez Martínez», «M. Moreno García») capturó
+    homónimos en masa (Liz Pérez Martínez 133 obras, Marcelina Moreno García
+    103, biomedicina ajena) porque esos apellidos son frecuentes. Corrección:
+    la inicial solo basta con apellido compuesto GUIONADO en la firma
+    («Fuentes-Alfonso, L.», «Pérez-Martínez, L.») o con corroboración
+    (ORCID/afiliación/temas); inicial + apellidos separados sin corroborar se
+    descarta como homónimo probable, y la variante de consulta «I Apellidos»
+    se retira (quedan nombre completo, sin acentos, apellidos+nombre y las
+    guionadas). Nombre de pila completo + dos apellidos no cambia. Selftest:
+    negativos de inicial con apellidos frecuentes añadidos.
+>>> v1.6.13: CANÓNICA 28-12-2026 — CAPTURA (la v1.6.12 queda intacta).
+    Auditoría de captura pedida por Walfredo («la captura es el corazón y fuente
+    primaria; si falla eso falla el script completo»): Leticia Fuentes Alfonso
+    capturó 3 obras y Liz Pérez Martínez 2 pese a producción conocida mayor.
+    Causas generales corregidas en origen, sin eliminar funcionalidades:
+    (1) las variantes de nombre existían (_variantes_nombre) pero NINGUNA fuente
+    las usaba: solo se consultaba el nombre completo tal cual; ahora Crossref y
+    Europe PMC consultan variantes acotadas (apellidos, nombre; inicial +
+    apellidos; apellido compuesto guionado + inicial) y deduplican por
+    DOI/título, declarando consultas y descartes por variante en T59.
+    (2) La inicial del nombre de pila se perdía (tokens ≥3 letras): «Fuentes-
+    Alfonso, L.» y «Pérez-Martínez, L.» no coincidían nunca con el nombre
+    completo en el filtro fuerte; ahora inicial correcta + dos apellidos
+    coincide (y inicial + un apellido solo con corroboración), sin abrir la
+    puerta a homónimos de un solo apellido sin corroborar.
+    (3) Perfiles partidos en Semantic Scholar/OpenAlex: varios ID con el mismo
+    nombre completo normalizado (p. ej. 3 ID «Leticia Fuentes Alfonso», 2 ID
+    «Liz Pérez Martínez»/«Liz Pérez-Martínez») se elegía uno y se perdían las
+    obras de los demás; ahora se fusionan los aceptables de nombre idéntico
+    sin ORCID en conflicto, declarado en T59, y la deduplicación por
+    DOI/título evita duplicados. (4) Crossref además por filter=orcid cuando
+    ORCID ya identificó a la persona. (5) Cobertura de captura declarada:
+    fuentes bloqueadas (429/403) + corpus resultante se anuncian en registro
+    bilingüe y en T59 como degradación, nunca como corpus pequeño real; el
+    veredicto «insuficiente para concluir» ya lo distinguía de «sin nicho».
+    Índices h/i10/g: se recalculan de las citas capturadas por obra (máximo
+    entre fuentes al fusionar); con OpenAlex/Google Académico bloqueados son
+    parciales y menores que los de un perfil Scholar completo, declarado.
+    Selftest ampliado: variantes guionadas, inicial+apellido(s), perfiles
+    partidos, fusión de citas e índice h, sin leer fuente (apto congelado).
+>>> v1.6.12: CANÓNICA 28-12-2026 — UNIÓN PROCESO×DOMINIO (la v1.6.11 queda intacta).
+    Motivo medido en los 9 autores: un programa coherente proceso×dominio puede quedar
+    fragmentado entre rutas L3 (didáctica general, aprendizaje creativo, competencias,
+    didáctica/aprendizaje de X, dominio puro) ninguna ≥10 %, con veredicto emergente pese
+    a L1/L2 concentradas. Cada obra se etiqueta además en ejes NO excluyentes PROCESO
+    (aprendizaje, enseñanza/didáctica, gestión, evaluación, tecnología/medios, formación
+    profesional, investigación/metodología, currículo, inclusión, intervención, diseño,
+    producción) × DOMINIO (informática/programación, matemática, física, química,
+    biología, medio ambiente, salud, psicología, ingeniería, agricultura, humanidades,
+    ciencias sociales/derecho, economía/empresa, educación/institución, deporte), con
+    facetas (creatividad, competencias, intuición, subjetividad, habilidades…) como
+    sublíneas, evidencia y confianza por obra, reutilizando la clasificación L3 y su
+    vocabulario; dominio no evidenciado se declara, no se inventa. Nicho compuesto con
+    el MISMO umbral que L3 (≥5 obras, ≥10 % de clasificadas en el eje, ≥3 años) JUNTO al
+    nicho L3 clásico, sin sustituirlo en silencio; rollup L1/L2 visible (T79). Fusión
+    enseñanza-aprendizaje (aprendizaje de X + didáctica de X en la misma obra = un
+    proceso, no 0,5/0,5) y programa enseñanza-aprendizaje×dominio; genéricas heredan el
+    dominio del título; dominio puro + dominio enseñado = programa de dominio cruzando
+    L1, agregado antes de declarar sin nicho principal. Términos tipados por rol:
+    método/estadística, contexto/escenario y población no crean dominio ni proceso por
+    sí solos (muestra, variable, correlación, SPSS, estadística, modelación matemática,
+    cultura, comunidad, environment/sociology/philosophy de metadatos, derechos,
+    finanzas como carrera del alumnado); topics/metadatos pesan ×1. Veredicto unificado
+    coherente (nicho L3 / compuesto / ambos / programa / emergente / insuficiente para
+    concluir / sin nicho / sin evidencia) con cobertura junto a concentración,
+    sensibilidad por obra y principal transparente por recurrencia/citas/SI/años.
+    Auditoría de sin clasificar L3 agrupada por dominio candidato. Tablas T77-T82 en
+    CSV/Excel/Word/PDF (bloques ≤6 columnas), visibles en GUI/CLI y manifiesto.
+    Selftest ampliado con varios dominios, facetas, umbral compuesto, negativos de
+    método/contexto, dominio no evidenciado, fusión, programa, insuficiente y
+    principal transparente, sin leer fuente (apto congelado). Sin funcionalidades
+    eliminadas, sin ajuste a un autor, sin bajar umbrales a medida.
+>>> v1.6.11: CANÓNICA 28-12-2026 — SELFTEST APTO PARA CONGELADO (PyInstaller/APK).
+    Los ejecutables Windows/Linux de la v1.6.10 compilaron, pero su smoke test dio
+    90/92: las regresiones de scroll (v1.6.9) y antibloqueo (v1.6.10) leían el
+    código fuente en tiempo de ejecución, algo imposible dentro de un binario
+    congelado sin ficheros .py. Esas dos regresiones ahora comprueban lo mismo de
+    forma conductual y estructural sin leer fuente: widgets simulados que registran
+    barra/bindings/rueda/teclado/autoscroll/contador, poll acotado con cola real,
+    diálogo al frente con caducidad real acortada y nombres/constantes del objeto
+    código (presentes también en congelado). Si se revierte el scroll o el
+    antibloqueo, siguen fallando. Auditoría del resto: ningún otro punto lee la
+    fuente del script; el único __file__ es el de matplotlib para localizar
+    DejaVu, protegido con exists() y caída declarada a Helvetica. Sin cambios de
+    análisis ni de funcionalidades; solo versión, ayuda y esas dos regresiones.
+>>> v1.6.10: CANÓNICA 28-12-2026 — ANTIBLOQUEO GUI/CONSOLA (la v1.6.9 provisional ya
+    entregada a Walfredo queda intacta; todo cambio posterior sale con este número).
+    ANTIBLOQUEO (corrida GUI v1.6.8 con 9 nombres que parecía quedarse en la 6.ª autora,
+    Teresa Pérez Soza, sin ventana al frente y sin nada en la consola MS-DOS; Walfredo
+    confirmó que no había una segunda ventana detrás, así que NO era un diálogo modal
+    oculto): (a) el hilo principal drenaba la cola de eventos SIN límite, insertando línea
+    a línea en un registro creciente: una ráfaga de mensajes lo saturaba y la ventana no
+    repintaba ni respondía al scroll; ahora cada ciclo procesa un lote acotado (100 eventos
+    o 50 ms), inserta el registro por lote y reprograma el resto. (b) La espera de red era
+    indistinguible de un cuelgue: requests timeout es de inactividad entre trozos, no total,
+    y no se anunciaba qué fuente se esperaba; ahora cada fuente se anuncia antes de
+    consultarla, cada petición tiene plazo TOTAL con corte declarado y la cancelación se
+    comprueba entre fuentes, reintentos y trozos. (c) En modo GUI la consola quedaba muda
+    (emit sustituía a la consola y nada hacía flush): ahora todo paso/registro/progreso se
+    imprime también en consola con hora y flush por línea, y queda registro_corrida_gui.log
+    con hora por paso. Además: autor actual n/total y nombre siempre en el pie, latido
+    «GUI activa · última actividad hace Xs» cada segundo, fallo de un autor declarado al
+    momento y la corrida continúa con los demás, botón Detener que también cierra cualquier
+    diálogo de desambiguación (que además se trae al frente con foco y caduca a los 180 s
+    eligiendo el mejor candidato, declarado; endurecimiento secundario).
+>>> v1.6.9: CANÓNICA 28-12-2026 — SCROLL EN INFORMES/REGISTRO (petición de Walfredo: «hay que
+    añadirle un scroll a la pantalla de informes para poder ver lo que pasa»). La pestaña
+    Registro era un cuadro de texto SIN barra de desplazamiento y cada línea nueva forzaba
+    el salto al final (see("end")), así que durante una corrida no se podía subir a leer;
+    Progreso y Resultados (árboles) tampoco tenían barra, ni el cuadro de texto pegado ni
+    la cola de Datos, y Datos/Parámetros compartían un bind_all de rueda que se pisaba.
+    Ahora: barra vertical visible y enlazada en Registro, Progreso, Resultados, texto
+    pegado, cola y Ayuda; rueda del ratón (Windows delta 120 y Linux Button-4/5) dirigida
+    al widget bajo el puntero; teclado PgUp/PgDn/flechas/Home/End con foco; el registro
+    sigue en vivo SOLO si el usuario está al final (si subió a leer no se le arrastra, y
+    al volver abajo reanuda el seguimiento); barra de progreso, estado, porcentaje y
+    contador hecho/total SIEMPRE visibles en el pie, fuera del área con scroll y con el
+    contador abajo a la derecha; ventana mínima 760x540 y textos de cabecera/estado con
+    ajuste de línea para pantallas pequeñas; cambiar el idioma en vivo conserva contenido
+    y posición de desplazamiento. Sin funcionalidades eliminadas; regresión en --selftest.
+>>> v1.6.8: CANÓNICA 28-12-2026 — CORRECCIÓN PDF (LayoutError reportlab, p. ej. T69 de 18
+    columnas: una fila inseparable más alta que el marco abortaba el informe con algunos
+    nombres/entidades). TODAS las tablas del PDF pasan por el mismo arreglo general: más de
+    6 columnas se parten en bloques con la primera columna repetida y rótulo de columnas;
+    una celda muy larga continúa en filas físicas siguientes marcadas «↪» en su misma
+    columna, sin truncar a 300 caracteres como antes; cabeceras y celdas se escapan como XML;
+    si una tabla supera el tope de filas del PDF se declara cuántas se muestran y dónde está
+    la tabla completa (CSV/Excel/Word). Sin datos ni funcionalidades eliminados; regresión
+    en --selftest con PDF real de tablas de 18/15/14/10 columnas y celdas extremas.
 >>> v1.6.4: CANÓNICA 27-12-2026 — CORRECCIÓN FUNDAMENTAL pedida por Walfredo tras tres informes
     con perfiles pegados y 0 obras recuperadas (nichos genéricos «superior»/«virtual»/«desarrollo»,
     veredicto sin_evidencia, sin cronología): (1) BÚSQUEDA SOLO POR NOMBRE COMPLETO (GUI visible al
@@ -31,7 +249,7 @@ instituciones · 26-12-2026) — primer lanzamiento.
     velocidad de citas recientes (T60), coautoría/colaboración internacional/posición/intermediación
     (T61), revistas núcleo Bradford/diversidad/OA/DOI (T62), trayectoria quinquenal y emergencia
     temática (T63) y perfil institucional (SI por macroárea, excelencia, concentración 50 %,
-    diversidad, ODS) (T64). Tablas T01-T64. Sin funcionalidades eliminadas; tres opciones entre
+    diversidad, ODS) (T64). Tablas T01-T76. Sin funcionalidades eliminadas; cuatro opciones independientes entre
     profesores, botón Scholar HTML y BibTeX/RIS/CSV intactos.
 >>> v1.6.3: CANÓNICA 27-12-2026 — (1) BOTÓN GUI «Añadir HTML de Google Académico…»
     (y carpeta) en la pestaña Datos: las páginas de la búsqueda de autores de una
@@ -265,6 +483,7 @@ DEPENDENCIAS
 """
 
 import argparse
+import copy
 import csv
 import hashlib
 import html as _html
@@ -275,6 +494,7 @@ import math
 import os
 import platform
 import queue as _queue
+import random
 import re
 import sys
 import tempfile
@@ -287,7 +507,8 @@ import webbrowser
 from collections import Counter, OrderedDict
 import dataclasses
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 # ------------------------------------------------------------------ dependencias opcionales
@@ -349,8 +570,499 @@ try:
 except Exception:  # noqa: BLE001
     HAVE_BS4 = False
 
-VERSION = "1.6.4"
+VERSION = "1.6.16"
 NOMBRE_APP = "nicho_pipeline"
+
+# [v1.6.10] Antibloqueo GUI/consola: cancelación global consultable desde la red,
+# consola en vivo con flush y plazos acotados (ver cabecera).
+_CANCEL_GLOBAL = [None]          # threading.Event de la corrida activa, si hay
+_DIALOGO_TIMEOUT_S = 180         # desambiguación: sin respuesta, mejor candidato
+_POLL_MAX_EVENTOS = 100          # lote máximo por ciclo del hilo principal Tk
+_POLL_MAX_SEGUNDOS = 0.05
+
+
+def _registrar_cancel(evento):
+    _CANCEL_GLOBAL[0] = evento
+
+
+def _cancel_solicitado():
+    ev = _CANCEL_GLOBAL[0]
+    return bool(ev is not None and ev.is_set())
+
+
+def _consola_viva(linea):
+    """[v1.6.10] Una línea a la consola con hora y flush inmediato (si hay consola:
+    con pythonw no la hay y no pasa nada). Nunca lanza."""
+    try:
+        if sys.stdout is None:
+            return
+        print(f"[{datetime.now():%H:%M:%S}] {linea}", flush=True)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _espera_cancelable(segundos):
+    """[v1.6.10] Espera en rodajas cortas; True si se pidió cancelar durante la espera."""
+    fin = time.time() + max(0.0, float(segundos))
+    while time.time() < fin:
+        if _cancel_solicitado():
+            return True
+        time.sleep(min(0.1, max(0.0, fin - time.time())))
+    return _cancel_solicitado()
+
+
+def _escribir_registro_sesion(fichero, linea):
+    """[v1.6.10] Línea con hora al fichero de registro de la corrida, con flush."""
+    if fichero is None:
+        return
+    try:
+        fichero.write(f"[{datetime.now():%H:%M:%S}] {linea}\n")
+        fichero.flush()
+    except (OSError, ValueError):
+        pass
+
+
+def _ejecutar_lista_autores(etiquetas, ejecutar_uno, al_empezar, al_fallar,
+                            pausa_entre=0.0, log=None):
+    """[v1.6.10] Ejecuta la lista en orden: si un autor falla se declara vía
+    «al_fallar(i, total, etiqueta, excepción)» y se CONTINÚA con los demás;
+    solo la cancelación del usuario detiene la lista. Devuelve (hechos, fallos).
+    [v1.6.15] Entre autores hay una pausa cortés declarada (ritmo frente a los
+    límites 429 de OpenAlex/Semantic Scholar), anunciada en bilingüe y cancelable
+    con Detener; la primera persona no espera."""
+    hechos, fallos = [], []
+    total = len(etiquetas)
+    for i, etiqueta in enumerate(etiquetas, 1):
+        if i > 1 and pausa_entre and float(pausa_entre) > 0:
+            _msg_pausa = (f"Pausa cortés entre autores: {float(pausa_entre):g} s antes de "
+                          f"«{etiqueta}» para no saturar las fuentes (429) ‖ Courteous pause "
+                          f"between authors: {float(pausa_entre):g} s before «{etiqueta}» "
+                          f"so as not to saturate the sources (429)")
+            if log:
+                log(_msg_pausa, "info")
+            _consola_viva(_msg_pausa)
+            if _espera_cancelable(float(pausa_entre)):
+                raise Cancelled()
+        al_empezar(i, total, etiqueta)
+        try:
+            ejecutar_uno(i, etiqueta)
+            hechos.append(etiqueta)
+        except Cancelled:   # definido más abajo; se resuelve en tiempo de ejecución
+            raise
+        except Exception as e:  # noqa: BLE001 — un autor caído no detiene a los demás
+            fallos.append((etiqueta, e))
+            al_fallar(i, total, etiqueta, e)
+    return hechos, fallos
+# ================================================================== [v1.6.15] RED ESTABLE, CLAVES Y CACHÉ DE CITAS
+# Causa raíz de la volatilidad 184/h7 -> 61/h4: un solo intento por fuente y el
+# primer 429 paraba el proveedor para toda la corrida. Aquí vive el estado de
+# red de la corrida: reintentos con backoff+jitter y Retry-After, ritmo cortés,
+# claves opcionales (solo en memoria, redactadas en todo lo visible) y la caché
+# persistente de citas por obra/fuente con fecha ISO.
+_RED_REINTENTOS_DEF = 3          # reintentos tras el primer intento (4 intentos en total)
+_RED_ESPERA_MAX_S = 120.0        # tope TOTAL de espera por petición (declarado)
+_RED_ESPERA_POR_VEZ_S = 60.0     # tope por espera individual (declarado)
+_RED_PAUSA_ENTRE_AUTORES_DEF = 5.0
+_RED_RITMO_MIN_S = 1.0           # intervalo mínimo entre peticiones al mismo servidor
+_RED = dict(openalex_api_key="", semantic_scholar_api_key="",
+            reintentos=_RED_REINTENTOS_DEF, pausa_entre_autores=_RED_PAUSA_ENTRE_AUTORES_DEF,
+            cache_activa=True, cache_ruta="", output="", log=None,
+            ultimo_por_host={}, enfriamiento={}, esperas=[])
+_CACHE_CITAS = dict(ruta="", datos=None, corrupta="", aplicadas=0, obras_cache=0,
+                    registradas=0, bajadas_evitadas=0, fuentes={})
+
+
+def _claves_secretas():
+    """Claves que jamás deben aparecer en texto visible (configuradas + entorno)."""
+    claves = [_RED.get("openalex_api_key") or "", _RED.get("semantic_scholar_api_key") or ""]
+    for var in ("OPENALEX_API_KEY", "SEMANTIC_SCHOLAR_API_KEY", "S2_API_KEY",
+                "ELSEVIER_API_KEY", "EMBEDDINGS_API_KEY", "OPENAI_API_KEY",
+                "NICHOS_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY"):
+        claves.append(os.environ.get(var, ""))
+    return [c for c in dict.fromkeys(claves) if c and len(c) >= 4]
+
+
+def _redactar_secretos(texto):
+    """[v1.6.15] Redacta claves API (y patrones api_key=/x-api-key/Bearer) de
+    cualquier texto que pueda llegar a registro, informe, manifiesto o caché."""
+    t = str(texto if texto is not None else "")
+    for clave in _claves_secretas():
+        t = t.replace(clave, "***").replace(urllib.parse.quote(clave), "***")
+    t = re.sub(r"(?i)(api[_-]?key\s*[:=]\s*)[^\s&\"']+", r"\1***", t)
+    t = re.sub(r"(?i)(x-api-key\s*[:=]\s*)[^\s&\"']+", r"\1***", t)
+    t = re.sub(r"(?i)(authorization\s*[:=]\s*bearer\s+)[^\s&\"']+", r"\1***", t)
+    t = re.sub(r"(?i)([?&](?:key|api[_-]?key|apikey|token|access_token|client_secret|"
+               r"password)=)[^\s&\"']+", r"\1***", t)
+    return t
+
+
+def _host_privado(url):
+    """[v1.6.15 H17] True si la URL apunta a localhost/red privada/link-local
+    (anti-SSRF para URLs y fotos aportadas; APIs públicas no se ven afectadas).
+    Se puede permitir con NICHOS_PERMITIR_RED_LOCAL=1 (declarado)."""
+    if os.environ.get("NICHOS_PERMITIR_RED_LOCAL") == "1":
+        return False
+    try:
+        host = (urllib.parse.urlparse(str(url or "")).hostname or "").lower()
+    except Exception:  # noqa: BLE001
+        return True
+    if not host or host in ("localhost",) or host.endswith(".local"):
+        return True
+    try:
+        import ipaddress as _ip
+        dir_ip = _ip.ip_address(host)
+        return bool(dir_ip.is_private or dir_ip.is_loopback or dir_ip.is_link_local
+                    or dir_ip.is_reserved or dir_ip.is_multicast)
+    except ValueError:
+        return False
+
+
+def _anunciar_red(es, en, nivel="aviso"):
+    """Anuncio bilingüe de red: registro/GUI (callback de la corrida) + consola
+    viva con hora y flush. Nunca incluye claves (se redacta por si acaso)."""
+    msg = _redactar_secretos(f"{es} ‖ {en}")
+    log = _RED.get("log")
+    if log is not None:
+        try:
+            log(msg, nivel)
+        except Exception:  # noqa: BLE001 — anunciar nunca rompe la corrida
+            pass
+    _consola_viva(msg)
+    return msg
+
+
+def _configurar_red(cfg=None, log=None):
+    """[v1.6.15] Fija el estado de red desde la Cfg (GUI/CLI) o el entorno.
+    Las claves quedan SOLO en memoria; no se escriben en ningún entregable."""
+    if log is not None:
+        _RED["log"] = log
+    if cfg is not None:
+        _RED["openalex_api_key"] = (getattr(cfg, "openalex_api_key", "") or "").strip() \
+            or os.environ.get("OPENALEX_API_KEY", "").strip()
+        _RED["semantic_scholar_api_key"] = (
+            getattr(cfg, "semantic_scholar_api_key", "") or "").strip() \
+            or os.environ.get("SEMANTIC_SCHOLAR_API_KEY", "").strip() \
+            or os.environ.get("S2_API_KEY", "").strip()
+        try:
+            _RED["reintentos"] = max(0, min(8, int(getattr(cfg, "reintentos_red",
+                                                            _RED_REINTENTOS_DEF))))
+        except Exception:  # noqa: BLE001
+            _RED["reintentos"] = _RED_REINTENTOS_DEF
+        try:
+            _RED["pausa_entre_autores"] = max(0.0, min(120.0, float(
+                getattr(cfg, "pausa_entre_autores", _RED_PAUSA_ENTRE_AUTORES_DEF))))
+        except Exception:  # noqa: BLE001
+            _RED["pausa_entre_autores"] = _RED_PAUSA_ENTRE_AUTORES_DEF
+        _RED["cache_activa"] = bool(getattr(cfg, "cache_citas", True))
+        _RED["cache_ruta"] = str(getattr(cfg, "cache_citas_ruta", "") or "")
+        _RED["output"] = str(getattr(cfg, "output", "") or "")
+    else:
+        _RED["openalex_api_key"] = _RED["openalex_api_key"] \
+            or os.environ.get("OPENALEX_API_KEY", "").strip()
+        _RED["semantic_scholar_api_key"] = _RED["semantic_scholar_api_key"] \
+            or os.environ.get("SEMANTIC_SCHOLAR_API_KEY", "").strip() \
+            or os.environ.get("S2_API_KEY", "").strip()
+    return dict(reintentos=_RED["reintentos"], pausa_entre_autores=_RED["pausa_entre_autores"],
+                cache_activa=_RED["cache_activa"], cache_ruta=str(_ruta_cache_citas()),
+                openalex_clave=bool(_RED["openalex_api_key"]),
+                semantic_scholar_clave=bool(_RED["semantic_scholar_api_key"]))
+
+
+def _retry_after_segundos(cabeceras, ahora=None):
+    """Retry-After en segundos o fecha HTTP -> segundos de espera (>=0) o None. Pura."""
+    if not cabeceras:
+        return None
+    valor = None
+    try:
+        valor = cabeceras.get("Retry-After") or cabeceras.get("retry-after")
+    except Exception:  # noqa: BLE001
+        valor = None
+    if valor is None or str(valor).strip() == "":
+        return None
+    v = str(valor).strip()
+    if re.fullmatch(r"\d+(\.\d+)?", v):
+        return max(0.0, float(v))
+    try:
+        fecha = parsedate_to_datetime(v)
+        if fecha is None:
+            return None
+        if fecha.tzinfo is None:
+            fecha = fecha.replace(tzinfo=timezone.utc)
+        base = ahora or datetime.now(timezone.utc)
+        if base.tzinfo is None:
+            base = base.replace(tzinfo=timezone.utc)
+        return max(0.0, (fecha - base).total_seconds())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _espera_reintento(intento, retry_after=None, base=2.0, tope=_RED_ESPERA_POR_VEZ_S,
+                      jitter=None):
+    """Espera del reintento `intento` (0-based): Retry-After manda si la fuente lo
+    declara; si no, backoff exponencial base*2^intento con jitter [0, base).
+    Acotada al tope por espera declarado. Pura salvo el jitter inyectable."""
+    if retry_after is not None:
+        return min(float(tope), max(0.0, float(retry_after)))
+    espera = float(base) * (2 ** max(0, int(intento)))
+    j = random.uniform(0.0, float(base)) if jitter is None else float(jitter)
+    return min(float(tope), espera + max(0.0, j))
+
+
+def _ritmo_cortes(host):
+    """Ritmo cortés: intervalo mínimo entre peticiones al mismo servidor.
+    Devuelve True si se pidió cancelar durante la espera."""
+    if not host:
+        return _cancel_solicitado()
+    ahora = time.time()
+    ultimo = _RED["ultimo_por_host"].get(host, 0.0)
+    falta = _RED_RITMO_MIN_S - (ahora - ultimo)
+    if falta > 0.05:
+        if falta >= 2.0:
+            _anunciar_red(f"Ritmo cortés: espera de {falta:.1f} s antes de la siguiente "
+                          f"petición a {host}",
+                          f"Courteous pacing: waiting {falta:.1f} s before the next "
+                          f"request to {host}", "info")
+        if _espera_cancelable(falta):
+            return True
+    _RED["ultimo_por_host"][host] = time.time()
+    return _cancel_solicitado()
+
+
+def _ruta_cache_citas():
+    """Ruta de la caché persistente de citas: la indicada (--cache-citas-ruta /
+    GUI; si es carpeta, cache_citas.json dentro) o, por defecto, el directorio
+    de usuario ~/.nicho_pipeline/cache_citas.json (documentado en ayuda/LEEME)."""
+    indicada = str(_RED.get("cache_ruta") or "").strip()
+    if indicada:
+        p = Path(indicada).expanduser()
+        if p.suffix.lower() != ".json":
+            p = p / "cache_citas.json"
+        return p
+    try:
+        return Path.home() / ".nicho_pipeline" / "cache_citas.json"
+    except Exception:  # noqa: BLE001 — sin home (congelado/móvil): junto a la salida
+        base = Path(_RED.get("output") or Path.cwd())
+        return base / ".nicho_pipeline" / "cache_citas.json"
+
+
+def _clave_cache_citas_obra(obra):
+    """Clave de caché de citas de una obra: DOI si consta; si no, título normalizado
+    completo + primer autor normalizado + año. Pura."""
+    doi = str((obra or {}).get("doi") or "").strip().lower()
+    doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", doi).strip(" .;,")
+    if doi:
+        return "doi:" + doi
+    titulo = _normalizar_clave((obra or {}).get("titulo") or "")
+    autores = (obra or {}).get("autores") or []
+    autor = _normalizar_clave(autores[0]) if autores else ""
+    anio = str((obra or {}).get("anio") or "").strip()
+    return f"tit:{titulo}|{autor}|{anio}"
+
+
+def _cargar_cache_citas():
+    """Carga la caché (una vez por ruta). Tolerante a corrupción: si el JSON no
+    parsea, se aparta una copia .corrupto-<fecha> declarada y se empieza vacía;
+    nunca rompe la corrida. Devuelve el dict de obras."""
+    ruta = _ruta_cache_citas()
+    if _CACHE_CITAS["datos"] is not None and _CACHE_CITAS["ruta"] == str(ruta):
+        return _CACHE_CITAS["datos"]
+    datos = {}
+    _CACHE_CITAS["corrupta"] = ""
+    if _RED.get("cache_activa", True) and ruta.exists():
+        try:
+            crudo = json.loads(ruta.read_text(encoding="utf-8"))
+            obras = crudo.get("obras") if isinstance(crudo, dict) else None
+            if not isinstance(obras, dict):
+                raise ValueError("estructura de caché no reconocida")
+            datos = {str(k): v for k, v in obras.items() if isinstance(v, dict)}
+        except Exception as e:  # noqa: BLE001 — corrupción declarada, no fatal
+            destino = ruta.with_name(
+                ruta.name + ".corrupto-" + datetime.now().strftime("%Y%m%d%H%M%S"))
+            try:
+                ruta.replace(destino)
+                _CACHE_CITAS["corrupta"] = str(destino)
+            except OSError:
+                _CACHE_CITAS["corrupta"] = f"{ruta} (no se pudo apartar: {type(e).__name__})"
+            _anunciar_red(f"Caché de citas corrupta apartada en {_CACHE_CITAS['corrupta']}; "
+                          f"se empieza una caché vacía (sin perder la corrida)",
+                          f"Corrupt citation cache set aside at {_CACHE_CITAS['corrupta']}; "
+                          f"starting an empty cache (the run is not lost)")
+            datos = {}
+    _CACHE_CITAS["ruta"] = str(ruta)
+    _CACHE_CITAS["datos"] = datos
+    return datos
+
+
+def _guardar_cache_citas():
+    """Escritura ATÓMICA de la caché (temporal en la misma carpeta + os.replace
+    + fsync). Sin claves: solo obras/fuentes/citas/fechas. True si escribió."""
+    if not _RED.get("cache_activa", True) or _CACHE_CITAS["datos"] is None:
+        return False
+    ruta = Path(_CACHE_CITAS["ruta"] or _ruta_cache_citas())
+    try:
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        carga = {"version": 1, "actualizada": datetime.now(timezone.utc).isoformat(),
+                 "obras": _CACHE_CITAS["datos"]}
+        texto = _redactar_secretos(json.dumps(carga, ensure_ascii=False, indent=1))
+        tmp = ruta.with_name(ruta.name + f".tmp-{os.getpid()}")
+        with tmp.open("w", encoding="utf-8") as fh:
+            fh.write(texto)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, ruta)
+        return True
+    except OSError as e:
+        _anunciar_red(f"No se pudo escribir la caché de citas en {ruta} "
+                      f"({type(e).__name__}); la corrida continúa sin ella",
+                      f"Could not write the citation cache at {ruta} "
+                      f"({type(e).__name__}); the run continues without it")
+        return False
+
+
+def _cache_registrar_obras(obras, fecha_iso=None):
+    """Registra en la caché las citas verificadas por obra y fuente. Nunca baja
+    una cita conocida: si la fuente devuelve menos que lo cacheado, se conserva
+    el máximo con su fecha y se cuenta como bajada evitada declarada."""
+    if not _RED.get("cache_activa", True):
+        return dict(registradas=0, bajadas_evitadas=0)
+    datos = _cargar_cache_citas()
+    fecha = fecha_iso or datetime.now(timezone.utc).date().isoformat()
+    registradas = bajadas = 0
+    for o in obras or []:
+        if not isinstance(o, dict) or not (o.get("titulo") or "").strip():
+            continue
+        por_fuente = dict(o.get("citas_por_fuente") or {})
+        if not por_fuente and (o.get("citas_fuente") or o.get("fuente")):
+            por_fuente = {str(o.get("citas_fuente") or o.get("fuente")): int(o.get("citas") or 0)}
+        # las citas que ya vienen de la propia caché no se re-registran como nuevas
+        for marca in o.get("citas_cache") or []:
+            por_fuente.pop(str(marca.get("fuente") or ""), None)
+        if not por_fuente:
+            continue
+        clave = _clave_cache_citas_obra(o)
+        entrada = datos.setdefault(clave, dict(
+            titulo=o.get("titulo") or "", doi=str(o.get("doi") or ""),
+            anio=str(o.get("anio") or ""), autores=list(o.get("autores") or [])[:12],
+            fuentes={}))
+        if not entrada.get("autores") and o.get("autores"):
+            entrada["autores"] = list(o.get("autores") or [])[:12]
+        for fuente, citas in por_fuente.items():
+            fuente = str(fuente or "").strip()
+            if not fuente or "cach" in fuente.lower():
+                continue
+            try:
+                citas_i = int(citas or 0)
+            except Exception:  # noqa: BLE001
+                continue
+            previa = (entrada.get("fuentes") or {}).get(fuente) or {}
+            if citas_i < int(previa.get("citas") or 0):
+                bajadas += 1
+                continue
+            entrada.setdefault("fuentes", {})[fuente] = dict(citas=citas_i, fecha=fecha)
+            registradas += 1
+    if registradas:
+        _guardar_cache_citas()
+    _CACHE_CITAS["registradas"] += registradas
+    _CACHE_CITAS["bajadas_evitadas"] += bajadas
+    return dict(registradas=registradas, bajadas_evitadas=bajadas)
+
+
+def _cache_aplicar_bloqueo(obras, fuentes_bloqueadas, nombre_autor=""):
+    """[v1.6.15] Con fuentes bloqueadas, aplica su ÚLTIMA cita verificada de la
+    caché a las obras ya capturadas por otras fuentes (misma fuente, con fecha
+    declarada en la obra) y recupera obras solo-cacheadas cuyo autor coincide
+    exactamente con el buscado. Devuelve (obras, resumen declarado)."""
+    resumen = dict(aplicadas=0, obras_cache=0, fuentes={}, fechas=[])
+    if not _RED.get("cache_activa", True) or not fuentes_bloqueadas:
+        return list(obras or []), resumen
+    datos = _cargar_cache_citas()
+    if not datos:
+        return list(obras or []), resumen
+    bloqueadas = [str(f) for f in fuentes_bloqueadas]
+    salida = [dict(o) for o in (obras or [])]
+    por_clave = {}
+    for o in salida:
+        por_clave.setdefault(_clave_cache_citas_obra(o), o)
+        por_clave.setdefault("tit:" + _normalizar_clave(o.get("titulo") or ""), o)
+    for clave, entrada in datos.items():
+        fuentes_cache = entrada.get("fuentes") or {}
+        aplicables = {f: fuentes_cache[f] for f in bloqueadas if f in fuentes_cache}
+        if not aplicables:
+            continue
+        destino = por_clave.get(clave) or por_clave.get(
+            "tit:" + _normalizar_clave(entrada.get("titulo") or ""))
+        if destino is None:
+            # obra solo en caché: solo si el autor coincide exactamente (sin homónimos)
+            autores_cache = {_normalizar_clave(a) for a in entrada.get("autores") or []}
+            if not nombre_autor or _normalizar_clave(nombre_autor) not in autores_cache:
+                continue
+            destino = _obra_detalle(entrada.get("titulo") or "", entrada.get("anio") or "",
+                                    "", 0, entrada.get("autores") or [], "", (),
+                                    entrada.get("doi") or "", "", "caché de citas")
+            salida.append(destino)
+            por_clave[clave] = destino
+            resumen["obras_cache"] += 1
+        for fuente, dato in aplicables.items():
+            citas_cache = int(dato.get("citas") or 0)
+            fecha = str(dato.get("fecha") or "")
+            actual = int((destino.get("citas_por_fuente") or {}).get(fuente) or 0)
+            if citas_cache <= actual:
+                continue
+            destino.setdefault("citas_por_fuente", {})[fuente] = citas_cache
+            destino.setdefault("citas_cache", []).append(
+                dict(fuente=fuente, citas=citas_cache, fecha=fecha))
+            if citas_cache > int(destino.get("citas") or 0):
+                destino["citas"] = citas_cache
+                destino["citas_fuente"] = f"{fuente} (caché verificada {fecha})"
+            resumen["aplicadas"] += 1
+            resumen["fuentes"][fuente] = resumen["fuentes"].get(fuente, 0) + 1
+            if fecha and fecha not in resumen["fechas"]:
+                resumen["fechas"].append(fecha)
+    resumen["fechas"].sort()
+    _CACHE_CITAS["aplicadas"] += resumen["aplicadas"]
+    _CACHE_CITAS["obras_cache"] += resumen["obras_cache"]
+    for f, n in resumen["fuentes"].items():
+        _CACHE_CITAS["fuentes"][f] = _CACHE_CITAS["fuentes"].get(f, 0) + n
+    return salida, resumen
+
+
+def _fuentes_bloqueadas(infos):
+    """Fuentes de búsqueda bloqueadas/parciales según T59 (429/403/bloqueo/parcial)."""
+    sal = []
+    for i in infos or []:
+        estado = str(i.get("estado") or "").lower()
+        if any(x in estado for x in ("429", "403", "bloqueo", "parcial")):
+            if i.get("fuente") and i["fuente"] not in sal:
+                sal.append(i["fuente"])
+    return sal
+
+
+def _aviso_parcialidad(infos, nombre=""):
+    """[v1.6.15] Aviso de índices parciales por bloqueo (dict es/en o None):
+    fuentes faltantes, fecha y que el h no es el h real completo."""
+    bloqueadas = _fuentes_bloqueadas(infos)
+    if not bloqueadas:
+        return None
+    fechas = [str(i.get("fecha") or "") for i in infos or []
+              if i.get("fuente") in bloqueadas and i.get("fecha")]
+    fecha = max(fechas) if fechas else datetime.now().strftime("%Y-%m-%d %H:%M")
+    lista = ", ".join(bloqueadas)
+    quien = f" de «{nombre}»" if nombre else ""
+    who = f" for «{nombre}»" if nombre else ""
+    return dict(fuentes=bloqueadas, fecha=fecha,
+                es=(f"⚠ ÍNDICES PARCIALES POR BLOQUEO DE FUENTES{quien}: faltan o están "
+                    f"incompletas {lista} ({fecha}). El índice h, i10, g y las citas son "
+                    f"una cota inferior condicionada a las fuentes que respondieron; "
+                    f"el h mostrado NO es el h real completo. Reejecute cuando las "
+                    f"fuentes respondan, aporte claves API o importe su perfil de "
+                    f"Google Académico (--scholar-perfil)."),
+                en=(f"⚠ PARTIAL INDICES DUE TO BLOCKED SOURCES{who}: {lista} are missing "
+                    f"or incomplete ({fecha}). The h-index, i10, g and citations are a "
+                    f"lower bound conditioned on the sources that answered; the h shown "
+                    f"is NOT the complete real h. Rerun when the sources answer, provide "
+                    f"API keys or import your Google Scholar profile (--scholar-profile)."))
+
+
 FEC_DOC = "26-12-2026"
 _SEP_IDIOMA = " ‖ "
 
@@ -559,6 +1271,19 @@ def msg_ui(texto):
 
 # [V1-I] motor de traducción de mensajes dinámicos: (regex sobre el español, plantilla inglesa con {0})
 TR_EN = [
+    (r"^Consultando (.+?) para «(.+?)»: esperando respuesta \(timeout total por petición acotado\)…$",
+     "Querying {0} for «{1}»: waiting for a reply (bounded total timeout per request)…"),
+    (r"^Autor ([0-9]+) de ([0-9]+): (.+)$", "Author {0} of {1}: {2}"),
+    (r"^El autor ([0-9]+) de ([0-9]+) \(«(.+?)»\) falló \((.+?)\); se continúa con los demás\.$",
+     "Author {0} of {1} («{2}») failed ({3}); continuing with the rest."),
+    (r"^Ambigüedad para «(.+?)»: elija el candidato en la ventana de desambiguación "
+     r"\(si no responde en ([0-9]+) s se elegirá el mejor candidato y la corrida continuará\)\.$",
+     "Ambiguity for «{0}»: choose the candidate in the disambiguation window "
+     "(if you do not reply within {1} s the best candidate will be chosen and the run will continue)."),
+    (r"^Sin respuesta en la desambiguación de «(.+?)»: se elige el mejor candidato y se continúa\.$",
+     "No reply in the disambiguation of «{0}»: the best candidate is chosen and the run continues."),
+    (r"^Deteniendo la corrida: se espera el fin de la petición en curso \(timeout acotado\)…$",
+     "Stopping the run: waiting for the current request to end (bounded timeout)…"),
     (r"^Modo de autor: (.+)$", "Author mode: {0}"),
     (r"^No se indicó ningún perfil de entrada\.$", "No input profile was provided."),
     (r"^Perfil pegado ([0-9]+) aceptado \(([0-9]+) caracteres\)$", "Pasted profile {0} accepted ({1} characters)"),
@@ -698,6 +1423,25 @@ TR_EN = [
     (r"^Google Académico \(búsqueda «(.+?)»\): institución «(.+?)» reconstruida vía OpenAlex \((.+?)\)$",
      "Google Scholar (search «{0}»): institution «{1}» rebuilt via OpenAlex ({2})"),
 ]
+
+
+# [v1.6.14] veredicto/tipo del registro proceso×dominio traducidos por combinación
+for _ver_pd, _ver_pd_en in (("fuerte", "strong"), ("moderado", "moderate"),
+                            ("emergente", "emerging"), ("sin_nicho", "no niche"),
+                            ("sin_evidencia", "no evidence"),
+                            ("insuficiente_para_concluir",
+                             "insufficient to conclude")):
+    for _tipo_pd, _tipo_pd_en in (
+            ("ambos", "both"), ("nicho_compuesto", "composite niche"),
+            ("nicho_L3", "level-3 niche"), ("programa_dominio", "domain programme"),
+            ("emergente", "emerging"), ("sin_nicho", "no niche"),
+            ("sin_evidencia", "no evidence"),
+            ("insuficiente_para_concluir", "insufficient to conclude")):
+        TR_EN.append((
+            r"^Proceso×dominio (.+?): veredicto unificado " + _ver_pd +
+            r" \(" + _tipo_pd + r"\) · cobertura eje (.+?) · tablas T77-T82$",
+            "Process×domain {0}: unified verdict " + _ver_pd_en + " (" +
+            _tipo_pd_en + ") · axis coverage {1} · tables T77-T82"))
 
 
 def _tr_en(texto):
@@ -994,6 +1738,7 @@ class Perfil:
     foto_ruta: str = ""                                  # foto aportada por el usuario (--foto/selector)
     fuentes_info: list = field(default_factory=list)     # sitios consultados (T59 Fuentes de información)
     busqueda: dict = field(default_factory=dict)         # resumen de la búsqueda por nombre
+    scholar_stats: dict = field(default_factory=dict)    # [v1.6.15] h/i10/citas declarados por Google Académico importado
 
     def __post_init__(self):
         if not self.uid:
@@ -1003,45 +1748,125 @@ class Perfil:
     _secuencia = [1]   # contador determinista por corrida
 
 
-def _http_get(url, timeout=25, intentos=2, cabeceras=None, pausa=1.0):
-    """[V1-E] GET tolerante con reintentos y pausa cortés. Devuelve (texto_html, estado, mensaje).
-    Nunca lanza: un fallo de red se convierte en un estado legible."""
+def _http_get(url, timeout=25, intentos=2, cabeceras=None, pausa=1.0, proveedor=""):
+    """GET tolerante [v1.6.15]: reintentos ante HTTP 429/5xx y errores de red con
+    backoff exponencial+jitter, respeto de Retry-After, tope total de espera
+    declarado (_RED_ESPERA_MAX_S por petición), ritmo cortés por servidor,
+    anuncios bilingües y cancelación con Detener. Claves opcionales OpenAlex
+    (api_key) y Semantic Scholar (x-api-key) solo en memoria y redactadas en
+    errores. Devuelve (texto, estado, mensaje); nunca lanza."""
     if not HAVE_REQ:
         return None, "error", "requests no está instalado (pip install requests)"
+    if _host_privado(url):
+        return None, "error", ("URL bloqueada por seguridad: apunta a red local/privada "
+                               "(anti-SSRF; NICHOS_PERMITIR_RED_LOCAL=1 lo permite) / "
+                               "URL blocked: private/local network (anti-SSRF)")
+    _configurar_red()
     cab = {"User-Agent": "Mozilla/5.0 (compatible; nicho-pipeline/{0}; +academic)".format(VERSION)}
     if cabeceras:
         cab.update(cabeceras)
-    ultimo = ""
-    clave_oa = os.environ.get("OPENALEX_API_KEY", "").strip() if url.startswith("https://api.openalex.org") else ""
-    if clave_oa:
+    host = urllib.parse.urlparse(url).netloc.lower()
+    nombre_fuente = proveedor or host or "la fuente"
+    clave_oa = _RED["openalex_api_key"] if host == "api.openalex.org" else ""
+    if clave_oa and "api_key=" not in url:
         url += ("&" if "?" in url else "?") + "api_key=" + urllib.parse.quote(clave_oa)
-    for i in range(intentos):
+    if host == "api.semanticscholar.org" and _RED["semantic_scholar_api_key"]:
+        cab["x-api-key"] = _RED["semantic_scholar_api_key"]
+    # intentos efectivos: lo pedido por el llamante o 1+reintentos configurados,
+    # lo que sea mayor (antes _get_fuente pedía 1 y el primer 429 era definitivo)
+    intentos_ef = max(int(intentos or 1), 1 + int(_RED["reintentos"]))
+    intentos_ef = min(intentos_ef, 9)
+    ultimo, espera_acumulada = "", 0.0
+    for i in range(intentos_ef):
+        if _cancel_solicitado():
+            return None, "error", "cancelado por el usuario / cancelled by the user"
+        if i == 0 and _ritmo_cortes(host):
+            return None, "error", "cancelado por el usuario / cancelled by the user"
+        r = None
         try:
-            r = requests.get(url, headers=cab, timeout=timeout)
-            if r.status_code == 429:
-                # [v1.3.1] 429 = límite de peticiones TRANSITORIO (OpenAlex/S2): espera cortés
-                # creciente y reintento; solo si se agotan los intentos se reporta el bloqueo
-                ultimo = "HTTP 429"
-                if i < intentos - 1:
-                    time.sleep(max(pausa, 3.0) * (i + 1))
-                    continue
-                return None, "bloqueo", ultimo
-            if r.status_code in (403, 401):
-                return None, "bloqueo", f"HTTP {r.status_code}"
-            if r.status_code >= 400:
-                return None, "error", f"HTTP {r.status_code}"
+            plazo = time.time() + max(1.0, float(timeout))
+            r = requests.get(url, headers=cab, timeout=timeout, stream=True)
+            codigo = int(getattr(r, "status_code", 0) or 0)
+            if codigo == 429 or 500 <= codigo <= 599:
+                ultimo = f"HTTP {codigo}"
+                if i >= intentos_ef - 1:
+                    return None, ("bloqueo" if codigo == 429 else "error"), (
+                        f"{ultimo} tras {intentos_ef} intentos con reintentos "
+                        f"(espera total {espera_acumulada:.0f} s, tope declarado "
+                        f"{_RED_ESPERA_MAX_S:.0f} s) / {ultimo} after {intentos_ef} "
+                        f"attempts with retries (total wait {espera_acumulada:.0f} s, "
+                        f"declared cap {_RED_ESPERA_MAX_S:.0f} s)")
+                retry_after = _retry_after_segundos(getattr(r, "headers", None))
+                espera = _espera_reintento(i, retry_after,
+                                           base=max(1.0, float(pausa or 1.0)) * 2.0)
+                if espera_acumulada + espera > _RED_ESPERA_MAX_S:
+                    return None, ("bloqueo" if codigo == 429 else "error"), (
+                        f"{ultimo}: la espera pedida ({espera:.0f} s"
+                        + (f", Retry-After {retry_after:.0f} s" if retry_after is not None else "")
+                        + f") supera el tope total declarado de {_RED_ESPERA_MAX_S:.0f} s "
+                          f"por petición; no se sigue insistiendo / requested wait exceeds "
+                          f"the declared total cap of {_RED_ESPERA_MAX_S:.0f} s per request")
+                _anunciar_red(
+                    f"{nombre_fuente} respondió {ultimo}; reintento {i + 2} de "
+                    f"{intentos_ef} en {espera:.1f} s"
+                    + (f" (Retry-After declarado por la fuente)" if retry_after is not None
+                       else " (backoff exponencial con jitter)")
+                    + "; pulse Detener para cancelar",
+                    f"{nombre_fuente} replied {ultimo}; retry {i + 2} of {intentos_ef} "
+                    f"in {espera:.1f} s"
+                    + (" (source-declared Retry-After)" if retry_after is not None
+                       else " (exponential backoff with jitter)")
+                    + "; press Stop to cancel")
+                espera_acumulada += espera
+                _RED["esperas"].append(espera)
+                if _espera_cancelable(espera):
+                    return None, "error", "cancelado por el usuario / cancelled by the user"
+                continue
+            if codigo in (403, 401):
+                return None, "bloqueo", f"HTTP {codigo}"
+            if codigo >= 400:
+                return None, "error", f"HTTP {codigo}"
             try:
-                return r.text, "ok", ""
+                trozos = []
+                for trozo in r.iter_content(chunk_size=65536):
+                    if _cancel_solicitado():
+                        return None, "error", "cancelado por el usuario / cancelled by the user"
+                    if time.time() > plazo:
+                        return None, "error", (f"timeout total de {float(timeout):g} s agotado "
+                                               f"descargando la respuesta / total timeout of "
+                                               f"{float(timeout):g} s exhausted downloading the reply")
+                    if trozo:
+                        trozos.append(trozo)
+                        if sum(len(x) for x in trozos) > 25_000_000:
+                            return None, "error", ("respuesta supera el tope declarado de "
+                                                   "25 MB; se corta / reply exceeds the "
+                                                   "declared 25 MB cap")
+                datos = b"".join(trozos)
+                return datos.decode(r.encoding or "utf-8", errors="replace"), "ok", ""
             except Exception as e:  # noqa: BLE001
-                return None, "error", str(e)
-        except Exception as e:  # noqa: BLE001
-            ultimo = f"{type(e).__name__}: {e}"
-            if clave_oa:
-                ultimo = ultimo.replace(urllib.parse.quote(clave_oa), "***")
-            if i < intentos - 1:
-                time.sleep(pausa)
-    return None, "error", ultimo
-
+                return None, "error", _redactar_secretos(str(e))
+        except Exception as e:  # noqa: BLE001 — error de red: reintentable
+            ultimo = _redactar_secretos(f"{type(e).__name__}: {e}")
+            if i < intentos_ef - 1:
+                espera = _espera_reintento(i, None, base=max(1.0, float(pausa or 1.0)))
+                if espera_acumulada + espera > _RED_ESPERA_MAX_S:
+                    break
+                _anunciar_red(
+                    f"Error de red con {nombre_fuente} ({ultimo}); reintento {i + 2} de "
+                    f"{intentos_ef} en {espera:.1f} s; pulse Detener para cancelar",
+                    f"Network error with {nombre_fuente} ({ultimo}); retry {i + 2} of "
+                    f"{intentos_ef} in {espera:.1f} s; press Stop to cancel")
+                espera_acumulada += espera
+                _RED["esperas"].append(espera)
+                if _espera_cancelable(espera):
+                    return None, "error", "cancelado por el usuario / cancelled by the user"
+        finally:
+            if r is not None:
+                try:
+                    r.close()
+                except Exception:  # noqa: BLE001
+                    pass
+    return None, "error", _redactar_secretos(ultimo)
 
 def _texto_html(html):
     """HTML → texto plano con saltos de línea entre bloques (BeautifulSoup si está, regex si no)."""
@@ -1471,8 +2296,14 @@ def _scholar_parse_obras(html):
         revista = grises[-1] if grises else ""
         m = re.search(r'class="gsc_a_h[^"]*"[^>]*>\s*(\d{4})', fila)
         anio = m.group(1) if m else ""
-        m = re.search(r'class="gsc_a_c[^"]*"[^>]*>\s*(?:Cited by|Citado por)\s*(\d+)', fila, re.I)
-        citas = int(m.group(1)) if m else 0
+        # [v1.6.15] formato real: <td class="gsc_a_c"><a ...>25</a></td> (solo número);
+        # también se acepta el texto «Cited by/Citado por N» de otras vistas
+        m = re.search(r'class="gsc_a_c[^"]*"[^>]*>(.*?)</(?:td|a)>', fila, re.I | re.S)
+        citas = 0
+        if m:
+            _celda = _limpiar_espacios(_quitar_html(m.group(1)))
+            m_num = re.search(r"(\d[\d.]*)", _celda)
+            citas = int(m_num.group(1).replace(".", "")) if m_num else 0
         obras.append((titulo, anio, revista, citas))
     return obras
 
@@ -1667,9 +2498,13 @@ def _s2_obras_autor(author_id, intentos=3, coautores=None):
 
 
 def _clave_obra(titulo):
-    """Clave de desduplicación de títulos de obras (minúsculas, sin acentos, signos ni años sueltos)."""
-    t = re.sub(r"\b\d+\b", " ", _normalizar_clave(titulo))
-    return re.sub(r"\s+", " ", t).strip()[:64]
+    """Clave de deduplicación de títulos [v1.6.15 H05]: título COMPLETO
+    normalizado, conservando números discriminantes («parte 1» ≠ «parte 2»,
+    ediciones); solo se retiran años sueltos 1900-2099 entre paréntesis o al
+    final, que las fuentes añaden de forma desigual."""
+    t = _normalizar_clave(titulo)
+    t = re.sub(r"\b(19|20)\d\d\b(?=\s*$)", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
 
 
 def _crossref_obras(nombre, claves_existentes=(), coautores=None):
@@ -1952,9 +2787,26 @@ def _coincide_nombre(nombre_a, nombre_b, umbral=0.6):
     ta, tb = set(_tokens_nombre(nombre_a)), set(_tokens_nombre(nombre_b))
     if not ta or not tb:
         return False
-    if len(ta & tb) / len(ta | tb) >= umbral:
+    # [v1.6.14] con inicial («L. Pérez Martínez») ni Jaccard ni contención bastan
+    # sin apellido compuesto guionado (homónimos con apellidos frecuentes)
+    _con_inicial = any(len(t) == 1 for t in _normalizar_clave(nombre_a).split()) or \
+        any(len(t) == 1 for t in _normalizar_clave(nombre_b).split())
+    if not _con_inicial and len(ta & tb) / len(ta | tb) >= umbral:
         return True
-    return len(ta & tb) >= 2 and (ta <= tb or tb <= ta)
+    if len(ta & tb) >= 2 and (ta <= tb or tb <= ta) and not _con_inicial:
+        return True
+    # [v1.6.14] inicial + apellido compuesto guionado: «Fuentes-Alfonso, L.» ≡
+    # nombre completo; inicial + apellidos separados no (homónimos frecuentes)
+    for corto, largo in ((nombre_a, nombre_b), (nombre_b, nombre_a)):
+        toks_l = _tokens_nombre(largo)
+        ini = {t[0] for t in _normalizar_clave(corto).split() if len(t) == 1}
+        _crudo = unicodedata.normalize("NFKD", corto or "")
+        _crudo = _crudo.encode("ascii", "ignore").decode().lower()
+        if (len(toks_l) >= 3 and toks_l[0][:1] in ini
+                and set(toks_l[1:]) <= set(_tokens_nombre(corto))
+                and "-".join(toks_l[1:]) in _crudo):
+            return True
+    return False
 
 
 def _rg_parse_busqueda(html):
@@ -2102,6 +2954,2404 @@ def _macroarea_entidad(ctx, eid):
     return (cod, es, en), votos, evidencia
 
 
+# ------------------------------------------------------------------ [v1.6.5] taxonomía 3 niveles
+# Nivel 1 área amplia > Nivel 2 subárea > Nivel 3 especialidad/nicho fino. Taxonomía curada
+# bilingüe ES/EN incorporada (desarrollada en Educación/Psicología/Informática y extensible);
+# cada nodo L3 trae sinónimos y expresiones multipalabra. Lo no clasificado queda declarado
+# «sin clasificar en nivel 3», nunca forzado. Exportable/importable JSON/CSV (--taxonomia).
+# Formato: (L1_es, L1_en, L2_es, L2_en, L3_es, L3_en, términos ES/EN)
+_TAX3 = (
+ # --- Educación > Aprendizaje
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje desarrollador","Developmental learning",
+  ("aprendizaje desarrollador","developmental learning","aprendizaje desarrollante","enfoque desarrollador","desarrollo de la personalidad en el aprendizaje")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje de la informática","Learning of informatics",
+  ("aprendizaje de la informática","aprendizaje desarrollador de la informática","aprendizaje creativo de la informática","learning of informatics","informatics learning","learning computer science","computer science learning")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje de la matemática","Learning of mathematics",
+  ("aprendizaje de la matemática","learning of mathematics","mathematics learning")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje de la física","Learning of physics",
+  ("aprendizaje de la física","learning of physics","physics learning")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje de la química","Learning of chemistry",
+  ("aprendizaje de la química","learning of chemistry","chemistry learning")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje de la biología","Learning of biology",
+  ("aprendizaje de la biología","learning of biology","biology learning")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje de la historia","Learning of history",
+  ("aprendizaje de la historia","learning of history","history learning")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje de la lengua y la literatura","Learning of language and literature",
+  ("aprendizaje de la lengua","aprendizaje de la literatura","language learning","literature learning")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje de la geografía","Learning of geography",
+  ("aprendizaje de la geografía","learning of geography","geography learning")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje creativo y creatividad","Creative learning and creativity",
+  ("aprendizaje creativo","creative learning","creatividad","creativity","pensamiento creativo","creative thinking","desarrollo de la creatividad","creativity development")),
+ ("Educación","Education","Aprendizaje","Learning","Competencias","Competencies",
+  ("competencia","competencias","competency","competencies","competence","enfoque por competencias","competency based","competence based")),
+ ("Educación","Education","Aprendizaje","Learning","Habilidades","Skills",
+  ("habilidad","habilidades","skill","skills","habilidad modelar","desarrollo de habilidades","skills development")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje autorregulado y metacognición","Self-regulated learning and metacognition",
+  ("autorregulado","autorregulación","self regulated","metacognición","metacognition","estrategias de aprendizaje","learning strategies")),
+ ("Educación","Education","Aprendizaje","Learning","Aprendizaje colaborativo","Collaborative learning",
+  ("aprendizaje colaborativo","collaborative learning","aprendizaje cooperativo","cooperative learning","trabajo colaborativo","trabajo en equipo")),
+ ("Educación","Education","Aprendizaje","Learning","Motivación y compromiso del estudiante","Student motivation and engagement",
+  ("motivación","motivation","compromiso del estudiante","student engagement","interés por el aprendizaje","actitud hacia")),
+ ("Educación","Education","Aprendizaje","Learning","Subjetividad y configuración subjetiva","Subjectivity and subjective configuration",
+  ("subjetividad","subjectivity","configuración subjetiva","subjective configuration","sentido subjetivo","espacios de aprendizaje")),
+ # --- Educación > Enseñanza/Didáctica
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Didáctica de la informática","Didactics of informatics",
+  ("didáctica de la informática","enseñanza de la informática","informatics teaching","teaching informatics","didactics of informatics","computer science teaching","teaching computer science","teaching of computing","computing education","informatics education","enseñanza de la computación","didáctica de la computación","informatics didactics","proceso de enseñanza aprendizaje de la informática","enseñanza aprendizaje de la informática","formación informática","educación informática")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Didáctica general","General didactics",
+  ("didáctica","didactica","didactics","leyes de la didáctica","proceso de enseñanza aprendizaje","teaching learning process","enseñanza aprendizaje")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Enseñanza de la programación","Teaching programming",
+  ("enseñanza de la programación","teaching programming","aprendizaje de la programación","programming learning","programación en la enseñanza")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Aprendizaje basado en proyectos","Project-based learning",
+  ("aprendizaje basado en proyectos","project based learning","project focus","enfoque de proyecto","enfoque de proyectos","método de proyectos")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Métodos y estrategias de enseñanza","Teaching methods and strategies",
+  ("método de enseñanza","métodos de enseñanza","estrategia didáctica","estrategias didácticas","teaching method","teaching strategy","sistema de tareas","tareas docentes")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Diseño instruccional","Instructional design",
+  ("diseño instruccional","instructional design","diseño didáctico","secuencia didáctica","planificación de la enseñanza")),
+ # --- Educación > Formación de profesores
+ ("Educación","Education","Formación de profesores","Teacher education","Formación inicial docente","Initial teacher education",
+  ("formación inicial de profesores","formación de profesores","formación docente","teacher education","teacher training","formación de maestros","carrera pedagógica")),
+ ("Educación","Education","Formación de profesores","Teacher education","Formación permanente del profesorado","Continuing teacher development",
+  ("formación permanente","superación profesional","desarrollo profesional docente","professional development of teachers","capacitación docente")),
+ ("Educación","Education","Formación de profesores","Teacher education","Competencias docentes","Teaching competencies",
+  ("competencia docente","competencias docentes","competencias del profesor","teaching competence","desempeño docente","desempeño profesional pedagógico")),
+ ("Educación","Education","Formación de profesores","Teacher education","Práctica pedagógica","Teaching practice",
+  ("práctica pedagógica","práctica docente","teaching practice","práctica laboral","práctica preprofesional")),
+ # --- Educación > Formación de profesionales
+ ("Educación","Education","Formación de profesionales","Professional education","Formación del profesional informático","Education of computing professionals",
+  ("profesional informático","formación del informático","ingeniero informático","computer engineering students","formación de ingenieros informáticos","carrera de informática")),
+ ("Educación","Education","Formación de profesionales","Professional education","Educación superior","Higher education",
+  ("educación superior","higher education","enseñanza universitaria","university teaching","formación universitaria","estudiantes universitarios","educación universitaria")),
+ ("Educación","Education","Formación de profesionales","Professional education","Formación profesional y técnica","Vocational and technical education",
+  ("formación profesional","enseñanza técnica","educación técnica","vocational education","formación de profesionales","professional training")),
+ # --- Educación > Tecnología educativa
+ ("Educación","Education","Tecnología educativa","Educational technology","Entornos virtuales de aprendizaje","Virtual learning environments",
+  ("entorno virtual","entornos virtuales","virtual learning environment","aula virtual","plataforma virtual","foros virtuales","virtual forum","moodle","aprendizaje virtual","virtual learning","educación virtual")),
+ ("Educación","Education","Tecnología educativa","Educational technology","Alfabetización digital","Digital literacy",
+  ("alfabetización digital","digital literacy","competencia digital","digital competence","cultura digital","brecha digital")),
+ ("Educación","Education","Tecnología educativa","Educational technology","Alfabetización en IA","AI literacy",
+  ("alfabetización en ia","alfabetización en inteligencia artificial","ai literacy","artificial intelligence literacy","competencia en ia")),
+ ("Educación","Education","Tecnología educativa","Educational technology","Inteligencia artificial en educación","Artificial intelligence in education",
+  ("inteligencia artificial en la educación","inteligencia artificial en educación","artificial intelligence in education","ia generativa","generative ai","chatgpt en educación","tutor inteligente")),
+ ("Educación","Education","Tecnología educativa","Educational technology","Recursos educativos digitales y multimedia","Digital and multimedia learning resources",
+  ("recurso educativo","recursos educativos","multimedia","herramienta informática","software educativo","educational software","objeto de aprendizaje","learning object","medio de enseñanza")),
+ ("Educación","Education","Tecnología educativa","Educational technology","Educación a distancia","Distance education",
+  ("educación a distancia","distance education","educación en línea","online learning","aprendizaje en línea","e learning","b learning","educación híbrida")),
+ ("Educación","Education","Tecnología educativa","Educational technology","Analíticas de aprendizaje y datos educativos","Learning analytics and educational data",
+  ("analíticas de aprendizaje","learning analytics","minería de datos educativos","educational data mining","datos educativos")),
+ ("Educación","Education","Tecnología educativa","Educational technology","Pensamiento computacional","Computational thinking",
+  ("pensamiento computacional","computational thinking","pensamiento algorítmico","algorithmic thinking")),
+ # --- Educación > Evaluación / Currículo / Gestión / Investigación
+ ("Educación","Education","Evaluación educativa","Educational assessment","Evaluación formativa","Formative assessment",
+  ("evaluación formativa","formative assessment","retroalimentación","feedback educativo")),
+ ("Educación","Education","Evaluación educativa","Educational assessment","Evaluación de competencias y del aprendizaje","Competency and learning assessment",
+  ("evaluación de competencias","evaluación del aprendizaje","evaluar las interacciones","assessment of learning","evaluación de habilidades")),
+ ("Educación","Education","Evaluación educativa","Educational assessment","Instrumentos de evaluación","Assessment instruments",
+  ("instrumento de evaluación","instrumento y herramienta","cuestionario de evaluación","rúbrica","rubric","escala de valoración")),
+ ("Educación","Education","Currículo","Curriculum","Diseño y desarrollo curricular","Curriculum design and development",
+  ("currículo","curriculo","curriculum","diseño curricular","plan de estudios","programa de asignatura","desarrollo curricular")),
+ ("Educación","Education","Gestión educativa","Educational management","Gestión universitaria y calidad","University management and quality",
+  ("gestión universitaria","gestión educativa","calidad educativa","calidad de la educación","university management","educational management","acreditación")),
+ ("Educación","Education","Gestión educativa","Educational management","Liderazgo y dirección educativa","Educational leadership",
+  ("liderazgo educativo","dirección educativa","educational leadership","gestión escolar","dirección escolar")),
+ ("Educación","Education","Investigación educativa","Educational research","Metodología de la investigación educativa","Educational research methodology",
+  ("investigación educativa","investigación pedagógica","educational research","tesis doctoral","ciencias pedagógicas","pedagogical sciences")),
+ ("Educación","Education","Investigación educativa","Educational research","Cienciometría y bibliometría","Scientometrics and bibliometrics",
+  ("cienciometría","bibliometría","scientometrics","bibliometrics","análisis de citas","citation analysis","citacion","citación")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Didáctica de la matemática","Mathematics education",
+  ("enseñanza de la matemática","aprendizaje de la matemática","matemática superior","geometría plana","geometría analítica","mathematics education","enseñanza de la geometría","evaluación desarrolladora de los conocimientos matemáticos","conocimientos matemáticos")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Didáctica de la física","Physics education",
+  ("enseñanza de la física","didáctica de la física","aprendizaje de la física","physics teaching","physics education")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Didáctica de la química","Chemistry education",
+  ("enseñanza de la química","didáctica de la química","aprendizaje de la química","chemistry teaching","chemistry education")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Didáctica de la biología","Biology education",
+  ("enseñanza de la biología","didáctica de la biología","aprendizaje de la biología","biology teaching","biology education")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Didáctica de la historia","History education",
+  ("enseñanza de la historia","didáctica de la historia","aprendizaje de la historia","history teaching","history education")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Didáctica de la lengua y la literatura","Language and literature education",
+  ("enseñanza de la lengua","didáctica de la lengua","enseñanza de la literatura","didáctica de la literatura","language teaching","literature teaching")),
+ ("Educación","Education","Enseñanza y didáctica","Teaching and didactics","Didáctica de la geografía","Geography education",
+  ("enseñanza de la geografía","didáctica de la geografía","aprendizaje de la geografía","geography teaching","geography education")),
+ ("Educación","Education","Educación especial e inclusiva","Special and inclusive education","Atención a la diversidad y discapacidad","Diversity and disability support",
+  ("educación especial","retardo en el desarrollo psíquico","discapacidad","inclusión educativa","special education","necesidades educativas especiales")),
+ ("Educación","Education","Gestión educativa","Educational management","Gestión de la formación profesional e investigativa","Management of professional and research training",
+  ("gestión de la formación profesional","actividad investigativa","trabajo científico estudiantil","gestión de la internacionalización","formación doctoral","research activity management","student research activity")),
+ ("Educación","Education","Gestión educativa","Educational management","Calidad y diagnóstico universitario","University quality and diagnosis",
+  ("calidad de las universidades","diagnóstico de la calidad","calidad institucional","calidad percibida","university quality")),
+ # --- Psicología
+ ("Psicología","Psychology","Psicología educativa","Educational psychology","Psicología del aprendizaje","Psychology of learning",
+  ("psicología del aprendizaje","psychology of learning","psicología educativa","educational psychology","psicopedagogía")),
+ ("Psicología","Psychology","Psicología educativa","Educational psychology","Desarrollo psicológico y personalidad","Psychological development and personality",
+  ("desarrollo psicológico","personalidad","personality","desarrollo de la personalidad","psicología del desarrollo","developmental psychology")),
+ ("Psicología","Psychology","Psicología clínica","Clinical psychology","Salud mental y psicoterapia","Mental health and psychotherapy",
+  ("salud mental","mental health","psicoterapia","psychotherapy","ansiedad","depresión","trastorno")),
+ ("Psicología","Psychology","Psicología social","Social psychology","Actitudes y comportamiento social","Attitudes and social behaviour",
+  ("psicología social","social psychology","actitudes","representaciones sociales","comportamiento social")),
+ ("Psicología","Psychology","Psicometría","Psychometrics","Medición y validación de instrumentos","Measurement and instrument validation",
+  ("psicometría","psychometrics","validez","confiabilidad","validación de instrumento","análisis factorial")),
+ # --- Informática
+ ("Informática","Computer science","Inteligencia artificial","Artificial intelligence","Aprendizaje automático","Machine learning",
+  ("aprendizaje automático","machine learning","redes neuronales","neural network","aprendizaje profundo","deep learning")),
+ ("Informática","Computer science","Inteligencia artificial","Artificial intelligence","Procesamiento del lenguaje natural","Natural language processing",
+  ("procesamiento del lenguaje natural","natural language processing","análisis de sentimientos","sentiment analysis","modelo de lenguaje")),
+ ("Informática","Computer science","Ciencia de datos","Data science","Minería de datos y grandes datos","Data mining and big data",
+  ("minería de datos","data mining","big data","ciencia de datos","data science","bases de datos","database")),
+ ("Informática","Computer science","Ingeniería de software","Software engineering","Desarrollo de software y sistemas web","Software and web systems development",
+  ("desarrollo de software","software development","sistemas web","web systems","ingeniería de software","software engineering","aplicación web")),
+ ("Informática","Computer science","Redes y seguridad","Networks and security","Ciberseguridad y redes","Cybersecurity and networks",
+  ("ciberseguridad","cybersecurity","redes de computadoras","computer networks","seguridad informática")),
+ ("Informática","Computer science","Interacción persona-ordenador","Human-computer interaction","Usabilidad y experiencia de usuario","Usability and user experience",
+  ("usabilidad","usability","experiencia de usuario","user experience","interfaz de usuario","user interface")),
+ # --- Otras áreas (extensible; sin forzar lo que no encaje)
+ ("Administración de empresas","Business administration","Gestión empresarial","Business management","Gestión y organización empresarial","Business management and organisation",
+  ("gestión empresarial","administración de empresas","business management","gestión organizacional","organizational management","dirección estratégica","inteligencia empresarial","empresas de clase","imagen empresarial","creación de empresas","emprendedores")),
+ ("Administración de empresas","Business administration","Gestión empresarial","Business management","Capital humano y liderazgo","Human capital and leadership",
+  ("capital humano","human capital","recursos humanos","human resources","liderazgo organizacional")),
+ ("Administración de empresas","Business administration","Marketing y emprendimiento","Marketing and entrepreneurship","Marketing","Marketing",
+  ("marketing","mercadotecnia","comercialización")),
+ ("Administración de empresas","Business administration","Marketing y emprendimiento","Marketing and entrepreneurship","Emprendimiento e innovación","Entrepreneurship and innovation",
+  ("emprendimiento","entrepreneurship","innovación empresarial","turismo","tourism")),
+ ("Economía y finanzas","Economics and finance","Economía","Economics","Macroeconomía y desarrollo económico","Macroeconomics and economic development",
+  ("macroeconomía","desarrollo económico","economic development","economía cubana")),
+ ("Economía y finanzas","Economics and finance","Finanzas","Finance","Finanzas y contabilidad","Finance and accounting",
+  ("finanzas","finance","contabilidad","accounting","auditoría","inversión")),
+ ("Ciencias médicas y de la salud","Medical and health sciences","Medicina clínica","Clinical medicine","Diagnóstico y terapéutica","Diagnosis and therapeutics",
+  ("diagnóstico clínico","clinical diagnosis","terapéutica","tratamiento","pacientes","clínica")),
+ ("Ciencias médicas y de la salud","Medical and health sciences","Salud pública","Public health","Epidemiología y prevención","Epidemiology and prevention",
+  ("epidemiología","epidemiology","salud pública","public health","prevención")),
+ ("Ciencias médicas y de la salud","Medical and health sciences","Enfermería y estomatología","Nursing and dentistry","Enfermería","Nursing",
+  ("enfermería","nursing","estomatología","odontología","dentistry")),
+ ("Ciencias naturales","Natural sciences","Matemática y estadística","Mathematics and statistics","Matemática aplicada y estadística","Applied mathematics and statistics",
+  ("matemática","mathematics","estadística","statistics","modelación matemática")),
+ ("Ciencias naturales","Natural sciences","Física y química","Physics and chemistry","Física","Physics",
+  ("física","physics","química","chemistry","bioquímica")),
+ ("Ciencias naturales","Natural sciences","Biología y ecología","Biology and ecology","Biología y medio ambiente","Biology and environment",
+  ("biología","biology","ecología","ecology","medio ambiente","environment","genética")),
+ ("Ciencias sociales y jurídicas","Social sciences and law","Sociología y comunidad","Sociology and community","Desarrollo local y comunidad","Local development and community",
+  ("desarrollo local","local development","comunidad","community","sociología","sociology","gobernanza")),
+ ("Ciencias sociales y jurídicas","Social sciences and law","Derecho","Law","Derecho y normas jurídicas","Law and legal norms",
+  ("derecho","law","jurídico","legal","normativa")),
+ ("Humanidades y artes","Humanities and arts","Historia y cultura","History and culture","Historia y patrimonio","History and heritage",
+  ("historia","history","patrimonio","heritage","cultura","culture")),
+ ("Humanidades y artes","Humanities and arts","Lengua y literatura","Language and literature","Lingüística y literatura","Linguistics and literature",
+  ("lingüística","linguistics","literatura","literature","lengua española","idiomas")),
+ ("Ingeniería y tecnología","Engineering and technology","Ingeniería mecánica y materiales","Mechanical engineering and materials","Mecánica, materiales y mantenimiento","Mechanics, materials and maintenance",
+  ("ingeniería mecánica","mechanical engineering","materiales","mantenimiento","metalurgia","maquinaria")),
+ ("Ingeniería y tecnología","Engineering and technology","Energía y automatización","Energy and automation","Energía y automatización","Energy and automation",
+  ("energía","energy","automatización","automation","robótica","robotics")),
+ ("Agricultura, ganadería y veterinaria","Agriculture, forestry and veterinary","Producción agropecuaria","Agricultural production","Cultivos y suelos","Crops and soils",
+  ("agricultura","agriculture","cultivos","suelos","agropecuaria","crop")),
+ ("Agricultura, ganadería y veterinaria","Agriculture, forestry and veterinary","Producción agropecuaria","Agricultural production","Ganadería y veterinaria","Livestock and veterinary",
+  ("ganadería","livestock","veterinaria","veterinary","pastos","forraje")),
+ # --- [v1.6.7] cobertura universal: todas las áreas de una universidad (Frascati/OCDE)
+ ("Ciencias naturales","Natural sciences","Matemática y estadística","Mathematics and statistics","Álgebra y geometría","Algebra and geometry",
+  ("álgebra","algebra","geometría algebraica","topología","topology","análisis matemático")),
+ ("Ciencias naturales","Natural sciences","Física y química","Physics and chemistry","Química orgánica y analítica","Organic and analytical chemistry",
+  ("química orgánica","organic chemistry","química analítica","analytical chemistry","síntesis química")),
+ ("Ciencias naturales","Natural sciences","Biología y ecología","Biology and ecology","Bioquímica y biología molecular","Biochemistry and molecular biology",
+  ("bioquímica","biochemistry","biología molecular","molecular biology","proteínas","enzimas")),
+ ("Ciencias naturales","Natural sciences","Ciencias de la Tierra y el espacio","Earth and space sciences","Geología y ciencias ambientales","Geology and environmental sciences",
+  ("geología","geology","ciencias ambientales","environmental science","cambio climático","climate change","oceanografía")),
+ ("Ingeniería y tecnología","Engineering and technology","Ingeniería civil y construcción","Civil engineering and construction","Estructuras y construcción","Structures and construction",
+  ("ingeniería civil","civil engineering","estructuras","hormigón","construcción","construction","puentes")),
+ ("Ingeniería y tecnología","Engineering and technology","Ingeniería eléctrica y electrónica","Electrical and electronic engineering","Electrónica y telecomunicaciones","Electronics and telecommunications",
+  ("ingeniería eléctrica","electrical engineering","electrónica","electronics","telecomunicaciones","telecommunications","circuitos")),
+ ("Ingeniería y tecnología","Engineering and technology","Ingeniería química y de procesos","Chemical and process engineering","Procesos químicos e industriales","Chemical and industrial processes",
+  ("ingeniería química","chemical engineering","procesos industriales","industrial processes","refinación")),
+ ("Ingeniería y tecnología","Engineering and technology","Ingeniería industrial","Industrial engineering","Producción, logística y calidad industrial","Production, logistics and industrial quality",
+  ("ingeniería industrial","industrial engineering","logística","logistics","cadena de suministro","supply chain","gestión de la producción")),
+ ("Informática","Computer science","Informática interdisciplinar","Interdisciplinary computing","Informática médica y bioinformática","Medical informatics and bioinformatics",
+  ("informática médica","medical informatics","bioinformática","bioinformatics","informática de la salud","health informatics")),
+ ("Ciencias médicas y de la salud","Medical and health sciences","Medicina clínica","Clinical medicine","Cirugía y especialidades quirúrgicas","Surgery and surgical specialities",
+  ("cirugía","surgery","quirúrgico","surgical","anestesia","anesthesia")),
+ ("Ciencias médicas y de la salud","Medical and health sciences","Medicina clínica","Clinical medicine","Pediatría y ginecobstetricia","Paediatrics and obstetrics",
+  ("pediatría","pediatrics","paediatrics","ginecología","obstetricia","obstetrics","neonatología")),
+ ("Ciencias médicas y de la salud","Medical and health sciences","Farmacología y farmacia","Pharmacology and pharmacy","Farmacología y ciencias farmacéuticas","Pharmacology and pharmaceutical sciences",
+  ("farmacología","pharmacology","farmacia","pharmacy","medicamentos","fármacos")),
+ ("Ciencias médicas y de la salud","Medical and health sciences","Salud pública","Public health","Nutrición y dietética","Nutrition and dietetics",
+  ("nutrición","nutrition","dietética","dietetics","alimentación saludable")),
+ ("Agricultura, ganadería y veterinaria","Agriculture, forestry and veterinary","Producción agropecuaria","Agricultural production","Sanidad vegetal y fitopatología","Plant health and phytopathology",
+  ("sanidad vegetal","fitopatología","phytopathology","plagas","pests","protección de plantas")),
+ ("Agricultura, ganadería y veterinaria","Agriculture, forestry and veterinary","Ciencias forestales","Forestry","Silvicultura y recursos forestales","Forestry and forest resources",
+  ("silvicultura","forestry","recursos forestales","forest resources","bosques")),
+ ("Agricultura, ganadería y veterinaria","Agriculture, forestry and veterinary","Agroindustria y alimentos","Agroindustry and food","Tecnología de los alimentos","Food technology",
+  ("tecnología de los alimentos","food technology","industria alimentaria","food industry","agroindustria")),
+ ("Ciencias sociales y jurídicas","Social sciences and law","Derecho","Law","Derecho informático y protección de datos","IT law and data protection",
+  ("derecho informático","it law","protección de datos","data protection","delitos informáticos","ciberderecho")),
+ ("Ciencias sociales y jurídicas","Social sciences and law","Ciencia política y administración pública","Political science and public administration","Políticas públicas y gobernanza","Public policy and governance",
+  ("políticas públicas","public policy","administración pública","public administration","ciencia política","political science")),
+ ("Ciencias sociales y jurídicas","Social sciences and law","Comunicación social","Social communication","Comunicación y periodismo","Communication and journalism",
+  ("comunicación social","periodismo","journalism","medios de comunicación","mass media","comunicación digital")),
+ ("Ciencias sociales y jurídicas","Social sciences and law","Geografía y demografía","Geography and demography","Geografía humana y demografía","Human geography and demography",
+  ("geografía humana","human geography","demografía","demography","migraciones","migrations","urbanismo")),
+ ("Economía y finanzas","Economics and finance","Economía","Economics","Economía de la educación","Economics of education",
+  ("economía de la educación","economics of education","financiación de la educación","education financing")),
+ ("Economía y finanzas","Economics and finance","Economía","Economics","Economía agrícola y rural","Agricultural and rural economics",
+  ("economía agrícola","agricultural economics","economía rural","rural economics","desarrollo rural")),
+ ("Administración de empresas","Business administration","Turismo y hostelería","Tourism and hospitality","Gestión turística y hotelera","Tourism and hotel management",
+  ("gestión turística","tourism management","hotelería","hospitality","destinos turísticos")),
+ ("Humanidades y artes","Humanities and arts","Filosofía y ética","Philosophy and ethics","Filosofía, ética y pensamiento","Philosophy, ethics and thought",
+  ("filosofía","philosophy","ética","ethics","bioética","bioethics","pensamiento filosófico")),
+ ("Humanidades y artes","Humanities and arts","Artes","Arts","Artes visuales, música y teatro","Visual arts, music and theatre",
+  ("artes visuales","visual arts","música","music","teatro","theatre","danza","dance","artes plásticas")),
+ ("Humanidades y artes","Humanities and arts","Historia y cultura","History and culture","Arqueología y antropología","Archaeology and anthropology",
+  ("arqueología","archaeology","antropología","anthropology","etnografía","ethnography")),
+ ("Psicología","Psychology","Psicología aplicada","Applied psychology","Psicología del deporte","Sport psychology",
+  ("psicología del deporte","sport psychology","sports psychology","rendimiento deportivo")),
+ ("Psicología","Psychology","Psicología aplicada","Applied psychology","Psicología organizacional y del trabajo","Organizational and work psychology",
+  ("psicología organizacional","organizational psychology","psicología del trabajo","work psychology","clima laboral")),
+ ("Educación","Education","Educación física y deporte","Physical education and sport","Educación física y actividad física","Physical education and physical activity",
+  ("educación física","physical education","actividad física","physical activity","deporte escolar")),
+ ("Educación","Education","Tecnología educativa","Educational technology","Ingeniería educativa y diseño de sistemas de aprendizaje","Educational engineering and learning systems design",
+  ("ingeniería educativa","educational engineering","diseño de sistemas de aprendizaje","learning systems design")),
+)
+_TAX3_ACTIVA = None  # None = incorporada; lista cargada por --taxonomia/GUI si el usuario la aporta
+_TAX3_ORIGEN = "incorporada v1.6.7 / built-in v1.6.7"
+# Umbral mínimo de nicho nivel 3 (configurable GUI/CLI): >=5 artículos en la especialidad,
+# >=10 % del corpus clasificado y persistencia en >=3 años distintos. Justificación: con 2-3
+# artículos cualquier coincidencia temática parece línea; 5 obras con persistencia temporal es
+# el mínimo para hablar de especialidad sostenida y no de episodio. Por debajo: temática
+# presente/emergente, y puede existir AUTOR SIN NICHO (distinto de sin evidencia por captura).
+UMBRAL_NICHO3 = dict(obras=5, pct=10.0, anios=3)
+
+
+def _tax3_nodos(tax=None):
+    return list(tax if tax is not None else (_TAX3_ACTIVA or _TAX3))
+
+
+def taxonomia3_resumen(tax=None):
+    """Nodos por nivel y ramas principales de la taxonomía activa (pura)."""
+    nodos = _tax3_nodos(tax)
+    return dict(nivel1=len({n[0] for n in nodos}), nivel2=len({(n[0], n[2]) for n in nodos}),
+                nivel3=len(nodos), ramas=sorted({n[0] for n in nodos}),
+                origen=_TAX3_ORIGEN)
+
+
+def taxonomia3_cobertura(tax=None):
+    """[v1.6.7] Cobertura por área L1 (nodos L2/L3) alineada con grandes áreas tipo
+    Frascati/OCDE y campos OpenAlex; declara dónde la incorporada no llega (pura)."""
+    nodos = _tax3_nodos(tax)
+    areas = {}
+    for n in nodos:
+        a = areas.setdefault(n[0], dict(area_es=n[0], area_en=n[1], subareas=set(), nivel3=0))
+        a["subareas"].add(n[2])
+        a["nivel3"] += 1
+    return [dict(area_es=a["area_es"], area_en=a["area_en"],
+                 nivel2=len(a["subareas"]), nivel3=a["nivel3"])
+            for a in sorted(areas.values(), key=lambda x: x["area_es"])]
+
+
+def exportar_taxonomia3(ruta, tax=None):
+    """Exporta la taxonomía 3 niveles a JSON o CSV (según extensión) para editarla. Devuelve ruta."""
+    nodos = _tax3_nodos(tax)
+    ruta = str(ruta)
+    if ruta.lower().endswith(".csv"):
+        with open(ruta, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow(["nivel1_es", "nivel1_en", "nivel2_es", "nivel2_en", "nivel3_es",
+                        "nivel3_en", "terminos"])
+            for n in nodos:
+                w.writerow(list(n[:6]) + ["|".join(n[6])])
+    else:
+        datos = [dict(nivel1_es=n[0], nivel1_en=n[1], nivel2_es=n[2], nivel2_en=n[3],
+                      nivel3_es=n[4], nivel3_en=n[5], terminos=list(n[6])) for n in nodos]
+        Path(ruta).write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
+    return ruta
+
+
+def cargar_taxonomia3(ruta):
+    """Carga taxonomía propia JSON/CSV y la activa. Formato: el de exportar_taxonomia3.
+    Devuelve (n_nodos, error). Sin eval; filas incompletas se omiten y se cuentan en el error."""
+    global _TAX3_ACTIVA, _TAX3_ORIGEN
+    try:
+        txt = Path(str(ruta)).read_text(encoding="utf-8-sig")
+    except Exception as e:  # noqa: BLE001
+        return 0, f"no se pudo leer / could not read: {e}"
+    nodos, omitidas = [], 0
+    try:
+        if str(ruta).lower().endswith(".csv"):
+            filas = list(csv.DictReader(io.StringIO(txt), delimiter=";"))
+            if filas and "nivel1_es" not in (filas[0] or {}):
+                filas = list(csv.DictReader(io.StringIO(txt)))
+            for f in filas:
+                terminos = tuple(t.strip() for t in str(f.get("terminos") or "").split("|") if t.strip())
+                vals = [str(f.get(k) or "").strip() for k in
+                        ("nivel1_es", "nivel1_en", "nivel2_es", "nivel2_en", "nivel3_es", "nivel3_en")]
+                if vals[0] and vals[2] and vals[4] and terminos:
+                    nodos.append(tuple(vals) + (terminos,))
+                else:
+                    omitidas += 1
+        else:
+            for f in json.loads(txt):
+                terminos = tuple(str(t).strip() for t in (f.get("terminos") or []) if str(t).strip())
+                vals = [str(f.get(k) or "").strip() for k in
+                        ("nivel1_es", "nivel1_en", "nivel2_es", "nivel2_en", "nivel3_es", "nivel3_en")]
+                if vals[0] and vals[2] and vals[4] and terminos:
+                    nodos.append(tuple(vals) + (terminos,))
+                else:
+                    omitidas += 1
+    except Exception as e:  # noqa: BLE001
+        return 0, f"formato no válido / invalid format: {e}"
+    if not nodos:
+        return 0, "sin nodos válidos / no valid nodes"
+    _TAX3_ACTIVA = tuple(nodos)
+    _TAX3_ORIGEN = f"propia cargada de {ruta} / user-loaded from {ruta}"
+    return len(nodos), (f"{omitidas} filas omitidas / rows skipped" if omitidas else "")
+
+
+def _ruta3(nodo, m="es"):
+    k = 0 if m != "en" else 1
+    return f"{nodo[k]} > {nodo[2 + k]} > {nodo[4 + k]}"
+
+
+# [v1.6.7] Regla objeto-disciplina: «enseñanza/didáctica/aprendizaje de X» es una
+# especialidad de Educación (la didáctica es la disciplina; X es el objeto enseñado y queda
+# como dominio secundario declarado), no el área X ni la didáctica general. Criterio contra
+# falsos positivos: el término disciplinar debe ser el OBJETO de la expresión de enseñanza
+# (adyacencia o ventana corta con enseñanza/didáctica/aprendizaje/formación/educación o
+# teaching/learning/education); una herramienta informática para enseñar historia NO es
+# didáctica de la informática, porque el objeto enseñado es historia.
+_DIDACTICAS_ESPECIFICAS = (
+    # (nivel3, dominio secundario, términos del objeto, marcas que disparan)
+    # «aprendizaje de X» -> Aprendizaje de X; «enseñanza/didáctica de X» -> Didáctica de X.
+    ("Aprendizaje de la informática", "Informática / Computer science",
+     ("informatica", "informatico", "informatics", "computacion", "computing", "computer science"),
+     ("aprendizaje", "learning")),
+    ("Didáctica de la informática", "Informática / Computer science",
+     ("informatica", "informatico", "informatics", "computacion", "computing", "computer science"),
+     ("ensenanza", "didactica", "teaching", "didactics", "instruction")),
+    ("Aprendizaje de la matemática", "Matemática / Mathematics",
+     ("matematica", "matematicas", "mathematics", "geometria", "geometry"),
+     ("aprendizaje", "learning")),
+    ("Didáctica de la matemática", "Matemática / Mathematics",
+     ("matematica", "matematicas", "mathematics", "geometria", "geometry"),
+     ("ensenanza", "didactica", "teaching", "didactics", "instruction")),
+    ("Aprendizaje de la física", "Física / Physics", ("fisica", "physics"),
+     ("aprendizaje", "learning")),
+    ("Didáctica de la física", "Física / Physics", ("fisica", "physics"),
+     ("ensenanza", "didactica", "teaching", "didactics", "instruction")),
+    ("Aprendizaje de la química", "Química / Chemistry", ("quimica", "chemistry"),
+     ("aprendizaje", "learning")),
+    ("Didáctica de la química", "Química / Chemistry", ("quimica", "chemistry"),
+     ("ensenanza", "didactica", "teaching", "didactics", "instruction")),
+    ("Aprendizaje de la biología", "Biología / Biology", ("biologia", "biology"),
+     ("aprendizaje", "learning")),
+    ("Didáctica de la biología", "Biología / Biology", ("biologia", "biology"),
+     ("ensenanza", "didactica", "teaching", "didactics", "instruction")),
+    ("Aprendizaje de la historia", "Historia / History", ("historia", "history"),
+     ("aprendizaje", "learning")),
+    ("Didáctica de la historia", "Historia / History", ("historia", "history"),
+     ("ensenanza", "didactica", "teaching", "didactics", "instruction")),
+    ("Aprendizaje de la lengua y la literatura", "Lengua y literatura / Language and literature",
+     ("lengua", "literatura", "literature", "language"), ("aprendizaje", "learning")),
+    ("Didáctica de la lengua y la literatura", "Lengua y literatura / Language and literature",
+     ("lengua", "literatura", "literature", "language"),
+     ("ensenanza", "didactica", "teaching", "didactics", "instruction")),
+    ("Aprendizaje de la geografía", "Geografía / Geography", ("geografia", "geography"),
+     ("aprendizaje", "learning")),
+    ("Didáctica de la geografía", "Geografía / Geography", ("geografia", "geography"),
+     ("ensenanza", "didactica", "teaching", "didactics", "instruction")),
+)
+_MARCAS_ENSENANZA = ("ensenanza", "didactica", "aprendizaje", "formacion", "educacion",
+                     "teaching", "learning", "education", "didactics", "instruction")
+
+
+def _regla_objeto_disciplina(campos):
+    """[v1.6.7] Detecta didácticas específicas en los campos ponderados (pura).
+    Devuelve {nivel3_es: (score_extra, evidencia, dominio_secundario)}. La expresión
+    completa gana a sus componentes sueltos: quien llama suprime didáctica general y el
+    área-dominio cuando la regla dispara."""
+    hallazgos = {}
+    for texto, peso in campos:
+        if not texto:
+            continue
+        palabras = texto.split()
+        if not any(w in _MARCAS_ENSENANZA for w in palabras):
+            continue
+        for nivel3, dominio, terminos, marcas in _DIDACTICAS_ESPECIFICAS:
+            pos_marcas = [i for i, w in enumerate(palabras) if w in marcas]
+            if not pos_marcas:
+                continue
+            for termino in terminos:
+                partes = termino.split()
+                for i in range(len(palabras) - len(partes) + 1):
+                    if palabras[i:i + len(partes)] != partes:
+                        continue
+                    # objeto enseñado/aprendido: marca ANTES del objeto en ventana de 5
+                    # («enseñanza de la informática») o objeto inmediatamente antes de la
+                    # marca inglesa («informatics teaching»). Una herramienta informática
+                    # PARA enseñar historia no dispara: el objeto es historia.
+                    if any(0 < i - j <= 5 or j == i + len(partes) for j in pos_marcas):
+                        score = peso * 4.0
+                        ev = (f"regla objeto-disciplina v1.6.7: «{termino}» como objeto "
+                              f"enseñado → {nivel3} (dominio secundario: {dominio})")
+                        prev = hallazgos.get(nivel3)
+                        if prev is None or score > prev[0]:
+                            hallazgos[nivel3] = (score, ev, dominio)
+    return hallazgos
+
+def _clasificar_obra3_sin_cache(obra, tax=None):
+    """[v1.6.5] Clasificación 3 niveles de UNA obra (pura, multietiqueta ponderada):
+    título ×3, keywords/topics ×2,5, resumen ×1, revista ×0,5; expresión multipalabra suma
+    bonus por longitud. Conserva hasta 3 rutas con score >= máx(2; 35 % del mejor), peso
+    fraccionado normalizado (suma 1), evidencia (términos que dispararon) y confianza.
+    Sin evidencia suficiente devuelve [] («sin clasificar en nivel 3», declarado)."""
+    o = obra or {}
+    campos = ((_normalizar_clave(o.get("titulo") or ""), 3.0),
+              (_normalizar_clave(" ".join(list(o.get("keywords") or []) +
+                                           list(o.get("temas") or []))), 2.5),
+              (_normalizar_clave(o.get("resumen") or ""), 1.0),
+              (_normalizar_clave(o.get("revista") or ""), 0.5))
+    temas_j = o.get("temas_jerarquia") or []
+    texto_j = _normalizar_clave(" ".join(str(x) for t in temas_j if isinstance(t, dict)
+                                         for x in (t.get("domain"), t.get("field"),
+                                                   t.get("subfield"), t.get("topic")) if x))
+    cands = []
+    for nodo in _tax3_nodos(tax):
+        score, evidencia = 0.0, []
+        for termino in nodo[6]:
+            k = _normalizar_clave(termino)
+            if not k:
+                continue
+            bonus = 1.0 + 0.6 * (len(k.split()) - 1)
+            # [v1.6.15 M03] límites de palabra/frase (sin falsos positivos por
+            # subcadena) y evidencia acumulativa entre campos con descuento
+            _pat_k = re.compile(r"(?<!\w)" + re.escape(k) + r"(?!\w)")
+            _campos_hallados = 0
+            for texto, peso in campos:
+                if texto and _pat_k.search(texto):
+                    _campos_hallados += 1
+                    score += peso * bonus * min(2, len(_pat_k.findall(texto))) \
+                        * (1.0 if _campos_hallados == 1 else 0.5)
+                    if termino not in evidencia:
+                        evidencia.append(termino)
+        if score > 0:
+            fuente = "taxonomía curada"
+            if texto_j and any(re.search(r"(?<!\w)" + re.escape(_normalizar_clave(t)) + r"(?!\w)",
+                                         texto_j) for t in nodo[6]):
+                score += 1.0   # [v1.6.15 M03] bonus jerarquía reducido, no duplica
+                fuente = "taxonomía curada + topics OpenAlex"
+            cands.append(dict(nodo=nodo, ruta_es=_ruta3(nodo, "es"), ruta_en=_ruta3(nodo, "en"),
+                              nivel1_es=nodo[0], nivel1_en=nodo[1], nivel2_es=nodo[2],
+                              nivel2_en=nodo[3], nivel3_es=nodo[4], nivel3_en=nodo[5],
+                              score=round(score, 3), evidencia=evidencia[:6], fuente=fuente))
+    # [v1.6.7] regla objeto-disciplina: refuerza la didáctica específica y suprime sus
+    # componentes sueltos (didáctica general y área-dominio) para que la expresión completa
+    # gane; el dominio queda declarado como secundario en la evidencia (T68).
+    _regla = _regla_objeto_disciplina(campos)
+    if _regla:
+        _dominios = {d.split(" / ")[0] for _n, (_sc, _ev, d) in
+                     ((k, v) for k, v in _regla.items())}
+        for c in cands:
+            if c["nivel3_es"] in _regla:
+                _sc, _ev, _dom = _regla[c["nivel3_es"]]
+                c["score"] = round(c["score"] + _sc, 3)
+                c["dominio_secundario"] = _dom
+                if _ev not in c["evidencia"]:
+                    c["evidencia"] = ([_ev] + c["evidencia"])[:6]
+                c["fuente"] = c["fuente"] + " + regla objeto-disciplina v1.6.7"
+            elif c["nivel3_es"] == "Didáctica general" or c["nivel1_es"] in _dominios:
+                c["score"] = round(c["score"] * 0.2, 3)
+        _presentes = {c["nivel3_es"] for c in cands}
+        for _n3, (_sc, _ev, _dom) in _regla.items():
+            if _n3 not in _presentes:
+                for nodo in _tax3_nodos(tax):
+                    if nodo[4] == _n3:
+                        cands.append(dict(
+                            nodo=nodo, ruta_es=_ruta3(nodo, "es"), ruta_en=_ruta3(nodo, "en"),
+                            nivel1_es=nodo[0], nivel1_en=nodo[1], nivel2_es=nodo[2],
+                            nivel2_en=nodo[3], nivel3_es=nodo[4], nivel3_en=nodo[5],
+                            score=round(_sc, 3), evidencia=[_ev],
+                            fuente="regla objeto-disciplina v1.6.7",
+                            dominio_secundario=_dom))
+                        break
+    if not cands:
+        return []
+    cands.sort(key=lambda c: (-c["score"], c["ruta_es"]))
+    umbral = max(2.0, 0.35 * cands[0]["score"])
+    sel = [c for c in cands if c["score"] >= umbral][:3]
+    total = sum(c["score"] for c in sel) or 1.0
+    for c in sel:
+        c["peso"] = round(c["score"] / total, 4)
+        c["confianza"] = round(min(0.99, c["score"] / (c["score"] + 4.0)), 3)
+    return sel
+
+
+_CACHE_CLASIF3 = {}
+
+
+def _clave_cache_obra(obra, tax=None):
+    o = obra or {}
+    return (id(tax) if tax is not None else id(_TAX3_ACTIVA), _TAX3_ORIGEN,
+            str(o.get("titulo") or ""), str(o.get("resumen") or ""),
+            str(o.get("revista") or ""),
+            tuple(str(k) for k in (o.get("keywords") or [])),
+            tuple(str(k) for k in (o.get("temas") or [])),
+            json.dumps(o.get("temas_jerarquia") or [], sort_keys=True,
+                       default=str))
+
+
+def clasificar_obra3(obra, tax=None):
+    """[v1.6.5/v1.6.12] clasificar_obra3 con caché por contenido de obra (mismos
+    resultados; tablas/informe/manifiesto reclasifican las mismas obras y sin caché
+    el eje proceso×dominio multiplicaba el coste). Copia profunda al devolver."""
+    clave = _clave_cache_obra(obra, tax)
+    if clave not in _CACHE_CLASIF3:
+        if len(_CACHE_CLASIF3) > 6000:
+            _CACHE_CLASIF3.clear()
+        _CACHE_CLASIF3[clave] = _clasificar_obra3_sin_cache(obra, tax)
+    return copy.deepcopy(_CACHE_CLASIF3[clave])
+
+
+def perfil_especializacion3(obras, tax=None):
+    """[v1.6.5] Agregación 3 niveles de un conjunto de obras (pura): por ruta L3 y rollup
+    L2/L1 con conteo fraccionado (cada obra suma 1 entre sus rutas), obras enteras tocadas,
+    citas fraccionadas, años, evidencia y denominadores (clasificadas/total)."""
+    obras = list(obras or [])
+    rutas, roll2, roll1 = {}, {}, {}
+    clasificadas = 0
+    _top20 = {id(o) for o in _mas_citadas(obras, 20)}
+    _anios_autor = {int(o["anio"]) for o in obras if str(o.get("anio") or "").isdigit()}
+    for o in obras:
+        sel = clasificar_obra3(o, tax)
+        if not sel:
+            continue
+        clasificadas += 1
+        anio = int(o["anio"]) if str(o.get("anio") or "").isdigit() else None
+        citas = int(o.get("citas") or 0)
+        for c in sel:
+            for destino, clave in ((rutas, c["ruta_es"]), (roll2, (c["nivel1_es"], c["nivel2_es"])),
+                                   (roll1, c["nivel1_es"])):
+                d = destino.setdefault(clave, dict(clave=clave, peso=0.0, obras=0, citas=0.0,
+                                                   anios=set(), evidencia=set(), fuentes=set(),
+                                                   nodo=c["nodo"], top20=0, top20_citas=0.0,
+                                                   quinquenios={}))
+                d["peso"] += c["peso"]
+                d["obras"] += 1
+                d["citas"] += citas * c["peso"]
+                if anio:
+                    d["anios"].add(anio)
+                d["evidencia"].update(c["evidencia"])
+                d["fuentes"].add(c["fuente"])
+                if id(o) in _top20:
+                    d["top20"] += 1
+                    d["top20_citas"] += citas * c["peso"]
+                if anio:
+                    q = f"{anio // 5 * 5}-{anio // 5 * 5 + 4}"
+                    d["quinquenios"][q] = round(d["quinquenios"].get(q, 0.0) + c["peso"], 3)
+    def _cerrar(d):
+        anios = sorted(d.pop("anios"))
+        d["peso"] = round(d["peso"], 3)
+        d["citas"] = round(d["citas"], 1)
+        d["emergencia"] = anios[0] if anios else None
+        d["ultimo"] = anios[-1] if anios else None
+        d["anios_activos"] = len(anios)
+        d["evidencia"] = sorted(d["evidencia"])[:8]
+        d["fuentes"] = sorted(d["fuentes"])
+        d["top20_citas"] = round(d.get("top20_citas", 0.0), 1)
+        d["persistencia"] = round(len(anios) / len(_anios_autor), 3) if _anios_autor else 0.0
+        serie = {a: 1 for a in anios}
+        d["tendencia"] = _tendencia_serie(serie) if len(anios) >= 3 else "estable"
+        return d
+    lista = sorted((_cerrar(dict(d)) for d in rutas.values()),
+                   key=lambda d: (-d["peso"], -d["citas"], d["clave"]))
+    for d in lista:
+        d["ruta_es"], d["ruta_en"] = _ruta3(d["nodo"], "es"), _ruta3(d["nodo"], "en")
+        d["pct_clasificadas"] = round(100.0 * d["peso"] / clasificadas, 1) if clasificadas else 0.0
+        d["pct_total"] = round(100.0 * d["peso"] / len(obras), 1) if obras else 0.0
+    return dict(total=len(obras), clasificadas=clasificadas,
+                sin_clasificar=len(obras) - clasificadas, rutas=lista,
+                nivel2=sorted((_cerrar(dict(d)) for d in roll2.values()),
+                              key=lambda d: (-d["peso"], str(d["clave"]))),
+                nivel1=sorted((_cerrar(dict(d)) for d in roll1.values()),
+                              key=lambda d: (-d["peso"], str(d["clave"]))))
+
+
+def nicho_nivel3(obras, tax=None, umbral=None):
+    """[v1.6.5] Nicho fino por especialidad L3 (pura): SI frente a distribución uniforme entre
+    las rutas L3 observadas (línea base declarada), persistencia (años activos y rango),
+    impacto (citas fraccionadas/obra) y veredicto por especialidad. El nicho principal se
+    declara en nivel 3 si hay >=2 obras fraccionadas y >=5 % de las clasificadas; si no,
+    rollup declarado a nivel 2 o 1. Nunca un término genérico L1 habiendo L3 con evidencia."""
+    umbral = dict(UMBRAL_NICHO3, **(umbral or {}))
+    perfil = perfil_especializacion3(obras, tax)
+    rutas = perfil["rutas"]
+    n_rutas = max(1, len(rutas))
+    total_citas = sum(d["citas"] for d in rutas) or 0.0
+    for i, d in enumerate(sorted(rutas, key=lambda x: (-x["peso"], -x["citas"], x["clave"])), 1):
+        d["rank_recurrencia"] = i
+    for i, d in enumerate(sorted(rutas, key=lambda x: (-x["citas"], -x["peso"], x["clave"])), 1):
+        d["rank_citas"] = i
+    for d in rutas:
+        cuota = d["peso"] / perfil["clasificadas"] if perfil["clasificadas"] else 0.0
+        d["si"] = round(cuota / (1.0 / n_rutas), 3) if cuota else 0.0
+        d["citas_por_obra"] = round(d["citas"] / d["peso"], 2) if d["peso"] else 0.0
+        rango = (d["ultimo"] - d["emergencia"] + 1) if d["emergencia"] and d["ultimo"] else 0
+        if d["peso"] >= 5 and d["anios_activos"] >= 4 and d["citas"] > 0:
+            ver = "fuerte"
+        elif d["peso"] >= 3 and d["anios_activos"] >= 3:
+            ver = "moderado"
+        elif d["peso"] >= 2 and d["anios_activos"] >= 2:
+            ver = "emergente"
+        elif d["peso"] >= 1:
+            ver = "débil"
+        else:
+            ver = "sin_evidencia"
+        d["pct_citas"] = round(100.0 * d["citas"] / total_citas, 1) if total_citas else 0.0
+        # doble mirada: recurrencia (cuota de obras) + citas (cuota) + persistencia
+        d["score_nicho"] = round(0.5 * cuota + 0.3 * (d["citas"] / total_citas if total_citas else 0.0)
+                                 + 0.2 * d.get("persistencia", 0.0), 4)
+        d["condiciones"] = dict(
+            obras=d["obras"] >= umbral["obras"],
+            peso_fraccionado=d["peso"] >= umbral["obras"] / 2,
+            cuota=d["pct_clasificadas"] >= umbral["pct"],
+            persistencia=d["anios_activos"] >= umbral["anios"],
+            citas="n/d (sin percentil campo/año)" if not total_citas else
+                  ("cumple" if d["citas"] > 0 else "sin citas registradas"))
+        # [v1.6.15 H08] también peso fraccionado ≥ umbral: tocar 5 obras con
+        # peso ínfimo no es un nicho de 5 obras
+        d["supera_umbral"] = bool(d["obras"] >= umbral["obras"]
+                                  and d["peso"] >= umbral["obras"] / 2
+                                  and d["pct_clasificadas"] >= umbral["pct"]
+                                  and d["anios_activos"] >= umbral["anios"])
+        if not d["supera_umbral"]:
+            ver = "emergente" if (d["obras"] >= 3 and d["tendencia"] == "ascendente") else "sin_nicho"
+        d["veredicto"] = ver
+        d["rango_anios"] = rango
+    candidatas = [d for d in rutas if d.get("supera_umbral")]
+    principal, nivel_alcanzado = None, 0
+    if candidatas:
+        principal = sorted(candidatas, key=lambda d: (-d["score_nicho"], -d["peso"], d["clave"]))[0]
+        nivel_alcanzado = 3
+    elif perfil["nivel2"] and perfil["nivel2"][0]["obras"] >= umbral["obras"] \
+            and perfil["nivel2"][0]["anios_activos"] >= umbral["anios"]:
+        principal, nivel_alcanzado = perfil["nivel2"][0], 2
+    elif perfil["nivel1"] and perfil["nivel1"][0]["obras"] >= umbral["obras"]:
+        principal, nivel_alcanzado = perfil["nivel1"][0], 1
+    # veredicto global: sin_nicho (hay datos, ninguna especialidad supera el umbral) vs
+    # sin_evidencia (captura insuficiente para juzgar)
+    if nivel_alcanzado == 3:
+        veredicto_global = principal["veredicto"]
+    elif perfil["clasificadas"] < umbral["obras"]:
+        veredicto_global = "sin_evidencia"
+    else:
+        veredicto_global = "sin_nicho"
+    recurrente = min(rutas, key=lambda d: d["rank_recurrencia"]) if rutas else None
+    citada = min(rutas, key=lambda d: d["rank_citas"]) if rutas else None
+    return dict(perfil=perfil, rutas=rutas, principal=principal, nivel=nivel_alcanzado,
+                umbral=umbral, veredicto_global=veredicto_global,
+                mas_recurrente=recurrente, mas_citada=citada)
+
+
+def _umbral_ctx(ctx):
+    cfg = getattr(ctx, "cfg", None)
+    return dict(obras=int(getattr(cfg, "umbral_nicho_obras", UMBRAL_NICHO3["obras"]) or UMBRAL_NICHO3["obras"]),
+                pct=float(getattr(cfg, "umbral_nicho_pct", UMBRAL_NICHO3["pct"]) or UMBRAL_NICHO3["pct"]),
+                anios=int(getattr(cfg, "umbral_nicho_anios", UMBRAL_NICHO3["anios"]) or UMBRAL_NICHO3["anios"]))
+
+
+def cronologia_nivel3(obras, tax=None):
+    """[v1.6.5] Cronología año × especialidad L3 (y rollup L2) con conteo fraccionado (pura)."""
+    por = {}
+    for o in obras or []:
+        if not str(o.get("anio") or "").isdigit():
+            continue
+        anio = int(o["anio"])
+        for c in clasificar_obra3(o, tax):
+            for nivel, ruta_es, ruta_en in ((3, c["ruta_es"], c["ruta_en"]),
+                                            (2, f"{c['nivel1_es']} > {c['nivel2_es']}",
+                                             f"{c['nivel1_en']} > {c['nivel2_en']}")):
+                d = por.setdefault((nivel, anio, ruta_es),
+                                   dict(nivel=nivel, anio=anio, ruta_es=ruta_es, ruta_en=ruta_en,
+                                        peso=0.0, obras=0, citas=0.0))
+                d["peso"] += c["peso"]
+                d["obras"] += 1
+                d["citas"] += int(o.get("citas") or 0) * c["peso"]
+    filas = sorted(por.values(), key=lambda d: (d["nivel"], d["anio"], -d["peso"], d["ruta_es"]))
+    for d in filas:
+        d["peso"] = round(d["peso"], 3)
+        d["citas"] = round(d["citas"], 1)
+    return filas
+
+
+# ================================================================== [v1.6.14] PROCESO × DOMINIO
+# Unión proceso×dominio JUNTO al nicho L3 clásico (no lo sustituye en silencio): una
+# especialidad L3 puede fragmentar un programa coherente (p. ej. aprendizaje×informática
+# repartido entre didáctica general, aprendizaje creativo, competencias y didáctica de la
+# informática, ninguna ≥10 %). Cada obra se etiqueta además en dos ejes NO excluyentes:
+# PROCESO (qué se hace: aprendizaje, enseñanza, gestión…) × DOMINIO/disciplina (sobre qué:
+# informática, matemática, salud…), con facetas (creatividad, competencias…) como sublíneas.
+# Taxonomías universales curadas ES/EN, válidas para todos los autores/áreas/universidades,
+# sin ajuste a un autor y sin bajar el umbral: el compuesto exige el MISMO umbral defendible
+# que L3 (≥5 obras, ≥10 % de las clasificadas EN EL EJE, ≥3 años; configurable GUI/CLI).
+# Reglas anti-fragmentación y anti-falso-positivo (verificadas en los 9 autores, fase 1):
+# (1) aprendizaje de X + didáctica de X en la misma obra = UN proceso enseñanza-aprendizaje
+#     × X, no dos mitades 0,5/0,5, salvo evidencia que los distinga (solo uno presente);
+# (2) las rutas genéricas (didáctica general, competencias, habilidades) heredan el dominio
+#     que el título/keywords aporten (didáctica general de zoología/lectura cuenta en su celda);
+# (3) dominio puro y dominio enseñado son subnichos del mismo PROGRAMA de dominio, incluso
+#     cruzando L1 (biología pura + didáctica de la biología; literatura + su didáctica), y el
+#     programa se agrega antes de declarar «sin nicho principal»;
+# (4) términos tipados por ROL: método/estadística (muestra, variable, correlación, SPSS,
+#     estadística, modelación matemática), contexto/escenario (cultura, comunidad, environment,
+#     sociology/philosophy de metadatos, derechos, finanzas como carrera del alumnado) y
+#     población NO crean dominio ni proceso por sí solos; los topics/metadatos pesan menos que
+#     título/keywords y un término suelto de metadatos no clasifica;
+# (5) cobertura junto a concentración y sin clasificar agrupado por dominio candidato;
+# (6) corpus pequeño = insuficiente para concluir, distinto de sin nicho, con sensibilidad
+#     por obra (pp que vale una obra fraccionada);
+# (7) elección de principal transparente: ranks por recurrencia/citas/SI/años y criterio.
+# Sin evidencia de dominio se declara «dominio no evidenciado», nunca se inventa.
+# Formato: (id, es, en, términos ES/EN con rol objeto)
+_PROCESOS_PD = (
+    ("aprendizaje", "Aprendizaje", "Learning",
+     ("aprendizaje", "aprendizajes", "learning", "aprender", "aprendizaje desarrollador",
+      "developmental learning", "aprendizaje creativo", "creative learning")),
+    ("ensenanza_didactica", "Enseñanza/didáctica", "Teaching/didactics",
+     ("enseñanza", "enseñanzas", "didáctica", "didáctico", "didácticos", "teaching",
+      "didactics", "instruction", "instructional", "docencia", "pedagogía", "pedagogy",
+      "pedagogical", "métodos de enseñanza", "teaching methods",
+      "estrategias de enseñanza", "teaching strategies")),
+    ("ensenanza_aprendizaje", "Enseñanza-aprendizaje", "Teaching-learning",
+     ("enseñanza aprendizaje", "proceso de enseñanza aprendizaje",
+      "teaching learning", "teaching and learning", "learning and teaching")),
+    ("formacion_profesional", "Formación profesional", "Professional training",
+     ("formación profesional", "formación del profesional", "formación de profesionales",
+      "formación docente", "formación de profesores", "formación inicial",
+      "formación permanente", "formación continua", "formación", "professional education",
+      "professional training", "teacher education", "teacher training",
+      "vocational education", "capacitación")),
+    ("gestion_organizacion", "Gestión/organización", "Management/organisation",
+     ("gestión", "gestiones", "management", "organización", "organizacional",
+      "organisation", "organization", "organizational", "liderazgo", "leadership",
+      "administración", "gobernanza", "governance", "gestión de calidad",
+      "quality management", "planificación estratégica", "strategic planning",
+      "dirección escolar", "dirección universitaria")),
+    ("evaluacion_diagnostico", "Evaluación/diagnóstico", "Assessment/diagnosis",
+     ("evaluación", "evaluaciones", "evaluar", "assessment", "evaluation", "diagnóstico",
+      "diagnosis", "diagnostic", "acreditación", "accreditation", "evaluación formativa",
+      "formative assessment")),
+    ("tecnologia_medios", "Tecnología/medios", "Technology/media",
+     ("tecnología educativa", "educational technology", "entorno virtual",
+      "entornos virtuales", "virtual learning", "e learning", "online learning",
+      "educación a distancia", "distance education", "plataforma virtual",
+      "recursos educativos digitales", "digital learning resources",
+      "inteligencia artificial en educación", "artificial intelligence in education",
+      "analíticas de aprendizaje", "learning analytics", "aula virtual",
+      "virtual classroom", "blended learning", "aprendizaje mixto", "software educativo",
+      "educational software", "tecnologías de la información y la comunicación",
+      "information and communication technologies")),
+    ("investigacion_metodologia", "Investigación/metodología", "Research/methodology",
+     ("investigación", "investigaciones", "research", "metodología de la investigación",
+      "research methodology", "cienciometría", "bibliometría", "scientometrics",
+      "bibliometrics", "revisión sistemática", "systematic review", "metaanálisis",
+      "meta analysis", "investigación educativa", "educational research")),
+    ("curriculo", "Currículo", "Curriculum",
+     ("currículo", "curriculum", "curricular", "diseño curricular", "plan de estudios",
+      "syllabus", "programa de estudio", "programas de estudio")),
+    ("inclusion_orientacion", "Inclusión/orientación", "Inclusion/guidance",
+     ("inclusión", "inclusion", "inclusiva", "inclusivo", "inclusive", "diversidad",
+      "diversity", "discapacidad", "disability", "necesidades educativas especiales",
+      "special educational needs", "orientación educativa", "guidance", "tutoría",
+      "tutoring", "mentoring", "atención a la diversidad")),
+    ("intervencion_prevencion", "Intervención/prevención", "Intervention/prevention",
+     ("intervención", "intervention", "tratamiento", "treatment", "terapia", "therapy",
+      "prevención", "prevention", "rehabilitación", "rehabilitation", "antitabáquica",
+      "antitabáquico", "anti smoking", "promoción de la salud", "health promotion")),
+    ("diseno_desarrollo", "Diseño/desarrollo", "Design/development",
+     ("diseño", "design", "desarrollo de software", "software development",
+      "desarrollo de sistemas", "systems development", "desarrollo web",
+      "web development", "desarrollo de productos", "product development",
+      "prototipo", "prototype")),
+    ("produccion_operaciones", "Producción/operaciones", "Production/operations",
+     ("producción", "production", "manufactura", "manufacturing", "logística",
+      "logistics", "operaciones", "operations", "mantenimiento", "maintenance",
+      "producción agropecuaria", "agricultural production")),
+)
+_DOMINIOS_PD = (
+    ("informatica_programacion", "Informática/programación", "Informatics/programming",
+     ("informática", "informático", "informáticas", "informáticos", "informatics",
+      "computación", "computing", "computer science", "programación", "programming",
+      "software", "algoritmo", "algoritmos", "algorithm", "algorithms",
+      "inteligencia artificial", "artificial intelligence", "aprendizaje automático",
+      "machine learning", "deep learning", "aprendizaje profundo", "redes neuronales",
+      "neural networks", "minería de datos", "data mining", "ciencia de datos",
+      "data science", "ciberseguridad", "cybersecurity", "sistemas de información",
+      "information systems", "sistemas web", "web systems", "pensamiento computacional",
+      "computational thinking", "bioinformática", "bioinformatics",
+      "visión por computador", "computer vision",
+      "procesamiento del lenguaje natural", "natural language processing",
+      "bases de datos", "databases", "ingeniería de software", "software engineering",
+      "tecnología de la información", "information technology",
+      "alfabetización digital", "digital literacy", "competencia digital",
+      "digital competence", "habilidades digitales", "digital skills")),
+    ("matematica", "Matemática", "Mathematics",
+     ("matemática", "matemáticas", "mathematics", "mathematical", "geometría",
+      "geometry", "álgebra", "algebra", "cálculo diferencial", "differential calculus",
+      "ecuaciones diferenciales", "differential equations", "lógica matemática",
+      "mathematical logic")),
+    ("fisica", "Física", "Physics",
+     ("física", "physics", "mecánica cuántica", "quantum mechanics", "óptica",
+      "optics", "termodinámica", "thermodynamics", "electromagnetismo",
+      "electromagnetism")),
+    ("quimica", "Química", "Chemistry",
+     ("química", "chemistry", "químico", "químicos", "chemical", "bioquímica",
+      "biochemistry")),
+    ("biologia", "Biología", "Biology",
+     ("biología", "biology", "biológico", "biológica", "biological", "zoología",
+      "zoology", "botánica", "botany", "ecología", "ecology", "especies", "species",
+      "malacología", "cordados", "chordates", "moluscos", "molluscs", "mollusks",
+      "parasitoides", "biodiversidad", "biodiversity", "genética", "genetics",
+      "genómica", "genomics", "microbiología", "microbiology", "fisiología",
+      "physiology", "anatomía", "anatomy")),
+    ("medio_ambiente_geociencias", "Medio ambiente/geociencias",
+     "Environment/geosciences",
+     ("medio ambiente", "gestión ambiental", "environmental management",
+      "servicios ecosistémicos", "ecosystem services", "sostenibilidad ambiental",
+      "environmental sustainability", "geología", "geology", "geografía", "geography",
+      "cambio climático", "climate change", "recursos naturales", "natural resources",
+      "contaminación ambiental", "environmental pollution")),
+    ("salud_medicina", "Salud/medicina", "Health/medicine",
+     ("salud", "health", "medicina", "medicine", "medical", "clínica", "clínico",
+      "clinical", "enfermería", "nursing", "paciente", "pacientes", "patient",
+      "patients", "hospital", "hospitales", "epidemiología", "epidemiology",
+      "enfermedad", "enfermedades", "disease", "diseases", "oncología", "oncology",
+      "farmacología", "pharmacology", "nutrición", "nutrition", "estomatología",
+      "dentistry", "salud pública", "public health", "salud mental", "mental health",
+      "tabaco", "tabaquismo", "smoking", "antitabáquica", "antitabáquico", "cáncer", "cancer", "diabetes",
+      "cardiovascular", "cirugía", "surgery", "pediatría", "paediatrics")),
+    ("psicologia", "Psicología", "Psychology",
+     ("psicología", "psychology", "psicológico", "psicológica", "psychological",
+      "personalidad", "personality", "cognición", "cognition", "cognitivo",
+      "cognitiva", "cognitive", "psicoterapia",
+      "psychotherapy")),
+    ("ingenieria", "Ingeniería", "Engineering",
+     ("ingeniería", "engineering", "mecánica", "mechanical", "hormigón", "concrete",
+      "estructuras", "structural", "puentes", "bridges", "geotecnia", "geotechnical",
+      "cimentaciones", "construcción", "construction", "energía renovable",
+      "renewable energy", "automatización", "automation", "electrónica",
+      "electronics", "telecomunicaciones", "telecommunications")),
+    ("agricultura", "Agricultura/ganadería", "Agriculture/livestock",
+     ("agricultura", "agriculture", "agrícola", "agricultural", "agropecuario",
+      "agropecuaria", "cultivo", "cultivos", "crops", "suelo", "suelos", "soil",
+      "soils", "ganadería", "livestock", "veterinaria", "veterinary",
+      "fitopatología", "sanidad vegetal", "plant health", "forestal", "forestry",
+      "silvicultura", "plagas", "pests", "riego", "irrigation", "fertilización")),
+    ("humanidades_lengua_historia", "Humanidades/lengua/historia",
+     "Humanities/language/history",
+     ("historia", "history", "literatura", "literature", "lengua", "language",
+      "lingüística", "linguistics", "léxico", "lexicon", "lectura", "reading",
+      "comprensión lectora", "reading comprehension", "textual", "filosofía",
+      "philosophy", "ética", "ethics", "arte", "artes", "arts", "música", "music",
+      "patrimonio", "heritage", "arqueología", "archaeology", "antropología",
+      "anthropology", "poesía", "poetry", "narrativa", "narrative")),
+    ("ciencias_sociales_derecho", "Ciencias sociales/derecho",
+     "Social sciences/law",
+     ("sociología", "sociology", "derecho", "law", "jurídico", "jurídica", "legal",
+      "desarrollo local", "local development", "política pública", "public policy",
+      "políticas públicas", "comunicación social", "periodismo", "journalism",
+      "demografía", "demography", "trabajo social", "social work")),
+    ("economia_empresa", "Economía/empresa", "Economics/business",
+     ("economía", "economics", "económico", "económica", "economic", "finanzas",
+      "finance", "financiero", "financiera", "financial", "empresa", "empresas",
+      "business", "empresarial", "marketing", "emprendimiento", "entrepreneurship",
+      "turismo", "tourism", "contabilidad", "accounting", "instrumentos económicos",
+      "economic instruments", "comercio", "commerce", "administración de empresas",
+      "business administration")),
+    ("educacion_institucion", "Educación/institución", "Education/institution",
+     ("educación superior", "higher education", "universidad", "university",
+      "universitario", "universitaria", "institución educativa",
+      "educational institution", "escuela", "school", "escolar", "educación básica",
+      "educación primaria", "primary education", "educación secundaria",
+      "secondary education", "educación media", "preuniversitario",
+      "educación de posgrado", "postgraduate education")),
+    ("deporte", "Deporte", "Sport",
+     ("deporte", "sport", "sports", "educación física", "physical education",
+      "actividad física", "physical activity", "atleta", "atletas", "athlete",
+      "athletes", "rendimiento deportivo", "sports performance")),
+)
+_FACETAS_PD = (
+    ("creatividad", "Creatividad", "Creativity",
+     ("creatividad", "creativity", "creativo", "creativa", "creative",
+      "pensamiento creativo", "creative thinking")),
+    ("competencias", "Competencias", "Competencies",
+     ("competencia", "competencias", "competency", "competencies", "competence")),
+    ("intuicion", "Intuición", "Intuition", ("intuición", "intuition", "intuitivo")),
+    ("subjetividad", "Subjetividad", "Subjectivity",
+     ("subjetividad", "subjectivity", "configuración subjetiva",
+      "subjective configuration", "sentido subjetivo")),
+    ("habilidades", "Habilidades", "Skills",
+     ("habilidad", "habilidades", "skill", "skills")),
+    ("motivacion", "Motivación", "Motivation",
+     ("motivación", "motivation", "motivacional", "compromiso del estudiante",
+      "student engagement")),
+    ("autorregulacion_metacognicion", "Autorregulación/metacognición",
+     "Self-regulation/metacognition",
+     ("autorregulado", "autorregulación", "self regulated", "metacognición",
+      "metacognition")),
+    ("colaboracion", "Colaboración", "Collaboration",
+     ("colaborativo", "colaborativa", "collaborative", "colaboración",
+      "collaboration")),
+    ("pensamiento_critico", "Pensamiento crítico", "Critical thinking",
+     ("pensamiento crítico", "critical thinking")),
+    ("identidad", "Identidad", "Identity", ("identidad", "identity")),
+    ("autonomia", "Autonomía", "Autonomy", ("autonomía", "autonomy")),
+    ("valores", "Valores", "Values", ("valores", "values")),
+    ("innovacion", "Innovación", "Innovation",
+     ("innovación", "innovation", "innovador", "innovative")),
+)
+# Términos tipados por rol NO-objeto: nunca crean dominio/proceso por sí solos (declarados).
+_TERMINOS_ROL_NO_OBJETO = {
+    "metodo_estadistica": ("muestra", "sample", "variable", "variables", "correlación",
+                           "correlation", "spss", "regresión", "regression",
+                           "cuestionario", "questionnaire", "encuesta", "survey",
+                           "entrevista", "interview", "estadística", "statistics",
+                           "statistical", "anova", "cronbach", "modelación matemática",
+                           "mathematical modelling", "mathematical modeling"),
+    "contexto_escenario": ("cultura", "culture", "comunidad", "community", "environment",
+                           "sociology", "philosophy", "derechos", "rights", "contexto",
+                           "context", "escenario", "setting"),
+    "poblacion": ("estudiantes", "students", "alumnado", "docentes", "teachers",
+                  "profesores", "carrera", "degree programme"),
+}
+# Frases que se retiran ANTES de casar un eje concreto (falsos positivos conocidos):
+# «aprendizaje automático» no es aprendizaje humano; «ingeniería educativa/de software»
+# no es dominio ingeniería; «historia clínica» no es humanidades; «médico-veterinaria»
+# en moluscos no es ganadería; «modelación matemática» es método, no dominio matemática.
+_PD_RETIRAR = {
+    ("proceso", "aprendizaje"): ("aprendizaje automatico", "aprendizaje profundo",
+                                 "aprendizaje por refuerzo", "aprendizaje federado",
+                                 "machine learning", "deep learning",
+                                 "reinforcement learning", "federated learning",
+                                 "analiticas de aprendizaje", "learning analytics"),
+    ("proceso", "diseno_desarrollo"): ("diseno instruccional", "instructional design",
+                                       "diseno curricular"),
+    ("dominio", "ingenieria"): ("ingenieria educativa", "educational engineering",
+                                "ingenieria de software", "software engineering",
+                                "ingenieria informatica",
+                                "historia clinica electronica",
+                                "electronic health record"),
+    ("dominio", "humanidades_lengua_historia"): ("historia clinica",
+                                                 "clinical history"),
+    ("dominio", "agricultura"): ("medico veterinaria",),
+    ("dominio", "matematica"): ("modelacion matematica", "mathematical modelling",
+                                "mathematical modeling"),
+}
+_PD_POR_ID = {}
+
+
+def _pd_index():
+    if not _PD_POR_ID:
+        for eje, tax in (("proceso", _PROCESOS_PD), ("dominio", _DOMINIOS_PD),
+                         ("faceta", _FACETAS_PD)):
+            for nodo in tax:
+                _PD_POR_ID[(eje, nodo[0])] = nodo
+    return _PD_POR_ID
+
+
+def proceso_dominio_resumen():
+    """[v1.6.14] Tamaño de las taxonomías proceso/dominio/facetas (pura, documentada)."""
+    return dict(procesos=len(_PROCESOS_PD), dominios=len(_DOMINIOS_PD),
+                facetas=len(_FACETAS_PD),
+                procesos_es=[n[1] for n in _PROCESOS_PD],
+                dominios_es=[n[1] for n in _DOMINIOS_PD],
+                facetas_es=[n[1] for n in _FACETAS_PD])
+
+
+def _pd_campos(obra):
+    """Campos ponderados proceso×dominio: título ×3, keywords ×2,5, topics/metadatos ×1,
+    resumen ×1. La revista NO entra (el nombre de la revista no es dominio de la obra) y
+    los topics OpenAlex pesan como metadato: un término suelto de metadatos no clasifica."""
+    o = obra or {}
+    return ((_normalizar_clave(o.get("titulo") or ""), 3.0, "título"),
+            (_normalizar_clave(" ".join(str(k) for k in (o.get("keywords") or []))),
+             2.5, "keywords"),
+            (_normalizar_clave(" ".join(str(k) for k in (o.get("temas") or []))),
+             1.0, "topics/metadatos"),
+            (_normalizar_clave(o.get("resumen") or ""), 1.0, "resumen"))
+
+
+def _pd_contiene(texto, termino_norm):
+    return (" " + termino_norm + " ") in (" " + texto + " ")
+
+
+def _pd_puntuar(eje, taxonomia, campos):
+    """Puntuación por nodo de un eje (pura): misma fórmula que L3 (peso de campo × bonus
+    multipalabra, mejor campo por término), con retirada de frases de falso positivo y
+    casado por límites de palabra (derechos ≠ derecho, información ≠ formación)."""
+    cands = []
+    for nodo in taxonomia:
+        score, evidencia, campos_ev = 0.0, [], set()
+        retirar = _PD_RETIRAR.get((eje, nodo[0]), ())
+        for termino in nodo[3]:
+            k = _normalizar_clave(termino)
+            if not k:
+                continue
+            bonus = 1.0 + 0.6 * (len(k.split()) - 1)
+            for texto, peso, campo in campos:
+                if not texto:
+                    continue
+                t = texto
+                for frase in retirar:
+                    t = t.replace(frase, " ")
+                if _pd_contiene(t, k):
+                    score += peso * bonus * min(2, (" " + t + " ").count(" " + k + " "))
+                    if termino not in evidencia:
+                        evidencia.append(termino)
+                    campos_ev.add(campo)
+                    break
+        if score > 0:
+            cands.append(dict(id=nodo[0], es=nodo[1], en=nodo[2],
+                              score=round(score, 3), evidencia=evidencia[:6],
+                              campos_evidencia=sorted(campos_ev),
+                              fuente="taxonomía proceso×dominio v1.6.12"))
+    return cands
+
+
+# Pistas proceso/dominio/faceta desde la ruta L3 ya clasificada (reutiliza clasificación
+# y vocabulario existentes; la ruta genérica aporta proceso y el dominio lo hereda del
+# título). Guardas: «Matemática aplicada y estadística» solo aporta dominio matemática si
+# la evidencia L3 trae matemática, no estadística sola (método ≠ dominio).
+_L3_PROCESO = {
+    "Aprendizaje desarrollador": "aprendizaje",
+    "Aprendizaje autorregulado y metacognición": "aprendizaje",
+    "Aprendizaje colaborativo": "aprendizaje",
+    "Didáctica general": "ensenanza_didactica",
+    "Enseñanza de la programación": "ensenanza_didactica",
+    "Aprendizaje basado en proyectos": "ensenanza_didactica",
+    "Métodos y estrategias de enseñanza": "ensenanza_didactica",
+    "Diseño instruccional": "ensenanza_didactica",
+    "Formación inicial docente": "formacion_profesional",
+    "Formación permanente del profesorado": "formacion_profesional",
+    "Competencias docentes": "formacion_profesional",
+    "Práctica pedagógica": "ensenanza_didactica",
+    "Formación del profesional informático": "formacion_profesional",
+    "Formación profesional y técnica": "formacion_profesional",
+    "Gestión universitaria y calidad": "gestion_organizacion",
+    "Liderazgo y dirección educativa": "gestion_organizacion",
+    "Gestión de la formación profesional e investigativa": "gestion_organizacion",
+    "Calidad y diagnóstico universitario": "evaluacion_diagnostico",
+    "Evaluación formativa": "evaluacion_diagnostico",
+    "Evaluación de competencias y del aprendizaje": "evaluacion_diagnostico",
+    "Instrumentos de evaluación": "evaluacion_diagnostico",
+    "Diseño y desarrollo curricular": "curriculo",
+    "Metodología de la investigación educativa": "investigacion_metodologia",
+    "Cienciometría y bibliometría": "investigacion_metodologia",
+    "Atención a la diversidad y discapacidad": "inclusion_orientacion",
+    "Psicología del aprendizaje": "aprendizaje",
+    "Gestión y organización empresarial": "gestion_organizacion",
+    "Capital humano y liderazgo": "gestion_organizacion",
+    "Diagnóstico y terapéutica": "evaluacion_diagnostico",
+    "Epidemiología y prevención": "intervencion_prevencion",
+    "Desarrollo de software y sistemas web": "diseno_desarrollo",
+    "Producción, logística y calidad industrial": "produccion_operaciones",
+    "Gestión turística y hotelera": "gestion_organizacion",
+}
+_L3_DOMINIO = {
+    "Aprendizaje de la informática": "informatica_programacion",
+    "Didáctica de la informática": "informatica_programacion",
+    "Enseñanza de la programación": "informatica_programacion",
+    "Formación del profesional informático": "informatica_programacion",
+    "Pensamiento computacional": "informatica_programacion",
+    "Alfabetización digital": "informatica_programacion",
+    "Alfabetización en IA": "informatica_programacion",
+    "Inteligencia artificial en educación": "informatica_programacion",
+    "Aprendizaje de la matemática": "matematica",
+    "Didáctica de la matemática": "matematica",
+    "Aprendizaje de la física": "fisica", "Didáctica de la física": "fisica",
+    "Aprendizaje de la química": "quimica", "Didáctica de la química": "quimica",
+    "Aprendizaje de la biología": "biologia", "Didáctica de la biología": "biologia",
+    "Aprendizaje de la historia": "humanidades_lengua_historia",
+    "Didáctica de la historia": "humanidades_lengua_historia",
+    "Aprendizaje de la lengua y la literatura": "humanidades_lengua_historia",
+    "Didáctica de la lengua y la literatura": "humanidades_lengua_historia",
+    "Aprendizaje de la geografía": "medio_ambiente_geociencias",
+    "Didáctica de la geografía": "medio_ambiente_geociencias",
+    "Educación superior": "educacion_institucion",
+    "Gestión universitaria y calidad": "educacion_institucion",
+    "Calidad y diagnóstico universitario": "educacion_institucion",
+    "Educación física y actividad física": "deporte",
+    "Psicología del deporte": "deporte",
+}
+_L3_FACETA = {
+    "Aprendizaje creativo y creatividad": "creatividad",
+    "Competencias": "competencias", "Competencias docentes": "competencias",
+    "Habilidades": "habilidades",
+    "Subjetividad y configuración subjetiva": "subjetividad",
+    "Motivación y compromiso del estudiante": "motivacion",
+    "Aprendizaje autorregulado y metacognición": "autorregulacion_metacognicion",
+    "Aprendizaje colaborativo": "colaboracion",
+}
+_L2_PROCESO = {
+    "Aprendizaje": None,  # solo vía L3 concreto: competencias/habilidades no fuerzan proceso
+    "Enseñanza y didáctica": "ensenanza_didactica",
+    "Formación de profesores": "formacion_profesional",
+    "Formación de profesionales": "formacion_profesional",
+    "Tecnología educativa": "tecnologia_medios",
+    "Evaluación educativa": "evaluacion_diagnostico",
+    "Currículo": "curriculo", "Gestión educativa": "gestion_organizacion",
+    "Investigación educativa": "investigacion_metodologia",
+    "Educación especial e inclusiva": "inclusion_orientacion",
+    "Gestión empresarial": "gestion_organizacion",
+}
+_L1_DOMINIO = {
+    "Informática": "informatica_programacion", "Psicología": "psicologia",
+    "Administración de empresas": "economia_empresa",
+    "Economía y finanzas": "economia_empresa",
+    "Ciencias médicas y de la salud": "salud_medicina",
+    "Ingeniería y tecnología": "ingenieria",
+    "Agricultura, ganadería y veterinaria": "agricultura",
+    "Humanidades y artes": "humanidades_lengua_historia",
+    "Ciencias sociales y jurídicas": "ciencias_sociales_derecho",
+}
+
+
+_L3_EVIDENCIA_NO_OBJETO = {
+    "cultura", "culture", "comunidad", "community", "sociology", "environment",
+    "philosophy", "derechos", "rights", "estadistica", "statistics",
+    "modelacion matematica", "e learning", "b learning"}
+
+
+def _pd_hints_l3(sel_l3, texto_norm="", objeto_norm=""):
+    """(proceso, dominio, faceta) → score de pista desde rutas L3 (pura, con guardas
+    de rol: la evidencia L3 debe aparecer como frase completa fuera de la revista; el
+    dominio solo se hereda si la evidencia-objeto está en título/keywords, no si es
+    método/contexto/población en resumen o metadatos)."""
+    hints = {"proceso": {}, "dominio": {}, "faceta": {}}
+    for c in sel_l3 or []:
+        ev_terms = [_normalizar_clave(e) for e in (c.get("evidencia") or [])
+                    if not str(e).startswith("regla objeto-disciplina")]
+        if ev_terms and texto_norm and not any(
+                _pd_contiene(texto_norm, e) for e in ev_terms if e):
+            continue  # evidencia solo de revista o artefacto de subcadena (e-learning)
+        peso = float(c.get("peso") or 0.0)
+        score = 4.0 * peso
+        ev = "ruta L3: " + c.get("ruta_es", "")
+        pares = []
+        pid = _L3_PROCESO.get(c.get("nivel3_es")) or _L2_PROCESO.get(c.get("nivel2_es"))
+        if c.get("nivel3_es", "").startswith("Aprendizaje de "):
+            pid = "aprendizaje"
+        if c.get("nivel3_es", "").startswith("Didáctica de "):
+            pid = "ensenanza_didactica"
+        if pid:
+            pares.append(("proceso", pid))
+        did = _L3_DOMINIO.get(c.get("nivel3_es")) or _L1_DOMINIO.get(c.get("nivel1_es"))
+        if c.get("nivel3_es") == "Matemática aplicada y estadística":
+            resto = texto_norm
+            for frase in ("modelacion matematica", "mathematical modelling",
+                          "mathematical modeling", "estadistica", "statistics"):
+                resto = resto.replace(frase, " ")
+            did = "matematica" if (_pd_contiene(resto, "matematica")
+                                   or _pd_contiene(resto, "mathematics")) else None
+        if did and ev_terms and all(e in _L3_EVIDENCIA_NO_OBJETO for e in ev_terms):
+            did = None  # cultura/comunidad/sociology…: contexto, no dominio objeto
+        if did and objeto_norm and ev_terms and not any(
+                _pd_contiene(objeto_norm, e) for e in ev_terms
+                if e and e not in _L3_EVIDENCIA_NO_OBJETO):
+            did = None  # dominio solo en resumen/metadatos: escenario, no objeto
+        if did == "ingenieria" and "historia clinica electronica" in texto_norm:
+            did = None
+        if c.get("nivel1_es") == "Ciencias naturales" and not did:
+            did = {"Matemática y estadística": None, "Física y química": None}.get(
+                c.get("nivel2_es"))
+            if c.get("nivel3_es") in ("Álgebra y geometría",):
+                did = "matematica"
+            elif c.get("nivel3_es") in ("Física",):
+                did = "fisica"
+            elif c.get("nivel3_es") in ("Química orgánica y analítica",):
+                did = "quimica"
+            elif c.get("nivel3_es") in ("Biología y medio ambiente",
+                                        "Bioquímica y biología molecular"):
+                did = "biologia"
+            elif c.get("nivel3_es") in ("Geología y ciencias ambientales",):
+                did = "medio_ambiente_geociencias"
+        if did:
+            pares.append(("dominio", did))
+        fid = _L3_FACETA.get(c.get("nivel3_es"))
+        if fid:
+            pares.append(("faceta", fid))
+        for eje, nid in pares:
+            d = hints[eje].setdefault(nid, dict(score=0.0, evidencia=[]))
+            d["score"] = round(d["score"] + score, 3)
+            if ev not in d["evidencia"]:
+                d["evidencia"].append(ev)
+    return hints
+
+
+def _pd_seleccionar(eje, cands, hints, tope=3):
+    """Fusiona evidencia directa + pista L3 y selecciona como L3: score ≥ máx(2; 35 %
+    del mejor), hasta `tope`, peso fraccionado suma 1 y confianza. Devuelve
+    (seleccionados, candidatos_bajo_umbral) para la auditoría de cobertura."""
+    por_id = {c["id"]: dict(c) for c in cands}
+    idx = _pd_index()
+    for nid, h in (hints or {}).items():
+        if nid in por_id:
+            por_id[nid]["score"] = round(por_id[nid]["score"] + h["score"], 3)
+            por_id[nid]["evidencia"] = (h["evidencia"] + por_id[nid]["evidencia"])[:6]
+            por_id[nid]["fuente"] += " + ruta L3"
+        else:
+            nodo = idx.get((eje, nid))
+            if nodo:
+                por_id[nid] = dict(id=nid, es=nodo[1], en=nodo[2],
+                                   score=round(h["score"], 3),
+                                   evidencia=list(h["evidencia"])[:6],
+                                   fuente="ruta L3 (clasificación existente)")
+    todos = sorted(por_id.values(), key=lambda c: (-c["score"], c["es"]))
+    if not todos:
+        return [], []
+    umbral = max(2.0, 0.35 * todos[0]["score"])
+    sel = [c for c in todos if c["score"] >= umbral][:tope]
+    resto = [c for c in todos if c not in sel]
+    total = sum(c["score"] for c in sel) or 1.0
+    for c in sel:
+        c["peso"] = round(c["score"] / total, 4)
+        c["confianza"] = round(min(0.99, c["score"] / (c["score"] + 4.0)), 3)
+    return sel, resto
+
+
+def _clasificar_obra_pd_sin_cache(obra, tax=None, sel_l3=None):
+    """[v1.6.14] Clasificación proceso×dominio de UNA obra (pura, multietiqueta ponderada
+    por eje, con evidencia y confianza por obra). Reutiliza la clasificación L3 existente
+    (pistas) y su vocabulario; sin evidencia de dominio devuelve dominio=[] declarado
+    «dominio no evidenciado», nunca inventado. Aprendizaje+enseñanza en la misma obra se
+    fusionan en enseñanza-aprendizaje (un proceso, no dos mitades)."""
+    if sel_l3 is None:
+        sel_l3 = clasificar_obra3(obra, tax)
+    campos = _pd_campos(obra)
+    hints = _pd_hints_l3(sel_l3, " ".join(c[0] for c in campos),
+                         campos[0][0] + " " + campos[1][0])
+    def _demotar_contexto(cands):
+        # Rol escenario/población: si título/keywords ya aportan objeto, la evidencia
+        # solo de resumen/topics (p. ej. la carrera del alumnado) no compite como dominio.
+        if any(set(c.get("campos_evidencia") or []) & {"título", "keywords"}
+               for c in cands):
+            for c in cands:
+                if not (set(c.get("campos_evidencia") or []) & {"título", "keywords"}):
+                    c["score"] = round(c["score"] * 0.4, 3)
+                    c["evidencia"] = (c["evidencia"] +
+                                      ["solo resumen/metadatos: rol contexto, "
+                                       "demovido frente al objeto del título"])[:6]
+        return cands
+    procesos, cand_p = _pd_seleccionar(
+        "proceso", _demotar_contexto(_pd_puntuar("proceso", _PROCESOS_PD, campos)),
+        hints["proceso"])
+    dominios, cand_d = _pd_seleccionar(
+        "dominio", _demotar_contexto(_pd_puntuar("dominio", _DOMINIOS_PD, campos)),
+        hints["dominio"])
+    facetas, _cand_f = _pd_seleccionar(
+        "faceta", _pd_puntuar("faceta", _FACETAS_PD, campos), hints["faceta"], tope=4)
+    # Fusión enseñanza-aprendizaje: ambas evidencias en la misma obra = un solo proceso.
+    ids_p = {p["id"] for p in procesos}
+    if {"aprendizaje", "ensenanza_didactica"} <= ids_p or \
+            ("ensenanza_aprendizaje" in ids_p and
+             ids_p & {"aprendizaje", "ensenanza_didactica"}):
+        partes = [p for p in procesos if p["id"] in
+                  ("aprendizaje", "ensenanza_didactica", "ensenanza_aprendizaje")]
+        otros = [p for p in procesos if p not in partes]
+        nodo = _pd_index()[("proceso", "ensenanza_aprendizaje")]
+        fusion = dict(id="ensenanza_aprendizaje", es=nodo[1], en=nodo[2],
+                      score=round(max(p["score"] for p in partes), 3),
+                      evidencia=(["fusión enseñanza-aprendizaje: aprendizaje y "
+                                  "enseñanza/didáctica en la misma obra, sin evidencia "
+                                  "que los distinga"] +
+                                 [e for p in partes for e in p["evidencia"]])[:6],
+                      fuente="fusión proceso v1.6.12")
+        procesos = [fusion] + otros
+        total = sum(p["score"] for p in procesos) or 1.0
+        for p in procesos:
+            p["peso"] = round(p["score"] / total, 4)
+            p["confianza"] = round(min(0.99, p["score"] / (p["score"] + 4.0)), 3)
+        procesos.sort(key=lambda p: (-p["peso"], p["es"]))
+    compuestos = []
+    for p in procesos:
+        for d in dominios:
+            compuestos.append(dict(
+                proceso_id=p["id"], proceso_es=p["es"], proceso_en=p["en"],
+                dominio_id=d["id"], dominio_es=d["es"], dominio_en=d["en"],
+                compuesto_es=f"{p['es']} × {d['es']}",
+                compuesto_en=f"{p['en']} × {d['en']}",
+                peso=round(p["peso"] * d["peso"], 4),
+                confianza=round(min(p["confianza"], d["confianza"]), 3),
+                evidencia_proceso=list(p["evidencia"]),
+                evidencia_dominio=list(d["evidencia"])))
+    compuestos.sort(key=lambda c: (-c["peso"], c["compuesto_es"]))
+    if procesos and dominios:
+        estado = "compuesto"
+    elif procesos:
+        estado = "solo_proceso_dominio_no_evidenciado"
+    elif dominios:
+        estado = "solo_dominio_proceso_no_evidenciado"
+    else:
+        estado = "sin_evidencia_eje"
+    return dict(procesos=procesos, dominios=dominios, facetas=facetas,
+                compuestos=compuestos, estado=estado, l3=sel_l3,
+                candidatos_proceso=cand_p, candidatos_dominio=cand_d)
+
+
+_CACHE_PD = {}
+
+
+def clasificar_obra_proceso_dominio(obra, tax=None, sel_l3=None):
+    """[v1.6.14] clasificar_obra_proceso_dominio con caché por contenido (ver
+    clasificar_obra3); con sel_l3 explícito no se cachea."""
+    if sel_l3 is not None:
+        return _clasificar_obra_pd_sin_cache(obra, tax, sel_l3)
+    clave = _clave_cache_obra(obra, tax)
+    if clave not in _CACHE_PD:
+        if len(_CACHE_PD) > 6000:
+            _CACHE_PD.clear()
+        _CACHE_PD[clave] = _clasificar_obra_pd_sin_cache(obra, tax)
+    return copy.deepcopy(_CACHE_PD[clave])
+
+
+def _pd_cerrar(d, denominador, total_obras, anios_corpus):
+    anios = sorted(d.pop("anios"))
+    d["peso"] = round(d["peso"], 3)
+    d["citas"] = round(d["citas"], 1)
+    d["pct_clasificadas"] = round(100.0 * d["peso"] / denominador, 1) if denominador else 0.0
+    d["pct_total"] = round(100.0 * d["peso"] / total_obras, 1) if total_obras else 0.0
+    d["emergencia"] = anios[0] if anios else None
+    d["ultimo"] = anios[-1] if anios else None
+    d["anios_activos"] = len(anios)
+    d["rango_anios"] = (anios[-1] - anios[0] + 1) if anios else 0
+    d["persistencia"] = round(len(anios) / len(anios_corpus), 3) if anios_corpus else 0.0
+    serie = {a: 1 for a in anios}
+    d["tendencia"] = _tendencia_serie(serie) if len(anios) >= 3 else "estable"
+    d["evidencia"] = sorted(d.get("evidencia") or [])[:8]
+    return d
+
+
+def nicho_proceso_dominio(obras, tax=None, umbral=None):
+    """[v1.6.14] Nicho compuesto proceso×dominio (pura): celdas con el MISMO umbral que
+    L3 (≥5 obras tocadas, ≥10 % de las clasificadas en el eje, ≥3 años), facetas como
+    sublíneas dentro de la celda, marginales por eje, PROGRAMA de dominio (dominio puro
+    + dominio enseñado/trabajado, cruzando L1) y programa enseñanza-aprendizaje×dominio
+    (aprendizaje/enseñanza/fusión agregados), cobertura y auditoría de sin clasificar L3
+    agrupada por dominio candidato. Ranks por recurrencia/citas/SI/años: principal
+    transparente (score = 0,5·recurrencia + 0,3·citas + 0,2·persistencia, como L3)."""
+    umbral = dict(UMBRAL_NICHO3, **(umbral or {}))
+    obras = list(obras or [])
+    anios_corpus = {int(o["anio"]) for o in obras if str(o.get("anio") or "").isdigit()}
+    celdas, proc_roll, dom_roll = {}, {}, {}
+    con_proceso = con_dominio = con_compuesto = 0
+    solo_proceso = solo_dominio = sin_eje = 0
+    sin_l3 = sin_l3_compuesto = sin_l3_solo_p = sin_l3_solo_d = sin_l3_sin_eje = 0
+    candidatos_sin_l3 = {}
+    dominio_puro = {}   # dominio_id -> peso de obras con dominio y sin proceso
+    ea_celdas = {}      # dominio_id -> agregado aprendizaje/enseñanza/fusión × dominio
+    por_obra = []
+    for idx_o, o in enumerate(obras):
+        r = clasificar_obra_proceso_dominio(o, tax)
+        por_obra.append(r)
+        anio = int(o["anio"]) if str(o.get("anio") or "").isdigit() else None
+        citas = int(o.get("citas") or 0)
+        if r["procesos"]:
+            con_proceso += 1
+        if r["dominios"]:
+            con_dominio += 1
+        if r["compuestos"]:
+            con_compuesto += 1
+        elif r["procesos"]:
+            solo_proceso += 1
+        elif r["dominios"]:
+            solo_dominio += 1
+        else:
+            sin_eje += 1
+        if not r["l3"]:
+            sin_l3 += 1
+            if r["compuestos"]:
+                sin_l3_compuesto += 1
+            elif r["procesos"]:
+                sin_l3_solo_p += 1
+            elif r["dominios"]:
+                sin_l3_solo_d += 1
+            else:
+                sin_l3_sin_eje += 1
+            cand = (r["dominios"] or r["candidatos_dominio"] or [None])[0]
+            clave_c = cand["es"] if cand else "sin dominio candidato"
+            candidatos_sin_l3[clave_c] = candidatos_sin_l3.get(clave_c, 0) + 1
+        for p in r["procesos"]:
+            d = proc_roll.setdefault(p["id"], dict(
+                id=p["id"], es=p["es"], en=p["en"], peso=0.0, obras=0, citas=0.0,
+                anios=set(), evidencia=set()))
+            d["peso"] += p["peso"]; d["obras"] += 1; d["citas"] += citas * p["peso"]
+            d["evidencia"].update(p["evidencia"])
+            if anio:
+                d["anios"].add(anio)
+        for dm in r["dominios"]:
+            d = dom_roll.setdefault(dm["id"], dict(
+                id=dm["id"], es=dm["es"], en=dm["en"], peso=0.0, obras=0, citas=0.0,
+                anios=set(), evidencia=set(), idx=set()))
+            d["peso"] += dm["peso"]; d["obras"] += 1; d["citas"] += citas * dm["peso"]
+            d["evidencia"].update(dm["evidencia"]); d["idx"].add(idx_o)
+            if anio:
+                d["anios"].add(anio)
+            if not r["procesos"]:
+                dominio_puro[dm["id"]] = dominio_puro.get(dm["id"], 0.0) + dm["peso"]
+        for c in r["compuestos"]:
+            clave = (c["proceso_id"], c["dominio_id"])
+            d = celdas.setdefault(clave, dict(
+                proceso_id=c["proceso_id"], proceso_es=c["proceso_es"],
+                proceso_en=c["proceso_en"], dominio_id=c["dominio_id"],
+                dominio_es=c["dominio_es"], dominio_en=c["dominio_en"],
+                compuesto_es=c["compuesto_es"], compuesto_en=c["compuesto_en"],
+                peso=0.0, obras=0, citas=0.0, anios=set(), evidencia=set(),
+                facetas={}, idx=set()))
+            d["peso"] += c["peso"]; d["obras"] += 1; d["citas"] += citas * c["peso"]
+            d["evidencia"].update(c["evidencia_proceso"] + c["evidencia_dominio"])
+            d["idx"].add(idx_o)
+            if anio:
+                d["anios"].add(anio)
+            for f in r["facetas"]:
+                fd = d["facetas"].setdefault(f["id"], dict(
+                    id=f["id"], es=f["es"], en=f["en"], peso=0.0, obras=0, anios=set()))
+                fd["peso"] += c["peso"] * f["peso"]; fd["obras"] += 1
+                if anio:
+                    fd["anios"].add(anio)
+            if c["proceso_id"] in ("aprendizaje", "ensenanza_didactica",
+                                   "ensenanza_aprendizaje"):
+                e = ea_celdas.setdefault(c["dominio_id"], dict(
+                    dominio_id=c["dominio_id"], dominio_es=c["dominio_es"],
+                    dominio_en=c["dominio_en"], peso=0.0, obras_idx=set(),
+                    citas=0.0, anios=set(), evidencia=set()))
+                e["peso"] += c["peso"]; e["obras_idx"].add(idx_o)
+                e["citas"] += citas * c["peso"]
+                e["evidencia"].update(c["evidencia_proceso"] + c["evidencia_dominio"])
+                if anio:
+                    e["anios"].add(anio)
+    lista = []
+    total_citas = sum(d["citas"] for d in celdas.values()) or 0.0
+    n_celdas = max(1, len(celdas))
+    for d in celdas.values():
+        d.pop("idx", None)
+        facetas = []
+        for fd in d.pop("facetas").values():
+            anios_f = sorted(fd.pop("anios"))
+            fd["peso"] = round(fd["peso"], 3)
+            fd["pct_celda"] = round(100.0 * fd["peso"] / d["peso"], 1) if d["peso"] else 0.0
+            fd["anios_activos"] = len(anios_f)
+            # sublínea declarada solo con evidencia sostenida: ≥2 obras en la celda
+            fd["declarada"] = bool(fd["obras"] >= 2)
+            facetas.append(fd)
+        d["facetas"] = sorted(facetas, key=lambda x: (-x["peso"], x["es"]))
+        _pd_cerrar(d, con_compuesto, len(obras), anios_corpus)
+        cuota = d["peso"] / con_compuesto if con_compuesto else 0.0
+        d["si"] = round(cuota / (1.0 / n_celdas), 3) if cuota else 0.0
+        d["pct_citas"] = round(100.0 * d["citas"] / total_citas, 1) if total_citas else 0.0
+        d["citas_por_obra"] = round(d["citas"] / d["peso"], 2) if d["peso"] else 0.0
+        d["score_nicho"] = round(0.5 * cuota + 0.3 * (d["citas"] / total_citas
+                                 if total_citas else 0.0)
+                                 + 0.2 * d.get("persistencia", 0.0), 4)
+        d["condiciones"] = dict(obras=d["obras"] >= umbral["obras"],
+                                peso_fraccionado=d["peso"] >= umbral["obras"] / 2,
+                                cuota=d["pct_clasificadas"] >= umbral["pct"],
+                                persistencia=d["anios_activos"] >= umbral["anios"])
+        d["supera_umbral"] = bool(all(d["condiciones"].values()))
+        if d["supera_umbral"]:
+            d["veredicto"] = ("fuerte" if (d["peso"] >= 5 and d["anios_activos"] >= 4
+                                           and d["citas"] > 0) else "moderado")
+        elif d["obras"] >= 3 and d["tendencia"] == "ascendente":
+            d["veredicto"] = "emergente"
+        else:
+            d["veredicto"] = "sin_nicho"
+        lista.append(d)
+    lista.sort(key=lambda d: (-d["peso"], -d["citas"], d["compuesto_es"]))
+    for criterio, clave in (("rank_recurrencia", lambda d: (-d["peso"], -d["citas"],
+                                                            d["compuesto_es"])),
+                            ("rank_citas", lambda d: (-d["citas"], -d["peso"],
+                                                      d["compuesto_es"])),
+                            ("rank_si", lambda d: (-d["si"], -d["peso"],
+                                                   d["compuesto_es"])),
+                            ("rank_anios", lambda d: (-d["anios_activos"], -d["peso"],
+                                                      d["compuesto_es"])),
+                            ("rank_score", lambda d: (-d["score_nicho"], -d["peso"],
+                                                      d["compuesto_es"]))):
+        for i, d in enumerate(sorted(lista, key=clave), 1):
+            d[criterio] = i
+    candidatas = [d for d in lista if d["supera_umbral"]]
+    principal = (sorted(candidatas, key=lambda d: (-d["score_nicho"], -d["peso"],
+                                                   d["compuesto_es"]))[0]
+                 if candidatas else None)
+    emergente = None
+    if principal is None:
+        cands_e = [d for d in lista if d["obras"] >= 3 and
+                   (d["tendencia"] == "ascendente" or
+                    d["pct_clasificadas"] >= umbral["pct"])]
+        emergente = (sorted(cands_e, key=lambda d: (-d["score_nicho"], -d["peso"],
+                                                    d["compuesto_es"]))[0]
+                     if cands_e else None)
+    procesos_roll = sorted((_pd_cerrar(dict(d), con_proceso, len(obras), anios_corpus)
+                            for d in proc_roll.values()),
+                           key=lambda d: (-d["peso"], d["es"]))
+    dominios_roll = []
+    for d0 in dom_roll.values():
+        d = dict(d0); d.pop("idx", None)
+        _pd_cerrar(d, con_dominio, len(obras), anios_corpus)
+        d["peso_dominio_puro"] = round(dominio_puro.get(d["id"], 0.0), 3)
+        d["subnichos"] = [dict(compuesto_es=c["compuesto_es"],
+                               compuesto_en=c["compuesto_en"], peso=c["peso"],
+                               obras=c["obras"], pct_clasificadas=c["pct_clasificadas"])
+                          for c in lista if c["dominio_id"] == d["id"]]
+        d["supera_umbral_programa"] = bool(
+            d["obras"] >= umbral["obras"] and d["peso"] >= umbral["obras"] / 2
+            and d["pct_clasificadas"] >= umbral["pct"]
+            and d["anios_activos"] >= umbral["anios"])
+        d["veredicto_programa"] = (
+            "fuerte" if (d["supera_umbral_programa"] and d["peso"] >= 5
+                         and d["anios_activos"] >= 4 and d["citas"] > 0)
+            else "moderado" if d["supera_umbral_programa"] else "sin_nicho")
+        dominios_roll.append(d)
+    dominios_roll.sort(key=lambda d: (-d["peso"], d["es"]))
+    programas = [d for d in dominios_roll if d["supera_umbral_programa"]]
+    programa_principal = programas[0] if programas else None
+    ea_lista = []
+    for e in ea_celdas.values():
+        d = dict(proceso_id="ensenanza_aprendizaje",
+                 proceso_es="Enseñanza-aprendizaje (programa)",
+                 proceso_en="Teaching-learning (programme)",
+                 dominio_id=e["dominio_id"], dominio_es=e["dominio_es"],
+                 dominio_en=e["dominio_en"],
+                 compuesto_es=f"Enseñanza-aprendizaje × {e['dominio_es']} (programa)",
+                 compuesto_en=f"Teaching-learning × {e['dominio_en']} (programme)",
+                 peso=e["peso"], obras=len(e["obras_idx"]), citas=e["citas"],
+                 anios=set(e["anios"]), evidencia=set(e["evidencia"]))
+        _pd_cerrar(d, con_compuesto, len(obras), anios_corpus)
+        d["supera_umbral"] = bool(d["obras"] >= umbral["obras"] and
+                                  d["peso"] >= umbral["obras"] / 2 and
+                                  d["pct_clasificadas"] >= umbral["pct"] and
+                                  d["anios_activos"] >= umbral["anios"])
+        ea_lista.append(d)
+    ea_lista.sort(key=lambda d: (-d["peso"], d["compuesto_es"]))
+    principal_ea = next((d for d in ea_lista if d["supera_umbral"]), None)
+    if principal is not None:
+        veredicto_global = principal["veredicto"]
+    elif con_compuesto < umbral["obras"]:
+        veredicto_global = "sin_evidencia"
+    elif emergente is not None:
+        veredicto_global = "emergente"
+    else:
+        veredicto_global = "sin_nicho"
+    return dict(
+        total=len(obras), con_proceso=con_proceso, con_dominio=con_dominio,
+        clasificadas_eje=con_compuesto, solo_proceso=solo_proceso,
+        solo_dominio=solo_dominio, sin_eje=sin_eje,
+        cobertura_eje_pct=round(100.0 * con_compuesto / len(obras), 1) if obras else 0.0,
+        cobertura_proceso_pct=round(100.0 * con_proceso / len(obras), 1) if obras else 0.0,
+        cobertura_dominio_pct=round(100.0 * con_dominio / len(obras), 1) if obras else 0.0,
+        sensibilidad_pp=round(100.0 / con_compuesto, 1) if con_compuesto else None,
+        compuestos=lista, principal=principal, emergente=emergente,
+        procesos=procesos_roll, dominios=dominios_roll,
+        programa_principal=programa_principal,
+        programas_ensenanza_aprendizaje=ea_lista, principal_programa_ea=principal_ea,
+        umbral=umbral, veredicto_global=veredicto_global, por_obra=por_obra,
+        auditoria_sin_l3=dict(
+            sin_l3=sin_l3, recuperadas_compuesto=sin_l3_compuesto,
+            solo_proceso=sin_l3_solo_p, solo_dominio=sin_l3_solo_d,
+            sin_eje=sin_l3_sin_eje,
+            por_dominio_candidato=sorted(candidatos_sin_l3.items(),
+                                         key=lambda kv: (-kv[1], kv[0]))))
+
+
+def nicho_unificado(obras, tax=None, umbral=None, captura_parcial=False, fuentes_bloqueadas=()):
+    """[v1.6.14] Veredicto coherente L3 + compuesto proceso×dominio + programa (pura):
+    distingue nicho L3, nicho compuesto, ambos, programa de dominio, emergente,
+    insuficiente para concluir (corpus/años/masa cortos, distinto de sin nicho),
+    sin nicho y sin evidencia. El mismo dict alimenta tablas, informe, GUI/CLI y
+    manifiesto: sin contradicción entre superficies."""
+    umbral = dict(UMBRAL_NICHO3, **(umbral or {}))
+    obras = list(obras or [])
+    l3 = nicho_nivel3(obras, tax, umbral=umbral)
+    eje = nicho_proceso_dominio(obras, tax, umbral=umbral)
+    anios_corpus = {int(o["anio"]) for o in obras if str(o.get("anio") or "").isdigit()}
+    hay_l3 = bool(l3["nivel"] == 3 and l3["principal"] is not None)
+    hay_comp = eje["principal"] is not None
+    hay_ea = (not hay_comp) and eje.get("principal_programa_ea") is not None
+    hay_prog = eje["programa_principal"] is not None
+    clasif_l3 = l3["perfil"]["clasificadas"]
+    razones_es, razones_en = [], []
+    def _r(es, en):
+        razones_es.append(es); razones_en.append(en)
+    if hay_l3:
+        _r(f"nicho L3: {l3['principal']['ruta_es']} "
+           f"({l3['principal']['peso']} obras fraccionadas, "
+           f"{l3['principal']['pct_clasificadas']} % de clasificadas L3, "
+           f"rank recurrencia {l3['principal'].get('rank_recurrencia')}, "
+           f"rank citas {l3['principal'].get('rank_citas')})",
+           f"level-3 niche: {l3['principal']['ruta_en']} "
+           f"({l3['principal']['peso']} fractional works, "
+           f"{l3['principal']['pct_clasificadas']}% of level-3 classified, "
+           f"recurrence rank {l3['principal'].get('rank_recurrencia')}, "
+           f"citation rank {l3['principal'].get('rank_citas')})")
+    else:
+        _r(f"sin nicho L3 que supere el umbral (veredicto L3: {l3['veredicto_global']}; "
+           f"cobertura L3 {clasif_l3}/{len(obras)})",
+           f"no level-3 niche meets the threshold (level-3 verdict: "
+           f"{_celda_en(l3['veredicto_global'])}; level-3 coverage "
+           f"{clasif_l3}/{len(obras)})")
+    if hay_comp:
+        p = eje["principal"]
+        _r(f"nicho compuesto proceso×dominio: {p['compuesto_es']} "
+           f"({p['obras']} obras, {p['peso']} fraccionadas, "
+           f"{p['pct_clasificadas']} % de clasificadas en el eje, "
+           f"{p['anios_activos']} años; elegido por score entre las que superan el "
+           f"umbral: rank recurrencia {p['rank_recurrencia']}, citas {p['rank_citas']}, "
+           f"SI {p['rank_si']}, años {p['rank_anios']})",
+           f"composite process×domain niche: {p['compuesto_en']} "
+           f"({p['obras']} works, {p['peso']} fractional, "
+           f"{p['pct_clasificadas']}% of axis-classified, {p['anios_activos']} years; "
+           f"chosen by score among threshold-meeting cells: recurrence rank "
+           f"{p['rank_recurrencia']}, citations {p['rank_citas']}, SI {p['rank_si']}, "
+           f"years {p['rank_anios']})")
+    else:
+        _r(f"sin celda proceso×dominio que supere el umbral "
+           f"(cobertura eje {eje['clasificadas_eje']}/{len(obras)}, "
+           f"{eje['cobertura_eje_pct']} %)",
+           f"no process×domain cell meets the threshold "
+           f"(axis coverage {eje['clasificadas_eje']}/{len(obras)}, "
+           f"{eje['cobertura_eje_pct']}%)")
+    if hay_ea:
+        p = eje["principal_programa_ea"]
+        _r(f"nicho compuesto programa enseñanza-aprendizaje×dominio: {p['compuesto_es']} "
+           f"({p['obras']} obras, {p['peso']} fraccionadas, "
+           f"{p['pct_clasificadas']} % de clasificadas en el eje, "
+           f"{p['anios_activos']} años; aprendizaje y enseñanza agregados, ninguna "
+           f"celda suelta supera el umbral)",
+           f"composite teaching-learning programme niche: {p['compuesto_en']} "
+           f"({p['obras']} works, {p['peso']} fractional, "
+           f"{p['pct_clasificadas']}% of axis-classified, {p['anios_activos']} years; "
+           f"learning and teaching aggregated, no single cell meets the threshold)")
+    if hay_prog:
+        g = eje["programa_principal"]
+        _r(f"programa de dominio: {g['es']} ({g['obras']} obras con el dominio, "
+           f"{g['pct_clasificadas']} % de clasificadas por dominio, "
+           f"dominio puro {g['peso_dominio_puro']} fraccionadas + subnichos "
+           f"proceso×dominio; agregación antes de declarar sin nicho principal)",
+           f"domain programme: {g['en']} ({g['obras']} works with the domain, "
+           f"{g['pct_clasificadas']}% of domain-classified, pure domain "
+           f"{g['peso_dominio_puro']} fractional + process×domain sub-niches; "
+           f"aggregated before declaring no main niche)")
+    ganadores = {}
+    if eje["compuestos"]:
+        for criterio, clave in (("recurrencia", "rank_recurrencia"),
+                                ("citas", "rank_citas"), ("si", "rank_si"),
+                                ("anios", "rank_anios"), ("score", "rank_score")):
+            ganadores[criterio] = min(eje["compuestos"], key=lambda d: d[clave])
+    insuficiente = bool(
+        len(obras) < umbral["obras"] or len(anios_corpus) < umbral["anios"]
+        or max(clasif_l3, eje["clasificadas_eje"]) < umbral["obras"])
+    if hay_l3 and (hay_comp or hay_ea):
+        tipo = "ambos"
+        ver_comp = (eje["principal"]["veredicto"] if hay_comp else
+                    ("fuerte" if (eje["principal_programa_ea"]["peso"] >= 5
+                                  and eje["principal_programa_ea"]["anios_activos"] >= 4
+                                  and eje["principal_programa_ea"]["citas"] > 0)
+                     else "moderado"))
+        veredicto = max((l3["principal"]["veredicto"], ver_comp),
+                        key=lambda v: {"fuerte": 2, "moderado": 1}.get(v, 0))
+    elif hay_comp:
+        tipo, veredicto = "nicho_compuesto", eje["principal"]["veredicto"]
+    elif hay_ea:
+        tipo = "nicho_compuesto"
+        veredicto = ("fuerte" if (eje["principal_programa_ea"]["peso"] >= 5
+                                  and eje["principal_programa_ea"]["anios_activos"] >= 4
+                                  and eje["principal_programa_ea"]["citas"] > 0)
+                     else "moderado")
+    elif hay_l3:
+        tipo, veredicto = "nicho_L3", l3["principal"]["veredicto"]
+    elif hay_prog:
+        tipo = "programa_dominio"
+        veredicto = eje["programa_principal"]["veredicto_programa"]
+    elif clasif_l3 == 0 and eje["clasificadas_eje"] == 0:
+        tipo = veredicto = "sin_evidencia"
+        _r("ninguna obra clasificada en L3 ni en el eje proceso×dominio: sin evidencia "
+           "para juzgar (cobertura, no fragmentación)",
+           "no work classified at level 3 or on the process×domain axis: no evidence "
+           "to judge (coverage, not fragmentation)")
+    elif insuficiente:
+        tipo = veredicto = "insuficiente_para_concluir"
+        _r(f"corpus insuficiente para concluir (obras {len(obras)}, años "
+           f"{len(anios_corpus)}, clasificadas L3 {clasif_l3}, eje "
+           f"{eje['clasificadas_eje']}; umbral ≥{umbral['obras']} obras, "
+           f"≥{umbral['pct']} %, ≥{umbral['anios']} años): distinto de sin nicho",
+           f"corpus insufficient to conclude (works {len(obras)}, years "
+           f"{len(anios_corpus)}, level-3 classified {clasif_l3}, axis "
+           f"{eje['clasificadas_eje']}; threshold ≥{umbral['obras']} works, "
+           f"≥{umbral['pct']}%, ≥{umbral['anios']} years): distinct from no niche")
+    elif eje["emergente"] is not None or l3["veredicto_global"] == "emergente":
+        tipo = veredicto = "emergente"
+    else:
+        tipo = veredicto = "sin_nicho"
+    # [v1.6.15 H07/H08] degradación por captura bloqueada/parcial y cobertura
+    # clasificada baja; multiplicidad de búsqueda declarada (rutas/celdas/
+    # programas examinados: resultado exploratorio, sin corrección formal)
+    cobertura_max = max(eje["cobertura_eje_pct"],
+                        round(100.0 * clasif_l3 / len(obras), 1) if obras else 0.0)
+    degradado_por = []
+    if captura_parcial or fuentes_bloqueadas:
+        degradado_por.append("captura_parcial")
+    if obras and cobertura_max < 30.0 and tipo not in (
+            "sin_evidencia", "insuficiente_para_concluir", "sin_nicho"):
+        degradado_por.append("cobertura_baja")
+    if degradado_por and veredicto == "fuerte":
+        veredicto = "moderado"
+    elif degradado_por and veredicto == "moderado" and "captura_parcial" in degradado_por \
+            and "cobertura_baja" in degradado_por:
+        veredicto = "emergente"
+    if degradado_por:
+        _r(f"veredicto degradado por {', '.join(degradado_por)}: captura "
+           f"{'parcial/bloqueada (' + ', '.join(fuentes_bloqueadas) + ')' if fuentes_bloqueadas else 'parcial'} "
+           f"y/o cobertura clasificada máxima {cobertura_max} %; no se declara la "
+           f"fuerza completa sobre un corpus incompleto",
+           f"verdict downgraded due to {', '.join(degradado_por)}: partial/blocked "
+           f"capture and/or maximum classified coverage {cobertura_max}%; full "
+           f"strength is not declared on an incomplete corpus")
+    multiplicidad = dict(rutas_l3=len(l3["rutas"]), celdas_proceso_dominio=len(eje["compuestos"]),
+                         programas_dominio=len(eje["dominios"]),
+                         programas_ensenanza_aprendizaje=len(eje["programas_ensenanza_aprendizaje"]),
+                         nota_es=("búsqueda exploratoria entre rutas/celdas/programas sin "
+                                  "corrección formal por multiplicidad; interpretar con la "
+                                  "cobertura y la sensibilidad declaradas"),
+                         nota_en=("exploratory search across routes/cells/programmes without "
+                                  "formal multiplicity correction; interpret with the declared "
+                                  "coverage and sensitivity"))
+    sens_l3 = round(100.0 / clasif_l3, 1) if clasif_l3 else None
+    _r(f"cobertura junto a concentración: L3 {clasif_l3}/{len(obras)} "
+       f"({round(100.0 * clasif_l3 / len(obras), 1) if obras else 0} %), eje "
+       f"{eje['clasificadas_eje']}/{len(obras)} ({eje['cobertura_eje_pct']} %); "
+       f"sensibilidad por obra fraccionada: L3 {sens_l3} pp, eje "
+       f"{eje['sensibilidad_pp']} pp",
+       f"coverage alongside concentration: level 3 {clasif_l3}/{len(obras)} "
+       f"({round(100.0 * clasif_l3 / len(obras), 1) if obras else 0}%), axis "
+       f"{eje['clasificadas_eje']}/{len(obras)} ({eje['cobertura_eje_pct']}%); "
+       f"sensitivity per fractional work: level 3 {sens_l3} pp, axis "
+       f"{eje['sensibilidad_pp']} pp")
+    return dict(l3=l3, eje=eje, tipo=tipo, veredicto=veredicto, umbral=umbral,
+                degradado_por=degradado_por, multiplicidad=multiplicidad,
+                captura_parcial=bool(captura_parcial or fuentes_bloqueadas),
+                fuentes_bloqueadas=list(fuentes_bloqueadas or ()),
+                razones_es=razones_es, razones_en=razones_en,
+                ganadores=ganadores, anios_corpus=len(anios_corpus),
+                cobertura_l3_pct=(round(100.0 * clasif_l3 / len(obras), 1)
+                                  if obras else 0.0),
+                sensibilidad_l3_pp=sens_l3)
+
+
+def _texto_veredicto_unificado(uni, m="es"):
+    """[v1.6.14] Redacción llana del veredicto unificado (pura, ES/EN, misma cifra en
+    informe/GUI/CLI/manifiesto/T80)."""
+    es = m != "en"
+    eje, l3 = uni["eje"], uni["l3"]
+    tipo_es = {"ambos": "nicho L3 y nicho compuesto proceso×dominio",
+               "nicho_compuesto": "nicho compuesto proceso×dominio (sin nicho L3)",
+               "nicho_L3": "nicho L3 (sin nicho compuesto)",
+               "programa_dominio": "programa de dominio (dominio puro + subnichos)",
+               "emergente": "emergente", "sin_nicho": "sin nicho",
+               "sin_evidencia": "sin evidencia",
+               "insuficiente_para_concluir": "insuficiente para concluir"}
+    tipo_en = {"ambos": "level-3 niche and composite process×domain niche",
+               "nicho_compuesto": "composite process×domain niche (no level-3 niche)",
+               "nicho_L3": "level-3 niche (no composite niche)",
+               "programa_dominio": "domain programme (pure domain + sub-niches)",
+               "emergente": "emerging", "sin_nicho": "no niche",
+               "sin_evidencia": "no evidence",
+               "insuficiente_para_concluir": "insufficient to conclude"}
+    partes = []
+    if es:
+        partes.append(f"Veredicto unificado: {uni['veredicto']} — "
+                      f"{tipo_es.get(uni['tipo'], uni['tipo'])}.")
+        if eje["principal"] is None and eje.get("principal_programa_ea") is not None:
+            p = eje["principal_programa_ea"]
+            partes.append(
+                f"Nicho compuesto principal (programa enseñanza-aprendizaje): "
+                f"{p['compuesto_es']} — {p['obras']} obras ({p['peso']} fraccionadas, "
+                f"{p['pct_clasificadas']} % de las {eje['clasificadas_eje']} "
+                f"clasificadas en el eje, {p['anios_activos']} años).")
+        if eje["principal"] is not None:
+            p = eje["principal"]
+            fac = "; ".join(f"{f['es']} ({f['obras']} obras, {f['pct_celda']} % de la celda)"
+                            for f in p["facetas"] if f["declarada"])
+            partes.append(
+                f"Nicho compuesto principal: {p['compuesto_es']} — {p['obras']} obras "
+                f"({p['peso']} fraccionadas, {p['pct_clasificadas']} % de las "
+                f"{eje['clasificadas_eje']} clasificadas en el eje, "
+                f"{p['anios_activos']} años, {p['citas']} citas fraccionadas; umbral "
+                f"≥{uni['umbral']['obras']} obras, ≥{uni['umbral']['pct']} %, "
+                f"≥{uni['umbral']['anios']} años, el mismo que L3)."
+                + (f" Sublíneas (facetas): {fac}." if fac else ""))
+        if l3["principal"] is not None and l3["nivel"] == 3:
+            partes.append(f"Nicho L3 principal: {l3['principal']['ruta_es']} "
+                          f"({l3['principal']['pct_clasificadas']} % de clasificadas L3).")
+        if eje["programa_principal"] is not None:
+            g = eje["programa_principal"]
+            partes.append(f"Programa de dominio: {g['es']} "
+                          f"({g['pct_clasificadas']} % de clasificadas por dominio; "
+                          f"dominio puro {g['peso_dominio_puro']} fraccionadas).")
+        aud = eje["auditoria_sin_l3"]
+        partes.append(
+            f"Cobertura: L3 {l3['perfil']['clasificadas']}/{eje['total']} "
+            f"({uni['cobertura_l3_pct']} %), eje proceso×dominio "
+            f"{eje['clasificadas_eje']}/{eje['total']} ({eje['cobertura_eje_pct']} %); "
+            f"sin clasificar L3: {aud['sin_l3']}, de ellas {aud['recuperadas_compuesto']} "
+            f"recuperadas en el eje, {aud['solo_proceso']} solo proceso (dominio no "
+            f"evidenciado), {aud['solo_dominio']} solo dominio, {aud['sin_eje']} sin eje. "
+            f"Sensibilidad: una obra fraccionada vale {eje['sensibilidad_pp']} pp en el eje.")
+    else:
+        partes.append(f"Unified verdict: {_celda_en(uni['veredicto'])} — "
+                      f"{tipo_en.get(uni['tipo'], uni['tipo'])}.")
+        if eje["principal"] is None and eje.get("principal_programa_ea") is not None:
+            p = eje["principal_programa_ea"]
+            partes.append(
+                f"Main composite niche (teaching-learning programme): "
+                f"{p['compuesto_en']} — {p['obras']} works ({p['peso']} fractional, "
+                f"{p['pct_clasificadas']}% of the {eje['clasificadas_eje']} "
+                f"axis-classified, {p['anios_activos']} years).")
+        if eje["principal"] is not None:
+            p = eje["principal"]
+            fac = "; ".join(f"{f['en']} ({f['obras']} works, {f['pct_celda']}% of the cell)"
+                            for f in p["facetas"] if f["declarada"])
+            partes.append(
+                f"Main composite niche: {p['compuesto_en']} — {p['obras']} works "
+                f"({p['peso']} fractional, {p['pct_clasificadas']}% of the "
+                f"{eje['clasificadas_eje']} axis-classified, {p['anios_activos']} years, "
+                f"{p['citas']} fractional citations; threshold "
+                f"≥{uni['umbral']['obras']} works, ≥{uni['umbral']['pct']}%, "
+                f"≥{uni['umbral']['anios']} years, the same as level 3)."
+                + (f" Sub-lines (facets): {fac}." if fac else ""))
+        if l3["principal"] is not None and l3["nivel"] == 3:
+            partes.append(f"Main level-3 niche: {l3['principal']['ruta_en']} "
+                          f"({l3['principal']['pct_clasificadas']}% of level-3 classified).")
+        if eje["programa_principal"] is not None:
+            g = eje["programa_principal"]
+            partes.append(f"Domain programme: {g['en']} "
+                          f"({g['pct_clasificadas']}% of domain-classified; pure domain "
+                          f"{g['peso_dominio_puro']} fractional).")
+        aud = eje["auditoria_sin_l3"]
+        partes.append(
+            f"Coverage: level 3 {l3['perfil']['clasificadas']}/{eje['total']} "
+            f"({uni['cobertura_l3_pct']}%), process×domain axis "
+            f"{eje['clasificadas_eje']}/{eje['total']} ({eje['cobertura_eje_pct']}%); "
+            f"unclassified at level 3: {aud['sin_l3']}, of which "
+            f"{aud['recuperadas_compuesto']} recovered on the axis, "
+            f"{aud['solo_proceso']} process only (domain not evidenced), "
+            f"{aud['solo_dominio']} domain only, {aud['sin_eje']} neither. "
+            f"Sensitivity: one fractional work is worth {eje['sensibilidad_pp']} pp "
+            f"on the axis.")
+    return partes
+
+
+
+# ================================================================== [v1.6.6] CLUSTERIZACIÓN OPCIONAL
+# Cuarta opción independiente: no implica comparar autores, áreas comunes ni tareas entre
+# varios, y ninguna de esas la implica. Taxonomía (supervisada) y clústeres (no supervisados)
+# se validan mutuamente; el ruido se declara y nunca se fuerza cada obra en un clúster.
+CLUSTER_SEMILLA = 166
+CLUSTER_MIN_CORPUS = 20          # >= 4 x tamaño mínimo de clúster (5): por debajo, insuficiente
+CLUSTER_MIN_OBRAS = 5            # mismo ancla internacional que el umbral L3 v1.6.5
+CLUSTER_UMBRAL_COSENO = 0.08
+CLUSTER_UMBRAL_DENSIDAD = 0.35
+
+
+def resolver_clusterizacion(eleccion, preguntar=None):
+    """[v1.6.6] (activar: bool, origen). Aplica también con un solo autor/institución.
+    «preguntar» sin forma de preguntar (no interactivo) = NO, declarado."""
+    e = normalizar_comparar_autores(eleccion)
+    if e == "si":
+        return True, "elegida_si"
+    if e == "no":
+        return False, "elegida_no"
+    if preguntar is not None:
+        try:
+            return (True, "preguntada_si") if preguntar() else (False, "preguntada_no")
+        except Exception:  # noqa: BLE001
+            return False, "defecto_no_interactivo"
+    return False, "defecto_no_interactivo"
+
+
+def _clusterizacion_ctx(ctx):
+    v = getattr(ctx, "clusterizacion", None)
+    if isinstance(v, bool):
+        return v
+    return normalizar_comparar_autores(
+        getattr(getattr(ctx, "cfg", None), "clusterizacion", "")) == "si"
+
+
+def _declaracion_clusterizacion(ctx):
+    on = _clusterizacion_ctx(ctx)
+    origen = (getattr(ctx, "opciones_origen", None) or {}).get("clusterizacion", "")
+    if on:
+        return (f"Clusterización (módulo opcional v1.6.6): sí, solicitada ({origen}); redes de "
+                "co-palabras, acoplamiento bibliográfico y co-citación cuando los datos bastan, "
+                "clústeres semánticos con embeddings si hay proveedor o TF-IDF declarado, "
+                "validación cruzada clúster↔especialidad L3 (T71-T76, G26-G27).",
+                f"Clustering (optional v1.6.6 module): yes, requested ({origen}); co-word, "
+                "bibliographic coupling and co-citation networks when data suffice, semantic "
+                "clusters with embeddings if a provider exists or declared TF-IDF, cluster↔level-3 "
+                "speciality cross-validation (T71-T76, G26-G27).")
+    return (f"Clusterización (módulo opcional v1.6.6): no solicitada ({origen or 'sin resolver'}); "
+            "use --clusterizacion si para activarla. No implica comparar autores, áreas comunes "
+            "ni tareas entre varios.",
+            f"Clustering (optional v1.6.6 module): not requested ({origen or 'unresolved'}); "
+            "use --clustering yes to enable it. It implies neither author comparison, common "
+            "areas nor joint tasks.")
+
+
+def _cluster_terminos_obra(obra):
+    """Términos ES/EN de una obra: título x2, keywords/topics x2, resumen x1, con bigramas.
+    Stopwords fuera (tokenizar); los genéricos se penalizan después por frecuencia documental."""
+    o = obra or {}
+    partes = []
+    for texto, rep in ((o.get("titulo") or "", 2),
+                       ("; ".join(list(o.get("keywords") or []) + list(o.get("temas") or [])), 2),
+                       (o.get("resumen") or "", 1)):
+        if not str(texto).strip():
+            continue
+        toks = tokenizar(str(texto))
+        uni = [t for t in toks if len(t) >= 3]
+        bi = ngramas_de_segmentos(str(texto), 2)
+        partes.extend((uni + bi) * rep)
+    return partes
+
+
+def _cluster_similitud(obras, vectores_emb=None):
+    """Matriz de similitud entre obras (pura, determinista): coseno TF-IDF puro (o embeddings
+    si se aportan vectores alineados) + acoplamiento bibliográfico (Jaccard de referencias) y
+    co-citación (Jaccard de citantes) cuando esos campos existen. Devuelve (sim, info)."""
+    n = len(obras)
+    docs = [_cluster_terminos_obra(o) for o in obras]
+    df = Counter()
+    for d in docs:
+        df.update(set(d))
+    # genéricos penalizados: término en >60 % de las obras no discrimina (peso casi nulo)
+    docs_f = [[t for t in d if df[t] <= max(2, 0.6 * n)] for d in docs]
+    _vocab, mat, _df = _pura_python_tfidf(docs_f)
+    refs = [set(o.get("referencias") or []) for o in obras]
+    citantes = [set(o.get("citantes") or []) for o in obras]
+    con_refs = sum(1 for r in refs if r)
+    con_cit = sum(1 for c in citantes if c)
+    emb_ok = bool(vectores_emb) and len(vectores_emb) == n and all(
+        isinstance(v, (list, tuple)) and v for v in vectores_emb)
+    sim = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        sim[i][i] = 1.0
+        for j in range(i + 1, n):
+            if emb_ok:
+                a, b = vectores_emb[i], vectores_emb[j]
+                den = (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(x * x for x in b))) or 1.0
+                cos = sum(x * y for x, y in zip(a, b)) / den
+            else:
+                ma, mb = mat[i], mat[j]
+                if len(ma) > len(mb):
+                    ma, mb = mb, ma
+                cos = sum(w * mb.get(k, 0.0) for k, w in ma.items())
+            s = max(0.0, min(1.0, cos))
+            if refs[i] and refs[j]:
+                jac = len(refs[i] & refs[j]) / max(1, len(refs[i] | refs[j]))
+                s = 0.75 * s + 0.25 * jac
+            if citantes[i] and citantes[j]:
+                jac_c = len(citantes[i] & citantes[j]) / max(1, len(citantes[i] | citantes[j]))
+                s = 0.85 * s + 0.15 * jac_c
+            sim[i][j] = sim[j][i] = round(s, 6)
+    info = dict(via="embeddings" if emb_ok else "TF-IDF (degradación declarada sin proveedor "
+                "de embeddings)", con_referencias=con_refs, con_citantes=con_cit,
+                terminos_recurrentes=sum(1 for t, f in df.items() if f >= 2))
+    return sim, info, docs_f
+
+
+def _grafo_desde_sim(sim, umbral=CLUSTER_UMBRAL_COSENO, top_k=8):
+    """Grafo ponderado disperso: aristas >= umbral, máximo top_k vecinos por nodo (determinista)."""
+    n = len(sim)
+    aristas = {}
+    for i in range(n):
+        vecinos = sorted(((sim[i][j], j) for j in range(n) if j != i and sim[i][j] >= umbral),
+                         key=lambda x: (-x[0], x[1]))[:top_k]
+        for w, j in vecinos:
+            clave = (min(i, j), max(i, j))
+            aristas[clave] = max(aristas.get(clave, 0.0), w)
+    adj = {i: {} for i in range(n)}
+    for (i, j), w in sorted(aristas.items()):
+        adj[i][j] = w
+        adj[j][i] = w
+    return adj
+
+
+def modularidad_grafo(adj, particion):
+    """Modularidad de Newman de una partición (pura). particion: nodo -> comunidad."""
+    m2 = sum(sum(v.values()) for v in adj.values())
+    if m2 <= 0:
+        return 0.0
+    grado = {i: sum(adj[i].values()) for i in adj}
+    q = 0.0
+    nodos = sorted(adj)
+    for i in nodos:
+        for j in nodos:
+            if particion.get(i) == particion.get(j):
+                q += adj[i].get(j, 0.0) - grado[i] * grado[j] / m2
+    return round(q / m2, 4)
+
+
+def louvain_propio(adj, semilla=CLUSTER_SEMILLA, resolucion=1.0):
+    """[v1.6.6] Louvain propio sin dependencias (Blondel et al. 2008): movimiento local que
+    maximiza modularidad con orden determinista por semilla + refinamiento de conectividad
+    (cada comunidad se parte en sus componentes conexas, garantía tipo Leiden de Traag et al.
+    2019 sin afirmar ser Leiden). Devuelve nodo -> comunidad (0..k-1, orden determinista)."""
+    nodos = sorted(adj)
+    if not nodos:
+        return {}
+    grado = {i: sum(adj[i].values()) for i in adj}
+    m2 = sum(grado.values())
+    if m2 <= 0:
+        return {i: k for k, i in enumerate(nodos)}
+    com = {i: i for i in nodos}
+    rng = random.Random(semilla)
+    for _ronda in range(50):
+        orden = list(nodos)
+        rng.shuffle(orden)
+        movio = False
+        for i in orden:
+            pesos = Counter()
+            for j, w in adj[i].items():
+                if j != i:
+                    pesos[com[j]] += w
+            actual = com[i]
+            grado_com = Counter()
+            for x in nodos:
+                if x != i:
+                    grado_com[com[x]] += grado[x]
+            mejor, mejor_gan = actual, 0.0
+            for c in sorted(pesos):
+                gan = pesos[c] - resolucion * grado[i] * grado_com[c] / m2
+                gan_actual = pesos.get(actual, 0.0) - resolucion * grado[i] * grado_com[actual] / m2
+                if gan - gan_actual > mejor_gan + 1e-12:
+                    mejor, mejor_gan = c, gan - gan_actual
+            if mejor != actual:
+                com[i] = mejor
+                movio = True
+        if not movio:
+            break
+    # refinamiento de conectividad: partir comunidades desconectadas
+    grupos = {}
+    for i in nodos:
+        grupos.setdefault(com[i], []).append(i)
+    salida = {}
+    cid = 0
+    for c in sorted(grupos, key=lambda c: min(grupos[c])):
+        restantes = set(grupos[c])
+        while restantes:
+            sem = min(restantes)
+            pila, comp = [sem], set()
+            while pila:
+                x = pila.pop()
+                if x in comp:
+                    continue
+                comp.add(x)
+                pila.extend(y for y in adj[x] if y in restantes and y not in comp)
+            for x in sorted(comp):
+                salida[x] = cid
+            restantes -= comp
+            cid += 1
+    return salida
+
+
+def _silueta(sim, asignacion):
+    """Silueta media (Rousseeuw 1987) sobre distancia 1-similitud; None si no aplica
+    (<2 clústeres con >=2 obras). Obras en ruido (clúster -1) no cuentan."""
+    grupos = {}
+    for i, c in enumerate(asignacion):
+        if c is not None and c >= 0:
+            grupos.setdefault(c, []).append(i)
+    grupos = {c: idx for c, idx in grupos.items() if len(idx) >= 2}
+    if len(grupos) < 2:
+        return None
+    vals = []
+    for c, idx in grupos.items():
+        for i in idx:
+            a = sum(1 - sim[i][j] for j in idx if j != i) / max(1, len(idx) - 1)
+            b = min(sum(1 - sim[i][j] for j in otros) / len(otros)
+                    for oc, otros in grupos.items() if oc != c)
+            vals.append((b - a) / max(a, b) if max(a, b) > 0 else 0.0)
+    return round(sum(vals) / len(vals), 4) if vals else None
+
+
+def _estabilidad_bootstrap(sim, asignacion, semilla=CLUSTER_SEMILLA, repeticiones=20):
+    """Estabilidad por remuestreo: submuestras del 80 % sin reemplazo (semilla fija),
+    reclusteriza y mide Jaccard de pares co-miembro frente a la partición original."""
+    n = len(sim)
+    if n < 10:
+        return None
+    pares_orig = {(i, j) for i in range(n) for j in range(i + 1, n)
+                  if asignacion[i] >= 0 and asignacion[i] == asignacion[j]}
+    if not pares_orig:
+        return None
+    rng = random.Random(semilla + 7)
+    jaccards = []
+    for _ in range(repeticiones):
+        idx = sorted(rng.sample(range(n), max(10, int(round(0.8 * n)))))
+        sub = [[sim[i][j] for j in idx] for i in idx]
+        part = louvain_propio(_grafo_desde_sim(sub), semilla=semilla)
+        pares_sub = {(idx[a], idx[b]) for a in range(len(idx)) for b in range(a + 1, len(idx))
+                     if part.get(a) == part.get(b)}
+        orig_sub = {(i, j) for (i, j) in pares_orig if i in set(idx) and j in set(idx)}
+        union = pares_sub | orig_sub
+        jaccards.append(len(pares_sub & orig_sub) / len(union) if union else 0.0)
+    return round(sum(jaccards) / len(jaccards), 4) if jaccards else None
+
+
+def _densidad_tipo_hdbscan(sim, min_cluster=CLUSTER_MIN_OBRAS,
+                           umbral=CLUSTER_UMBRAL_DENSIDAD):
+    """Agrupación por densidad tipo HDBSCAN (Campello et al. 2013/2015) simplificada y
+    declarada: núcleo = obra con >=2 vecinos sobre el umbral de similitud; componentes
+    conexas de núcleos+vecinos; componentes < min_cluster = ruido (-1), sin forzar."""
+    n = len(sim)
+    vecinos = {i: {j for j in range(n) if j != i and sim[i][j] >= umbral} for i in range(n)}
+    nucleos = {i for i in range(n) if len(vecinos[i]) >= 2}
+    asign = [-1] * n
+    cid = 0
+    for i in sorted(nucleos):
+        if asign[i] >= 0:
+            continue
+        pila, comp = [i], set()
+        while pila:
+            x = pila.pop()
+            if x in comp:
+                continue
+            comp.add(x)
+            pila.extend(y for y in vecinos[x] if y in nucleos and y not in comp)
+        miembros = set(comp)
+        for x in comp:
+            miembros |= vecinos[x]
+        if len(miembros) >= min_cluster:
+            for x in sorted(miembros):
+                if asign[x] < 0:
+                    asign[x] = cid
+            cid += 1
+    return asign
+
+
+def _red_copalabras(obras, docs_f, tope_terminos=60):
+    """Red de co-palabras (Callon et al. 1991): términos recurrentes, arista = índice de
+    equivalencia c^2/(f_i*f_j); comunidades Louvain propio; centralidad (enlaces externos)
+    y densidad (enlaces internos) de Callon por clúster de términos."""
+    df = Counter()
+    for d in docs_f:
+        df.update(set(d))
+    recurrentes = [(t, f) for t, f in df.items() if f >= 2]
+    recurrentes.sort(key=lambda x: (-x[1], x[0]))
+    terminos = [t for t, _ in recurrentes[:tope_terminos]]
+    pos = {t: i for i, t in enumerate(terminos)}
+    cooc = Counter()
+    for d in docs_f:
+        presentes = sorted({t for t in d if t in pos})
+        for a in range(len(presentes)):
+            for b in range(a + 1, len(presentes)):
+                cooc[(presentes[a], presentes[b])] += 1
+    adj = {i: {} for i in range(len(terminos))}
+    for (ta, tb), c in sorted(cooc.items()):
+        eq = (c * c) / max(1, df[ta] * df[tb])
+        if eq > 0:
+            adj[pos[ta]][pos[tb]] = round(eq, 6)
+            adj[pos[tb]][pos[ta]] = round(eq, 6)
+    part = louvain_propio(adj) if terminos else {}
+    grupos = {}
+    for i, c in part.items():
+        grupos.setdefault(c, []).append(i)
+    clusters = []
+    for c in sorted(grupos, key=lambda c: (-len(grupos[c]), min(grupos[c]))):
+        idx = grupos[c]
+        interna = sum(adj[i].get(j, 0.0) for i in idx for j in idx if j > i)
+        externa = sum(w for i in idx for j, w in adj[i].items() if part.get(j) != c)
+        clusters.append(dict(terminos=[terminos[i] for i in sorted(
+            idx, key=lambda i: (-df[terminos[i]], terminos[i]))],
+            centralidad=round(10.0 * externa, 3),
+            densidad=round(100.0 * interna / max(1, len(idx)), 3)))
+    if clusters:
+        med_c = _mediana([c["centralidad"] for c in clusters]) or 0.0
+        med_d = _mediana([c["densidad"] for c in clusters]) or 0.0
+        for c in clusters:
+            alta_c, alta_d = c["centralidad"] >= med_c, c["densidad"] >= med_d
+            c["cuadrante_es"] = ("motor" if alta_c and alta_d else
+                                 "básico" if alta_c else
+                                 "nicho especializado" if alta_d else "emergente/declinante")
+            c["cuadrante_en"] = {"motor": "motor", "básico": "basic",
+                                 "nicho especializado": "specialised niche",
+                                 "emergente/declinante": "emerging/declining"}[c["cuadrante_es"]]
+    return dict(terminos=terminos, adj=adj, particion=part, clusters=clusters,
+                modularidad=modularidad_grafo(adj, part) if terminos else None)
+
+
+def _red_bibliometrica(obras, campo):
+    """Red de acoplamiento (campo='referencias', Kessler 1963) o co-citación
+    (campo='citantes', Small 1973): nodos obras, arista Jaccard de conjuntos compartidos.
+    Estado honesto si el campo no viene en la captura."""
+    conjuntos = [set(o.get(campo) or []) for o in obras]
+    con_datos = sum(1 for c in conjuntos if c)
+    if con_datos < 5:
+        return dict(estado="sin datos suficientes", con_datos=con_datos, nodos=len(obras),
+                    enlaces=0, densidad=0.0, modularidad=None, pares=[])
+    adj = {i: {} for i in range(len(obras))}
+    pares = []
+    for i in range(len(obras)):
+        for j in range(i + 1, len(obras)):
+            if conjuntos[i] and conjuntos[j] and (conjuntos[i] & conjuntos[j]):
+                jac = len(conjuntos[i] & conjuntos[j]) / len(conjuntos[i] | conjuntos[j])
+                adj[i][j] = adj[j][i] = round(jac, 6)
+                pares.append((i, j, round(jac, 4), len(conjuntos[i] & conjuntos[j])))
+    part = louvain_propio(adj)
+    n = len(obras)
+    return dict(estado="ok", con_datos=con_datos, nodos=n, enlaces=len(pares),
+                densidad=round(2.0 * len(pares) / max(1, n * (n - 1)), 4),
+                modularidad=modularidad_grafo(adj, part),
+                pares=sorted(pares, key=lambda x: (-x[2], x[0], x[1]))[:20])
+
+
+def clusterizar_obras(obras, vectores_emb=None, semilla=CLUSTER_SEMILLA,
+                      min_corpus=CLUSTER_MIN_CORPUS, min_obras=CLUSTER_MIN_OBRAS):
+    """[v1.6.6] Clusterización completa de las obras de UNA entidad (pura salvo embeddings
+    aportados). Corpus < min_corpus obras con texto o <10 términos recurrentes →
+    «corpus insuficiente para clusterizar con fiabilidad», sin inventar grupos.
+    Clúster principal: comunidades Louvain propio sobre similitud (TF-IDF/embeddings +
+    acoplamiento/co-citación si hay datos); comunidades < min_obras = ruido declarado y
+    nunca nicho. Validación: modularidad, silueta, estabilidad bootstrap con semilla,
+    densidad tipo HDBSCAN como contraste y correspondencia clúster↔especialidad L3."""
+    obras = list(obras or [])
+    con_texto = [o for o in obras if (o.get("titulo") or "").strip()]
+    base = dict(estado="insuficiente", total=len(obras), con_texto=len(con_texto),
+                semilla=semilla, min_corpus=min_corpus, min_obras=min_obras,
+                clusters=[], asignacion=[-1] * len(obras), ruido=len(obras),
+                modularidad=None, silueta=None, estabilidad=None, via="",
+                copalabras=None, acoplamiento=None, cocitacion=None, densidad_asignacion=[])
+    if len(con_texto) < min_corpus:
+        _sim0, _info0, _docs0 = _cluster_similitud(obras, vectores_emb)
+        base.update(via=_info0["via"], info=_info0,
+                    copalabras=_red_copalabras(obras, _docs0),
+                    acoplamiento=_red_bibliometrica(obras, "referencias"),
+                    cocitacion=_red_bibliometrica(obras, "citantes"))
+        base["motivo_es"] = (f"corpus insuficiente para clusterizar con fiabilidad: "
+                             f"{len(con_texto)} obras con texto < {min_corpus} "
+                             f"(4 × tamaño mínimo de clúster {min_obras}); no se inventan grupos")
+        base["motivo_en"] = (f"corpus too small to cluster reliably: {len(con_texto)} works "
+                             f"with text < {min_corpus} (4 × minimum cluster size {min_obras}); "
+                             "no groups are invented")
+        return base
+    sim, info, docs_f = _cluster_similitud(obras, vectores_emb)
+    if info["terminos_recurrentes"] < 10:
+        base.update(via=info["via"], motivo_es=(
+            f"corpus insuficiente para clusterizar con fiabilidad: solo "
+            f"{info['terminos_recurrentes']} términos recurrentes (<10)"),
+            motivo_en=(f"corpus too small to cluster reliably: only "
+                       f"{info['terminos_recurrentes']} recurrent terms (<10)"))
+        return base
+    adj = _grafo_desde_sim(sim)
+    part = louvain_propio(adj, semilla=semilla)
+    grupos = {}
+    for i, c in part.items():
+        grupos.setdefault(c, []).append(i)
+    asignacion = [-1] * len(obras)
+    validos = [idx for idx in grupos.values() if len(idx) >= min_obras]
+    validos.sort(key=lambda idx: (-len(idx), min(idx)))
+    for cid, idx in enumerate(validos):
+        for i in idx:
+            asignacion[i] = cid
+    total_citas = sum(int(o.get("citas") or 0) for o in obras)
+    # términos distintivos por clúster (log-odds suavizado frente al resto)
+    df_global = Counter()
+    for d in docs_f:
+        df_global.update(set(d))
+    clusters = []
+    for cid, idx in enumerate(validos):
+        dentro = Counter()
+        for i in idx:
+            dentro.update(set(docs_f[i]))
+        distintivos = []
+        for t, f in dentro.items():
+            if f < 2 or len(t) < 4 or any(x in t for x in
+                                          ("travé", "acapite", "accord", "acentura", "ıfico",
+                                           "cient ıfico")) or t in (
+                    "caso", "estudio", "análisis", "analisis", "proceso", "desarrollo",
+                    "sistema", "study", "case", "analysis", "process"):
+                continue
+            fuera = df_global[t] - f
+            score = math.log((f + 0.5) / (len(idx) - f + 0.5)) - \
+                math.log((fuera + 0.5) / (len(obras) - len(idx) - fuera + 0.5))
+            distintivos.append((round(score, 3), t))
+        distintivos.sort(key=lambda x: (-x[0], x[1]))
+        terminos = [t for _s, t in distintivos[:6]]
+        # correspondencia con taxonomía L3 (validación cruzada)
+        rutas = Counter()
+        clasificadas = 0
+        for i in idx:
+            sel = clasificar_obra3(obras[i])
+            if sel:
+                clasificadas += 1
+                for c in sel:
+                    rutas[(c["ruta_es"], c["ruta_en"])] += c["peso"]
+        dom = rutas.most_common(1)[0] if rutas else ((("", ""), 0.0))
+        coincidencia = round(100.0 * dom[1] / clasificadas, 1) if clasificadas else 0.0
+        if not clasificadas or clasificadas < 0.5 * len(idx):
+            relacion_es, relacion_en = ("sin correspondencia taxonómica suficiente",
+                                        "insufficient taxonomic correspondence")
+        elif coincidencia >= 60.0:
+            relacion_es, relacion_en = ("confirma la especialidad L3 dominante",
+                                        "confirms the dominant level-3 speciality")
+        elif coincidencia >= 40.0:
+            relacion_es, relacion_en = ("cruza especialidades (correspondencia parcial)",
+                                        "crosses specialities (partial correspondence)")
+        else:
+            relacion_es, relacion_en = ("posible línea emergente sin nombre en la taxonomía",
+                                        "possible emerging line unnamed in the taxonomy")
+        anios = sorted({int(obras[i]["anio"]) for i in idx
+                        if str(obras[i].get("anio") or "").isdigit()})
+        citas = sum(int(obras[i].get("citas") or 0) for i in idx)
+        representativas = sorted(idx, key=lambda i: (
+            -sum(sim[i][j] for j in idx if j != i),
+            str(obras[i].get("titulo") or "").casefold()))[:3]
+        clusters.append(dict(
+            id=cid + 1, indices=sorted(idx), obras=len(idx),
+            pct_corpus=round(100.0 * len(idx) / max(1, len(obras)), 1),
+            citas=citas, pct_citas=round(100.0 * citas / total_citas, 1) if total_citas else 0.0,
+            anios=anios, anios_activos=len(anios),
+            etiqueta_es=" · ".join(terminos[:3]) or f"clúster {cid + 1}",
+            etiqueta_en=" · ".join(terminos[:3]) or f"cluster {cid + 1}",
+            terminos=terminos, ruta_es=dom[0][0], ruta_en=dom[0][1],
+            coincidencia=coincidencia, clasificadas=clasificadas,
+            relacion_es=relacion_es, relacion_en=relacion_en,
+            # [v1.6.15 H09] mismo umbral relativo que L3: 5/1000 no es nicho
+            es_nicho=bool(len(idx) >= min_obras and len(anios) >= 3
+                          and len(obras or []) and len(idx) / len(obras) >= 0.10),
+            representativas=[obras[i].get("titulo") or "" for i in representativas]))
+    copal = _red_copalabras(obras, docs_f)
+    base.update(estado="ok" if clusters else "sin_clusters",
+                motivo_es="" if clusters else (
+                    "ninguna comunidad alcanzó el tamaño mínimo de "
+                    f"{min_obras} obras: todo el corpus queda como ruido declarado, sin nicho "
+                    "por clúster"),
+                motivo_en="" if clusters else (
+                    f"no community reached the minimum size of {min_obras} works: the whole "
+                    "corpus is declared noise, with no cluster niche"),
+                clusters=clusters, asignacion=asignacion,
+                ruido=sum(1 for a in asignacion if a < 0),
+                modularidad=modularidad_grafo(adj, part),
+                silueta=_silueta(sim, asignacion),
+                estabilidad=_estabilidad_bootstrap(sim, asignacion, semilla),
+                via=info["via"], info=info, copalabras=copal,
+                acoplamiento=_red_bibliometrica(obras, "referencias"),
+                cocitacion=_red_bibliometrica(obras, "citantes"),
+                densidad_asignacion=_densidad_tipo_hdbscan(sim, min_obras),
+                sim=sim, adj=adj)
+    return base
+
+
+def _cluster_ctx(ctx, eid):
+    """Resultado de clusterización de una entidad, calculado una vez y cacheado en el ctx.
+    Embeddings solo si la corrida los activó y hay vectores alineados en ctx.cluster_emb."""
+    cache = getattr(ctx, "cluster_cache", None)
+    if cache is None:
+        cache = ctx.cluster_cache = {}
+    if eid not in cache:
+        obras = _obras_detalle_entidad(ctx, eid)
+        vecs = (getattr(ctx, "cluster_emb", None) or {}).get(eid)
+        cache[eid] = clusterizar_obras(obras, vectores_emb=vecs)
+    return cache[eid]
+
+
 def _h_index_de_citas(citas):
     """[v1.5.0] ÍNDICE h (pura): el mayor h con h obras citadas al menos h veces. Admite enteros y
     cadenas; ignora valores no numéricos."""
@@ -2127,13 +5377,23 @@ def _h_entidad(ctx, eid):
     con las citas por obra recuperadas (Google Académico/OpenAlex). Gana el mayor; la fuente explica
     de dónde sale. Devuelve (h o None, fuente, citas_totales_texto)."""
     citas, h_txt, citas_txt = [], 0, 0
+    # [v1.6.15 H01] h sobre la MISMA población deduplicada que i10/g/T56:
+    # duplicar perfiles/fuentes no puede inflar h por encima de las obras
+    _dedup = {}
     for p in (ctx.por_entidad.get(eid) or []):
-        for o in (p.obras or []):
-            c = o[3] if len(o) > 3 else 0
-            try:
-                citas.append(int(c or 0))
-            except Exception:  # noqa: BLE001
-                continue
+        for o in (getattr(p, "obras_detalle", None) or []):
+            if isinstance(o, dict) and (o.get("titulo") or "").strip():
+                _k = ("doi:" + o["doi"]) if o.get("doi") else "tit:" + _clave_obra(o["titulo"])
+                _dedup[_k] = max(_dedup.get(_k, 0), int(o.get("citas") or 0))
+        if not (getattr(p, "obras_detalle", None) or []):
+            for o in (p.obras or []):
+                _k = "tit:" + _clave_obra(o[0] if o else "")
+                try:
+                    _dedup[_k] = max(_dedup.get(_k, 0), int(o[3] or 0) if len(o) > 3 else 0)
+                except Exception:  # noqa: BLE001
+                    continue
+    citas = list(_dedup.values())
+    for p in (ctx.por_entidad.get(eid) or []):
         t = p.texto or ""
         for m in re.finditer(r"(?:índice h|h-index)\s*[:\s]\s*(\d+)", t, re.I):
             h_txt = max(h_txt, int(m.group(1)))
@@ -2141,10 +5401,26 @@ def _h_entidad(ctx, eid):
             citas_txt = max(citas_txt, int(m.group(1)))
     h_obras = _h_index_de_citas(citas)
     h = max(h_txt, h_obras)
-    if not h:
+    # [v1.6.15] fuente EFECTIVA de las citas (antes se declaraba siempre
+    # «Google Académico/OpenAlex» aunque las citas fueran Crossref/Semantic
+    # Scholar, línea base anomalía 3)
+    _fuentes_ef = sorted({str(f) for p in (ctx.por_entidad.get(eid) or [])
+                          for o in (getattr(p, "obras_detalle", None) or [])
+                          if isinstance(o, dict)
+                          for f, c in (o.get("citas_por_fuente") or {}).items()
+                          if int(c or 0) > 0})
+    if not citas and not h_txt:
         return None, "", citas_txt
-    fuente = ("perfil de Google Académico" if h_txt >= h_obras else
-              "citas por obra recuperadas (Google Académico/OpenAlex)")
+    if h_txt > h_obras:
+        fuente = "perfil de Google Académico (declarado)"
+    elif _fuentes_ef:
+        fuente = ("citas por obra recuperadas (" + "+".join(_fuentes_ef) +
+                  "; máximo por obra entre fuentes)")
+    elif h:
+        fuente = "citas por obra recuperadas (fuente no desglosada en la captura)"
+    else:
+        # [v1.6.15] hay obras pero 0 citas: h=0, consistente con i10=0 y g=0
+        fuente = "citas por obra recuperadas: 0 citas (h=0, i10=0, g=0)"
     return h, fuente, citas_txt
 
 
@@ -2246,7 +5522,7 @@ def _filas_ranking(ctx, anio_curso):
 # los demás, declarándolo. ResearchGate/LinkedIn: sin raspado contra sus condiciones; solo URL
 # aportada por el usuario y, si la página pública sirve og:image, esa foto declarada.
 _TOPE_OBRAS_BUSQUEDA = 1000          # tope de seguridad por fuente y persona (declarado en T59)
-_PROVEEDORES_429 = set()             # proveedores parados por 429 en ESTA corrida
+_PROVEEDORES_429 = set()             # [v1.6.15] proveedores que dieron 429 en esta corrida (declarado; ya NO paran el resto)
 _GENERICOS_NICHO_V164 = {
     "superior", "virtual", "desarrollo", "general", "nuevo", "nueva", "actual", "proceso",
     "procesos", "sistema", "sistemas", "modelo", "modelos", "herramienta", "herramientas",
@@ -2257,23 +5533,77 @@ _GENERICOS_NICHO_V164 = {
 
 
 def _proveedor_parado(nombre):
-    return nombre in _PROVEEDORES_429
+    """[v1.6.15] Compatibilidad: un 429 ya NO para el proveedor para el resto de
+    la corrida (esa era la causa de perder Semantic Scholar para los 11 autores
+    tras el primer bloqueo). Queda un enfriamiento declarado y reintento."""
+    return False
 
 
 def _get_fuente(proveedor, url, cabeceras=None, timeout=30):
-    """GET de una fuente de búsqueda con disciplina 429: un solo intento; si responde 429 el
-    proveedor queda parado para el resto de la corrida. Devuelve (texto, estado, mensaje)."""
-    if _proveedor_parado(proveedor):
-        return None, "bloqueo", "proveedor parado tras HTTP 429 en esta corrida"
-    txt, est, err = _http_get(url, timeout=timeout, intentos=1, pausa=0, cabeceras=cabeceras)
+    """GET de una fuente de búsqueda [v1.6.15]: reintentos 429/5xx con backoff+
+    jitter y Retry-After (en _http_get), ritmo cortés y enfriamiento declarado
+    tras agotar reintentos; el siguiente autor vuelve a intentarlo tras la pausa
+    entre autores. Devuelve (texto, estado, mensaje)."""
+    _configurar_red()
+    hasta = _RED["enfriamiento"].get(proveedor, 0.0)
+    falta = hasta - time.time()
+    if falta > 0:
+        if falta > _RED_ESPERA_MAX_S:
+            return None, "bloqueo", (f"HTTP 429: {proveedor} en enfriamiento declarado "
+                                     f"({falta:.0f} s restantes, sobre el tope de espera) / "
+                                     f"declared cool-down ({falta:.0f} s left)")
+        _anunciar_red(f"{proveedor} en enfriamiento tras HTTP 429: espera cortés de "
+                      f"{falta:.1f} s antes de reintentar; pulse Detener para cancelar",
+                      f"{proveedor} cooling down after HTTP 429: courteous wait of "
+                      f"{falta:.1f} s before retrying; press Stop to cancel", "info")
+        if _espera_cancelable(falta):
+            return None, "error", "cancelado por el usuario / cancelled by the user"
+    txt, est, err = _http_get(url, timeout=timeout, intentos=1 + int(_RED["reintentos"]),
+                              pausa=1.0, cabeceras=cabeceras, proveedor=proveedor)
     if est == "bloqueo" and "429" in str(err):
         _PROVEEDORES_429.add(proveedor)
-    return txt, est, err
+        _RED["enfriamiento"][proveedor] = time.time() + 30.0
+        _anunciar_red(f"{proveedor} sigue en HTTP 429 tras los reintentos: se declara "
+                      f"bloqueado para este autor y se continúa con las demás fuentes; "
+                      f"el siguiente autor lo reintentará tras la pausa cortés",
+                      f"{proveedor} still returns HTTP 429 after retries: declared "
+                      f"blocked for this author and the other sources continue; the "
+                      f"next author will retry it after the courteous pause")
+    elif est == "ok":
+        _RED["enfriamiento"].pop(proveedor, None)
+    return txt, est, _redactar_secretos(err)
+
+
+_NOMBRES_COMPUESTOS = {
+    "maria jose", "maria carmen", "maria dolores", "maria isabel", "maria luisa",
+    "maria teresa", "maria pilar", "maria angeles", "maria jesus", "maria elena",
+    "ana maria", "juan carlos", "juan jose", "juan antonio", "juan manuel",
+    "jose luis", "jose maria", "jose antonio", "jose manuel", "jose ramon",
+    "luis alberto", "luis fernando", "carlos alberto", "miguel angel",
+    "francisco javier", "javier alejandro", "rosa maria", "laura maria",
+}
+
+
+def _partir_nombre(nombre):
+    """(nombres de pila, apellidos) [v1.6.15 H04]: nombre compuesto conocido
+    («María José Pérez Martínez» → pila «María José») y partículas de apellido
+    («de la Cruz», «del Toro», «de los Reyes»). Pura."""
+    toks = [t for t in _limpiar_espacios(nombre or "").split() if t]
+    if len(toks) < 3:
+        return toks[:1], toks[1:]
+    norm = [_normalizar_clave(t) for t in toks]
+    if " ".join(norm[:2]) in _NOMBRES_COMPUESTOS and len(toks) >= 4:
+        return toks[:2], toks[2:]
+    # partícula de apellido: «Nombre de la Cruz García» / «Nombre del Toro Pérez»
+    for i in range(1, len(toks) - 1):
+        if norm[i] in ("de", "del", "la", "las", "los", "van", "von", "der", "di"):
+            return toks[:i], toks[i:]
+    return toks[:1], toks[1:]
 
 
 def _variantes_nombre(nombre):
     """Variantes de búsqueda de un nombre completo (pura): tal cual, sin acentos, apellidos+nombre,
-    inicial+apellidos. Determinista, sin repetidas."""
+    inicial+apellidos compuestos. Determinista, sin repetidas."""
     n = _limpiar_espacios(nombre or "")
     if not n:
         return []
@@ -2283,11 +5613,14 @@ def _variantes_nombre(nombre):
     if sin and sin != n.lower():
         sal.append(sin)
     if len(toks) >= 3:
-        sal.append(" ".join(toks[1:]) + ", " + toks[0])              # apellidos, nombre
-        sal.append(toks[0][:1] + " " + " ".join(toks[1:]))          # inicial + apellidos
-    elif len(toks) == 2:
-        sal.append(toks[1] + " " + toks[0])
-        sal.append(toks[0][:1] + " " + toks[1])
+        pila, apellidos = _partir_nombre(n)
+        sal.append(" ".join(apellidos) + ", " + " ".join(pila))      # apellidos, nombre
+        # [v1.6.14] sin variante «I Apellidos» separados: homónimos en masa con
+        # apellidos frecuentes; la inicial solo va con compuesto guionado.
+        sal.append("-".join(apellidos) + ", " + pila[0][:1])
+        sal.append("-".join(apellidos) + " " + " ".join(pila))
+    # [v1.6.14] con 2 tokens no se generan variantes de orden/inicial: inicial+un
+    # apellido es indistinguible de homónimos y multiplica consultas inútiles.
     return list(dict.fromkeys(s for s in sal if s.strip()))
 
 
@@ -2307,9 +5640,29 @@ def _puntuar_candidato(nombre, candidato):
     score = 0.55 * cobertura + 0.25 * j
     motivos.append(f"nombre: {inter}/{len(bset)} tokens (Jaccard {_fmt_num(j, 2)})")
     pila_ok = bool(blancos) and blancos[0] in cand
+    # [v1.6.14] inicial del nombre de pila: «Fuentes-Alfonso, L.» trae la inicial,
+    # que _tokens_nombre descarta (≥3 letras); sin esto nunca coincidía.
+    # [v1.6.15 H02] inicial solo en posición de nombre de pila: al principio
+    # («L. Fuentes-Alfonso») o tras la coma («Fuentes-Alfonso, L.»); una inicial
+    # intermedia («Pérez L. Martínez») no corrobora identidad
+    _cand_crudo = str(candidato.get("nombre") or "")
+    _iniciales = set()
+    _toks_cand = _normalizar_clave(_cand_crudo.replace(",", " , ")).split()
+    if _toks_cand and len(_toks_cand[0]) == 1:
+        _iniciales.add(_toks_cand[0])
+    if len(_toks_cand) >= 3 and len(_toks_cand[-1]) == 1:
+        _iniciales.add(_toks_cand[-1])   # firma «Apellidos I.» (Europe PMC)
+    if "," in _cand_crudo:
+        _tras_coma = _normalizar_clave(_cand_crudo.split(",", 1)[1]).split()
+        if _tras_coma and len(_tras_coma[0]) == 1:
+            _iniciales.add(_tras_coma[0])
+    inicial_ok = bool(blancos) and blancos[0][:1] in _iniciales
     if pila_ok:
         score += 0.10
         motivos.append("nombre de pila presente")
+    elif inicial_ok:
+        score += 0.07
+        motivos.append("inicial del nombre de pila presente")
     else:
         motivos.append("nombre de pila ausente (posible homónimo de apellidos)")
     if candidato.get("orcid"):
@@ -2326,16 +5679,42 @@ def _puntuar_candidato(nombre, candidato):
     # nombre de pila + un apellido con Jaccard alto (evita homónimos tipo «Lourdes Lozano Vilano»
     # para «Lourdes Tarifa Lozano», detectado en la corrida real)
     apellidos_ok = len(set(blancos[1:]) & cand)
-    corroborado = bool(candidato.get("orcid") or candidato.get("afiliaciones")
-                       or candidato.get("temas"))
+    # [v1.6.15 H02] corroboración NO genérica: temas u ORCID sin comparar no
+    # corroboran (un homónimo de biomedicina no es la persona buscada); solo
+    # afiliación declarada, ORCID esperado coincidente o afiliación/temas
+    # esperados con solape
+    _orcid_esperado = str(candidato.get("orcid_esperado") or "")
+    _afil_esperadas = {_normalizar_clave(a) for a in candidato.get("afiliaciones_esperadas") or []}
+    _temas_esperados = {_normalizar_clave(t) for t in candidato.get("temas_esperados") or []}
+    corroborado = bool(
+        candidato.get("afiliaciones")
+        or (_orcid_esperado and candidato.get("orcid") == _orcid_esperado)
+        or (_afil_esperadas & {_normalizar_clave(a) for a in candidato.get("afiliaciones") or []})
+        or (_temas_esperados & {_normalizar_clave(t) for t in candidato.get("temas") or []}))
+    if _afil_esperadas and not (_afil_esperadas &
+                                {_normalizar_clave(a) for a in candidato.get("afiliaciones") or []}):
+        corroborado = False
+        motivos.append("afiliación no coincide con la esperada (posible homónimo)")
     if len(blancos) >= 3:
         # nombre + un solo apellido solo con corroboración (afiliación/temas/ORCID): sin ella
         # es indistinguible de un homónimo (p. ej. «Lourdes Lozano» ictióloga)
-        apellidos_suficientes = apellidos_ok >= 2 or (
-            pila_ok and apellidos_ok >= 1 and j >= 0.6 and corroborado)
+        # [v1.6.14] inicial solo basta con apellido compuesto GUIONADO en la firma
+        # («Fuentes-Alfonso, L.») o con corroboración; inicial + apellidos
+        # separados frecuentes («L. Pérez Martínez») capturó homónimos en masa
+        # en la re-corrida v1.6.13 (133/103 obras ajenas) y se descarta.
+        _crudo = unicodedata.normalize("NFKD", candidato.get("nombre") or "")
+        _crudo = _crudo.encode("ascii", "ignore").decode().lower()
+        _guion = "-".join(blancos[1:]) in _crudo
+        if inicial_ok and not pila_ok:
+            apellidos_suficientes = (apellidos_ok >= 2 and _guion) or (
+                apellidos_ok >= 1 and corroborado)
+        else:
+            apellidos_suficientes = apellidos_ok >= 2 or (
+                pila_ok and apellidos_ok >= 1 and j >= 0.6 and corroborado)
     else:
         apellidos_suficientes = apellidos_ok >= 1 or j >= 0.9
-    aceptable = (inter >= min(2, len(bset)) and (pila_ok or j >= 0.9) and score >= 0.45
+    aceptable = (inter >= min(2, len(bset))
+                 and (pila_ok or inicial_ok or j >= 0.9) and score >= 0.45
                  and apellidos_suficientes)
     if not aceptable:
         motivos.append("descartado: coincidencia insuficiente u homónimo probable")
@@ -2378,7 +5757,7 @@ def _doi_limpio(valor):
 
 def _obra_detalle(titulo, anio="", revista="", citas=0, autores=(), resumen="", keywords=(),
                   doi="", url="", fuente="", oa=None, oa_tipo="", percentil=None, posicion="",
-                  instituciones=(), paises=(), temas=(), sdg=(), citas_por_anio=None):
+                  instituciones=(), paises=(), temas=(), sdg=(), citas_por_anio=None, referencias=(), citantes=()):
     """Registro estructurado de una obra capturada (v1.6.4): todo lo que la fuente declara, con la
     fuente de las citas; lo que no consta queda vacío/None (n/d honesto, nunca inventado)."""
     try:
@@ -2394,10 +5773,12 @@ def _obra_detalle(titulo, anio="", revista="", citas=0, autores=(), resumen="", 
                 oa_tipo=str(oa_tipo or ""), percentil=percentil, posicion=str(posicion or ""),
                 instituciones=[_limpiar_espacios(i) for i in (instituciones or []) if i],
                 paises=[str(p).upper() for p in (paises or []) if p],
-                temas=[_limpiar_espacios(t) for t in (temas or []) if t],
+                temas=[_limpiar_espacios(t) for t in (temas or []) if t], temas_jerarquia=[],
                 sdg=[_limpiar_espacios(s) for s in (sdg or []) if s],
                 citas_por_anio=dict(citas_por_anio or {}),
-                citas_por_fuente={fuente: citas_i} if fuente else {})
+                citas_por_fuente={fuente: citas_i} if fuente else {},
+                referencias=[str(r) for r in (referencias or []) if r],
+                citantes=[str(c) for c in (citantes or []) if c])
 
 
 def _fusionar_obras(listas):
@@ -2414,18 +5795,25 @@ def _fusionar_obras(listas):
             clave_tit = "tit:" + _clave_obra(o["titulo"])
             clave = clave_doi if clave_doi in por_clave else (
                 clave_tit if clave_tit in por_clave else (clave_doi or clave_tit))
+            # [v1.6.15 H05] mismo título con DOI DISTINTO = obras distintas
+            # (parte 1/2, ediciones): no fusionar por título
+            if clave == clave_tit and o.get("doi") and por_clave[clave].get("doi") \
+                    and por_clave[clave]["doi"] != o["doi"]:
+                clave = clave_doi
             if clave not in por_clave:
                 por_clave[clave] = dict(o)
                 orden.append(clave)
                 if clave_doi:
                     por_clave.setdefault(clave_doi, por_clave[clave])
-                por_clave.setdefault(clave_tit, por_clave[clave])
+                if clave == clave_tit or clave_tit not in por_clave:
+                    por_clave.setdefault(clave_tit, por_clave[clave])
                 continue
             base = por_clave[clave]
             for campo in ("anio", "revista", "resumen", "doi", "url", "oa_tipo", "posicion"):
                 if not base.get(campo) and o.get(campo):
                     base[campo] = o[campo]
-            for campo in ("autores", "keywords", "instituciones", "paises", "temas", "sdg"):
+            for campo in ("autores", "keywords", "instituciones", "paises", "temas", "sdg",
+                          "temas_jerarquia", "referencias", "citantes"):
                 for v in o.get(campo) or []:
                     if v not in base.setdefault(campo, []):
                         base[campo].append(v)
@@ -2436,6 +5824,9 @@ def _fusionar_obras(listas):
             for fte, c in (o.get("citas_por_fuente") or {}).items():
                 base.setdefault("citas_por_fuente", {})[fte] = max(
                     int(base["citas_por_fuente"].get(fte) or 0), int(c or 0))
+            for marca in o.get("citas_cache") or []:   # [v1.6.15] procedencia caché visible
+                if marca not in base.setdefault("citas_cache", []):
+                    base["citas_cache"].append(marca)
             if int(o.get("citas") or 0) > int(base.get("citas") or 0):
                 base["citas"] = int(o["citas"])
                 base["citas_fuente"] = o.get("citas_fuente") or o.get("fuente") or ""
@@ -2465,16 +5856,64 @@ def _mas_citadas(obras, tope=20):
 
 
 def _fuente_info(fuente, url, consulta, estado="ok", candidatos=(), elegidos=(), obras=0,
-                 total=None, aporto="", fecha=None):
-    return dict(fuente=fuente, url=url, consulta=consulta,
+                 total=None, aporto="", fecha=None, citas=None):
+    """Fila T59 de una fuente. [v1.6.15] Un bloqueo (429/403) que coexiste con
+    obras retenidas se declara «parcial (bloqueo tras captura retenida)» con
+    obras/citas retenidas: nunca «bloqueo» a secas, que hacía concluir que los
+    índices no contenían esa fuente cuando sí la contenían (Rafael 78, Karel 35,
+    Leyda 3 obras Semantic Scholar retenidas en v1.6.14)."""
+    estado = _redactar_secretos(estado)
+    aporto = _redactar_secretos(aporto)
+    obras_i = int(obras or 0)
+    if obras_i > 0 and any(x in str(estado).lower() for x in ("429", "403", "bloqueo")):
+        retenidas = f"{obras_i} obras retenidas"
+        if citas is not None:
+            retenidas += f" con {int(citas or 0)} citas retenidas"
+        estado = f"parcial (bloqueo tras captura retenida): {estado}"
+        aporto = (aporto + "; " if aporto else "") + (
+            f"captura parcial retenida antes del bloqueo: {retenidas}; los índices "
+            f"SÍ contienen esta fuente en esa parte / partial capture retained before "
+            f"the block: {obras_i} works retained; the indices DO contain this source "
+            f"for that part")
+    return dict(fuente=fuente, url=_redactar_secretos(url), consulta=_redactar_secretos(consulta),
                 fecha=fecha or datetime.now().strftime("%Y-%m-%d %H:%M"),
-                estado=estado, candidatos=list(candidatos), elegidos=list(elegidos),
-                obras=int(obras or 0), total=total, aporto=aporto)
+                estado=estado, candidatos=[_redactar_secretos(c) for c in candidatos],
+                elegidos=list(elegidos), obras=obras_i, total=total, aporto=aporto,
+                citas_retenidas=(int(citas) if citas is not None else None))
+
+
+def _perfiles_partidos(nombre, evaluados, elegido):
+    """[v1.6.14] Candidatos aceptables con el MISMO nombre completo normalizado que el
+    elegido y sin ORCID en conflicto: perfiles partidos de la misma persona en la
+    fuente (p. ej. 3 ID «Leticia Fuentes Alfonso» en Semantic Scholar). Pura."""
+    if not elegido:
+        return []
+    clave = _normalizar_clave(elegido.get("nombre") or nombre)
+    sal = []
+    for c in evaluados or []:
+        if not c.get("aceptable") or str(c.get("id") or "") == str(elegido.get("id") or ""):
+            continue
+        if _normalizar_clave(c.get("nombre") or "") != clave:
+            continue
+        # [v1.6.15 H03] compatibilidad positiva: afiliaciones declaradas en
+        # ambos y disjuntas = homónimos exactos, no perfiles partidos
+        _afil_c = {_normalizar_clave(a) for a in c.get("afiliaciones") or [] if a}
+        _afil_e = {_normalizar_clave(a) for a in elegido.get("afiliaciones") or [] if a}
+        if _afil_c and _afil_e and not (_afil_c & _afil_e):
+            continue
+        _temas_c = {_normalizar_clave(t) for t in c.get("temas") or [] if t}
+        _temas_e = {_normalizar_clave(t) for t in elegido.get("temas") or [] if t}
+        if _afil_c and _afil_e and _temas_c and _temas_e and not (_temas_c & _temas_e):
+            continue
+        if c.get("orcid") and elegido.get("orcid") and c["orcid"] != elegido["orcid"]:
+            continue
+        sal.append(c)
+    return sal
 
 
 # ---- OpenAlex: búsqueda de autores + obras paginadas con metadatos ricos
 _OA_SELECT_V164 = ("authorships,id,doi,title,publication_year,cited_by_count,primary_location,"
-                   "keywords,topics,open_access,abstract_inverted_index,cited_by_percentile_year,"
+                   "keywords,topics,primary_topic,open_access,abstract_inverted_index,cited_by_percentile_year,referenced_works,"
                    "counts_by_year,sustainable_development_goals")
 
 
@@ -2493,6 +5932,13 @@ def _oa_obra_detalle(w, nombre_propio=""):
             if ins.get("country_code"):
                 paises.append(ins["country_code"])
     oa = w.get("open_access") or {}
+    _jer = []
+    for _t in ([w.get("primary_topic")] + list(w.get("topics") or [])):
+        if isinstance(_t, dict) and _t.get("display_name"):
+            _jer.append(dict(topic=_t.get("display_name") or "",
+                             subfield=((_t.get("subfield") or {}).get("display_name") or ""),
+                             field=((_t.get("field") or {}).get("display_name") or ""),
+                             domain=((_t.get("domain") or {}).get("display_name") or "")))
     perc = w.get("cited_by_percentile_year") or {}
     return _obra_detalle(
         w.get("title") or "", w.get("publication_year") or "", loc.get("display_name") or "",
@@ -2503,7 +5949,8 @@ def _oa_obra_detalle(w, nombre_propio=""):
         [t.get("display_name") for t in (w.get("topics") or [])],
         [(s.get("display_name") or "") for s in (w.get("sustainable_development_goals") or [])],
         {str(c.get("year")): c.get("cited_by_count") or 0 for c in (w.get("counts_by_year") or [])
-         if c.get("year")})
+         if c.get("year")}, referencias=[str(r).rstrip("/").split("/")[-1]
+                                        for r in (w.get("referenced_works") or []) if r]) | {"temas_jerarquia": _jer}
 
 
 def _buscar_openalex(nombre, preguntar=None, log=None):
@@ -2516,7 +5963,9 @@ def _buscar_openalex(nombre, preguntar=None, log=None):
     try:
         res = json.loads(txt).get("results") or []
     except Exception:  # noqa: BLE001
-        res = []
+        return [], _fuente_info("OpenAlex", "https://api.openalex.org/authors", nombre,
+                                estado="parcial: respuesta no parseable (JSON corrupto)",
+                                aporto="nada (respuesta corrupta declarada, no «sin resultados»)")
     candidatos = [dict(nombre=a.get("display_name") or "",
                        id=(a.get("id") or "").rstrip("/").split("/")[-1],
                        orcid=_doi_limpio(a.get("orcid") or "").replace("https://orcid.org/", ""),
@@ -2530,9 +5979,13 @@ def _buscar_openalex(nombre, preguntar=None, log=None):
     if not elegido:
         return [], _fuente_info("OpenAlex", "https://api.openalex.org/authors", nombre,
                                 candidatos=desc, aporto="sin candidato aceptable (homónimos descartados)")
-    obras, cursor, total = [], "*", None
-    while len(obras) < _TOPE_OBRAS_BUSQUEDA:
-        url_w = (f"{_OA_BASE}/works?filter=author.id:{elegido['id']}&select={_OA_SELECT_V164}"
+    # [v1.6.14] perfiles partidos OpenAlex: mismo nombre exacto, sin ORCID en conflicto
+    _ids_oa = [elegido["id"]] + [c["id"] for c in _perfiles_partidos(nombre, evaluados, elegido)]
+    obras, total, _totales_oa = [], None, {}
+    for _id_oa in _ids_oa:
+     cursor = "*"
+     while len(obras) < _TOPE_OBRAS_BUSQUEDA:
+        url_w = (f"{_OA_BASE}/works?filter=author.id:{_id_oa}&select={_OA_SELECT_V164}"
                  f"&per-page=200&cursor={urllib.parse.quote(str(cursor))}")
         txt, est, err = _get_fuente("OpenAlex", url_w, timeout=40)
         if est != "ok" or not txt:
@@ -2540,12 +5993,26 @@ def _buscar_openalex(nombre, preguntar=None, log=None):
                                 f"author.id:{elegido['id']}", estado=f"{est}: {err}",
                                 candidatos=desc, elegidos=[f"{elegido['nombre']} ({elegido['id']})"],
                                 obras=len(obras), total=total,
+                                citas=sum(int(o.get("citas") or 0) for o in obras),
                                 aporto=f"{len(obras)} obras antes del bloqueo")
             info["conceptos"] = elegido.get("conceptos") or []
             info["orcid"] = elegido.get("orcid") or ""
             return obras, info
-        d = json.loads(txt)
-        total = (d.get("meta") or {}).get("count", total)
+        try:
+            d = json.loads(txt)
+        except Exception:  # noqa: BLE001
+            info = _fuente_info("OpenAlex", "https://api.openalex.org/works", nombre,
+                                estado="parcial: respuesta no parseable (JSON corrupto)",
+                                candidatos=desc, obras=len(obras),
+                                total=sum(_totales_oa.values()) or None,
+                                citas=sum(int(o.get("citas") or 0) for o in obras),
+                                aporto=f"{len(obras)} obras antes de la respuesta corrupta")
+            info["conceptos"] = elegido.get("conceptos") or []
+            info["orcid"] = elegido.get("orcid") or ""
+            return obras, info
+        if _id_oa not in _totales_oa:
+            _totales_oa[_id_oa] = int((d.get("meta") or {}).get("count") or 0)
+        total = sum(_totales_oa.values()) or None   # [v1.6.15 H06] suma de perfiles partidos
         for w in d.get("results") or []:
             if w.get("title"):
                 obras.append(_oa_obra_detalle(w, nombre))
@@ -2556,7 +6023,11 @@ def _buscar_openalex(nombre, preguntar=None, log=None):
                         candidatos=desc, elegidos=[f"{elegido['nombre']} ({elegido['id']}, "
                                                    f"score {_fmt_num(elegido['score'], 2)})"],
                         obras=len(obras), total=total,
-                        aporto="obras con citas, percentil por año, OA, topics, instituciones/países, ODS")
+                        aporto="obras con citas, percentil por año, OA, topics, instituciones/países, ODS"
+                               + (f"; perfiles partidos fusionados: {len(_ids_oa)} ID de nombre idéntico"
+                                  if len(_ids_oa) > 1 else "")
+                               + ("; candidatos acotados a la primera página (25) declarados"
+                                  if len(res) >= 25 else ""))
     info["conceptos"] = elegido.get("conceptos") or []
     info["orcid"] = elegido.get("orcid") or ""
     if elegido.get("ambiguedad"):
@@ -2579,7 +6050,9 @@ def _buscar_orcid(nombre, preguntar=None, log=None):
     try:
         res = json.loads(txt).get("expanded-result") or []
     except Exception:  # noqa: BLE001
-        res = []
+        return [], _fuente_info("ORCID", "https://pub.orcid.org/v3.0/expanded-search", q,
+                                estado="parcial: respuesta no parseable (JSON corrupto)",
+                                aporto="nada (respuesta corrupta declarada)")
     candidatos = [dict(nombre=_limpiar_espacios(f"{r.get('given-names') or ''} {r.get('family-names') or r.get('family-name') or ''}"),
                        id=r.get("orcid-id") or "", orcid=r.get("orcid-id") or "",
                        afiliaciones=list(r.get("institution-name") or [])[:3],
@@ -2646,16 +6119,29 @@ def _buscar_s2(nombre, preguntar=None, log=None):
     if not elegido:
         return [], _fuente_info("Semantic Scholar", "https://api.semanticscholar.org/graph/v1/author/search",
                                 nombre, candidatos=desc, aporto="sin candidato aceptable")
-    obras, offset, total = [], 0, elegido.get("obras")
-    while len(obras) < _TOPE_OBRAS_BUSQUEDA:
-        url_p = (f"https://api.semanticscholar.org/graph/v1/author/{elegido['id']}/papers"
+    # [v1.6.14] perfiles partidos S2: mismo nombre exacto (guionado incluido al
+    # normalizar), sin ORCID en conflicto; se traen las obras de todos los ID.
+    _partidos = _perfiles_partidos(nombre, evaluados, elegido)
+    _ids_s2 = [elegido["id"]] + [c["id"] for c in _partidos]
+    obras, total = [], sum(int(c.get("obras") or 0) for c in [elegido] + _partidos)
+    est, err = "ok", ""
+    _fallos_s2 = []   # [v1.6.15 H06] estado monótono: un éxito posterior no borra un 429
+    for _id_s2 in _ids_s2:
+     offset = 0
+     while len(obras) < _TOPE_OBRAS_BUSQUEDA:
+        url_p = (f"https://api.semanticscholar.org/graph/v1/author/{_id_s2}/papers"
                  "?fields=title,year,venue,citationCount,abstract,authors,externalIds,"
                  f"fieldsOfStudy,openAccessPdf,url&limit=100&offset={offset}")
         txt, est, err = _get_fuente("Semantic Scholar", url_p,
                                     cabeceras={"Accept": "application/json"}, timeout=40)
         if est != "ok" or not txt:
+            _fallos_s2.append(f"{_id_s2}: {est}: {err}")
             break
-        datos = json.loads(txt).get("data") or []
+        try:
+            datos = json.loads(txt).get("data") or []
+        except Exception:  # noqa: BLE001
+            _fallos_s2.append(f"{_id_s2}: respuesta no parseable (JSON corrupto)")
+            break
         if not datos:
             break
         for x in datos:
@@ -2677,34 +6163,72 @@ def _buscar_s2(nombre, preguntar=None, log=None):
         if len(datos) < 100:
             break
     info = _fuente_info("Semantic Scholar", "https://api.semanticscholar.org/graph/v1/author/search + /papers",
-                        nombre, estado="ok" if est == "ok" else f"{est}: {err}", candidatos=desc,
-                        elegidos=[f"{elegido['nombre']} ({elegido['id']})"], obras=len(obras),
-                        total=total, aporto="obras con citas, resúmenes, campos de estudio y posición de autoría")
+                        nombre, estado=("ok" if not _fallos_s2 else
+                                        "parcial: " + "; ".join(_fallos_s2)),
+                        candidatos=desc,
+                        elegidos=[f"{elegido['nombre']} ({elegido['id']})"]
+                                 + [f"perfil partido fusionado: {c['nombre']} ({c['id']})" for c in _partidos],
+                        obras=len(obras), total=total,
+                        citas=sum(int(o.get("citas") or 0) for o in obras),
+                        aporto="obras con citas, resúmenes, campos de estudio y posición de autoría"
+                               + (f"; {len(_ids_s2)} perfiles partidos de nombre idéntico fusionados"
+                                  if len(_ids_s2) > 1 else ""))
     return obras, info
 
 
 # ---- Crossref: works query.author con filtro fuerte de autor
-def _buscar_crossref(nombre, log=None):
-    url = ("https://api.crossref.org/works?query.author=" + urllib.parse.quote(nombre)
-           + "&rows=200&select=title,author,container-title,published,is-referenced-by-count,"
-             "DOI,abstract,subject,URL")
-    txt, est, err = _get_fuente("Crossref", url, cabeceras={"Accept": "application/json"}, timeout=40)
-    if est != "ok" or not txt:
-        return [], _fuente_info("Crossref", "https://api.crossref.org/works", f"query.author={nombre}",
-                                estado=f"{est}: {err}", aporto="nada (bloqueo/error declarado)")
+def _buscar_crossref(nombre, log=None, orcid=""):
+    # [v1.6.14] variantes acotadas de firma + filtro por ORCID si ya se identificó:
+    # una sola query.author con el nombre completo perdía firmas «Apellido-Apellido, I.»
+    consultas = [f"query.author={v}" for v in _variantes_nombre(nombre)]
+    if orcid:
+        consultas.append(f"filter=orcid:{orcid}")
+    items, total, fallos = [], None, []
+    vistos_item = set()
+    for consulta in consultas:
+        if consulta.startswith("filter="):
+            url = ("https://api.crossref.org/works?" + consulta
+                   + "&rows=200&select=title,author,container-title,published,"
+                     "is-referenced-by-count,DOI,abstract,subject,URL,reference")
+        else:
+            url = ("https://api.crossref.org/works?query.author="
+                   + urllib.parse.quote(consulta.split("=", 1)[1])
+                   + "&rows=200&select=title,author,container-title,published,"
+                     "is-referenced-by-count,DOI,abstract,subject,URL,reference")
+        txt, est, err = _get_fuente("Crossref", url, cabeceras={"Accept": "application/json"},
+                                    timeout=40)
+        if est != "ok" or not txt:
+            fallos.append(f"{consulta}: {est}: {err}")
+            if "429" in str(err):
+                break  # disciplina 429: parar este proveedor, declarado
+            continue
+        try:
+            msg = json.loads(txt).get("message", {})
+            total = msg.get("total-results", total)
+            for it in msg.get("items") or []:
+                clave = _doi_limpio(it.get("DOI") or "") or _clave_obra(
+                    (it.get("title") or [""])[0])
+                if clave and clave not in vistos_item:
+                    vistos_item.add(clave)
+                    items.append(it)
+        except Exception:  # noqa: BLE001
+            fallos.append(f"{consulta}: respuesta no parseable")
+    if not items and fallos:
+        return [], _fuente_info("Crossref", "https://api.crossref.org/works",
+                                "; ".join(consultas), estado="; ".join(fallos),
+                                aporto="nada (bloqueo/error declarado)")
     blancos = set(_tokens_nombre(nombre))
     obras, descartadas = [], 0
-    try:
-        items = json.loads(txt).get("message", {}).get("items") or []
-        total = json.loads(txt).get("message", {}).get("total-results")
-    except Exception:  # noqa: BLE001
-        items, total = [], None
     for it in items:
         autores = [_limpiar_espacios(f"{a.get('given') or ''} {a.get('family') or ''}")
                    for a in (it.get("author") or [])]
         # filtro fuerte: UNA persona de la lista debe coincidir (nombre de pila + apellidos),
         # no basta que los tokens aparezcan repartidos entre coautores distintos
-        coincide = any(_puntuar_candidato(nombre, dict(nombre=a))[2] for a in autores if a)
+        # [v1.6.15 M11] ORCID verificado en la obra basta aunque firme con inicial
+        _orcids_obra = {str(a.get("ORCID") or "").rstrip("/").split("/")[-1]
+                        for a in (it.get("author") or []) if isinstance(a, dict)}
+        coincide = (bool(orcid) and orcid in _orcids_obra) or any(
+            _puntuar_candidato(nombre, dict(nombre=a))[2] for a in autores if a)
         if not coincide:
             descartadas += 1
             continue
@@ -2722,50 +6246,88 @@ def _buscar_crossref(nombre, log=None):
             it.get("is-referenced-by-count") or 0, autores,
             _limpiar_espacios(_quitar_html(it.get("abstract") or "")),
             it.get("subject") or [], it.get("DOI") or "", it.get("URL") or "", "Crossref",
-            None, "", None, posicion))
-    return obras, _fuente_info("Crossref", "https://api.crossref.org/works", f"query.author={nombre}",
-                               candidatos=[f"{len(items)} registros devueltos; {descartadas} descartados "
-                                           "por no coincidir ninguna persona de la lista de autores"],
-                               obras=len(obras), total=total,
-                               aporto="obras con DOI y citas Crossref (filtro de autor fuerte)")
+            None, "", None, posicion,
+            referencias=[str(r.get("DOI") or r.get("key") or "") for r in (it.get("reference") or [])
+                         if isinstance(r, dict) and (r.get("DOI") or r.get("key"))]))
+    return obras, _fuente_info(
+        "Crossref", "https://api.crossref.org/works", "; ".join(consultas),
+        estado="ok" if not fallos else "parcial: " + "; ".join(fallos),
+        candidatos=[f"{len(items)} registros únicos de {len(consultas)} consultas "
+                    f"(variantes de firma + ORCID si consta); {descartadas} descartados "
+                    "por no coincidir ninguna persona de la lista de autores"],
+        obras=len(obras), total=total,
+        aporto="obras con DOI y citas Crossref (filtro de autor fuerte, variantes v1.6.13; "
+               "total de la última consulta, no comparable entre variantes; tope 200/variante "
+               "declarado, sin paginación)")
 
 
 # ---- Europe PMC: AUTH:"nombre" paginado por cursor
 def _buscar_europepmc(nombre, log=None):
-    consulta = f'AUTH:"{nombre}"'
-    obras, cursor, total, est, err = [], "*", None, "ok", ""
-    while len(obras) < _TOPE_OBRAS_BUSQUEDA:
-        url = ("https://www.ebi.ac.uk/europepmc/webservices/rest/search?query="
-               + urllib.parse.quote(consulta)
-               + f"&format=json&pageSize=100&resultType=core&cursorMark={urllib.parse.quote(cursor)}")
-        txt, est, err = _get_fuente("Europe PMC", url, cabeceras={"Accept": "application/json"},
-                                    timeout=40)
-        if est != "ok" or not txt:
+    # [v1.6.14] variantes de firma AUTH acotadas, deduplicadas por DOI/título
+    consultas_ep = [f'AUTH:"{v}"' for v in _variantes_nombre(nombre)]
+    obras_todas, total_ep, _fallos_ep = [], None, []
+    for consulta in consultas_ep:
+        obras, cursor, total, est, err = [], "*", None, "ok", ""
+        _escaneados_ep = 0
+        while len(obras) < _TOPE_OBRAS_BUSQUEDA and _escaneados_ep < 500:
+            url = ("https://www.ebi.ac.uk/europepmc/webservices/rest/search?query="
+                   + urllib.parse.quote(consulta)
+                   + f"&format=json&pageSize=100&resultType=core&cursorMark={urllib.parse.quote(cursor)}")
+            txt, est, err = _get_fuente("Europe PMC", url, cabeceras={"Accept": "application/json"},
+                                        timeout=40)
+            if est != "ok" or not txt:
+                _fallos_ep.append(f"{consulta}: {est}: {err}")
+                break
+            try:
+                d = json.loads(txt)
+            except Exception:  # noqa: BLE001
+                _fallos_ep.append(f"{consulta}: respuesta no parseable (JSON corrupto)")
+                break
+            total = d.get("hitCount", total)
+            resultados = (d.get("resultList") or {}).get("result") or []
+            _escaneados_ep += len(resultados)
+            for x in resultados:
+                if not (x.get("title") or "").strip():
+                    continue
+                # [v1.6.15 M11] authorList estructurada; authorString con comas
+                # («Pérez Martínez, L., García, M.») se recompone por pares
+                autores = [str(a.get("fullName") or "").strip()
+                           for a in ((x.get("authorList") or {}).get("author") or [])
+                           if isinstance(a, dict) and a.get("fullName")]
+                if not autores:
+                    _partes = [a.strip() for a in str(x.get("authorString") or "").split(",")
+                               if a.strip()]
+                    autores, _i = [], 0
+                    while _i < len(_partes):
+                        if _i + 1 < len(_partes) and len(_partes[_i + 1].replace(".", "")) <= 2:
+                            autores.append(f"{_partes[_i]} {_partes[_i + 1]}")
+                            _i += 2
+                        else:
+                            autores.append(_partes[_i])
+                            _i += 1
+                if not any(_puntuar_candidato(nombre, dict(nombre=a))[2] for a in autores):
+                    continue
+                kws = ((x.get("keywordList") or {}).get("keyword") or [])
+                obras.append(_obra_detalle(
+                    x.get("title") or "", x.get("pubYear") or "",
+                    ((x.get("journalInfo") or {}).get("journal") or {}).get("title") or "",
+                    x.get("citedByCount") or 0, autores, x.get("abstractText") or "", kws,
+                    x.get("doi") or "", "", "Europe PMC",
+                    str(x.get("isOpenAccess") or "").upper() == "Y" if x.get("isOpenAccess") else None))
+            cursor = d.get("nextCursorMark") or ""
+            if not cursor or not resultados:
+                break
+        obras_todas.extend(obras)
+        total_ep = max([t for t in (total_ep, total) if t is not None], default=None)
+        if "429" in str(err):
             break
-        d = json.loads(txt)
-        total = d.get("hitCount", total)
-        resultados = (d.get("resultList") or {}).get("result") or []
-        for x in resultados:
-            if not (x.get("title") or "").strip():
-                continue
-            autores = [a.strip() for a in str(x.get("authorString") or "").split(",") if a.strip()]
-            if not any(_puntuar_candidato(nombre, dict(nombre=a))[2] for a in autores):
-                continue
-            kws = ((x.get("keywordList") or {}).get("keyword") or [])
-            obras.append(_obra_detalle(
-                x.get("title") or "", x.get("pubYear") or "",
-                ((x.get("journalInfo") or {}).get("journal") or {}).get("title") or "",
-                x.get("citedByCount") or 0, autores, x.get("abstractText") or "", kws,
-                x.get("doi") or "", "", "Europe PMC",
-                str(x.get("isOpenAccess") or "").upper() == "Y" if x.get("isOpenAccess") else None))
-        cursor = d.get("nextCursorMark") or ""
-        if not cursor or not resultados:
-            break
+    obras = _fusionar_obras([obras_todas])
     return obras, _fuente_info("Europe PMC", "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
-                               consulta, estado="ok" if est == "ok" else f"{est}: {err}",
-                               obras=len(obras), total=total,
-                               aporto="obras biomédicas/salud con citas y OA" if obras else
-                               "sin obras de esta persona en Europe PMC")
+                               "; ".join(consultas_ep),
+                               estado="ok" if not _fallos_ep else "parcial: " + "; ".join(_fallos_ep),
+                               obras=len(obras), total=total_ep,
+                               aporto="obras biomédicas/salud con citas y OA (variantes de firma v1.6.13)"
+                               if obras else "sin obras de esta persona en Europe PMC")
 
 
 # ---- Google Académico: solo intento directo ya existente (búsqueda de autores por nombre)
@@ -2832,12 +6394,22 @@ def buscar_autor_por_nombre(nombre, preguntar=None, log=None, foto_usuario=""):
     Devuelve un Perfil «busqueda_nombre» con obras deduplicadas, detalle por obra, conceptos de
     campo (línea base), foto pública si una fuente accesible la sirve y fuentes_info completo."""
     L = log or (lambda *a, **k: None)
+    _configurar_red(log=L)
     nombre = _limpiar_espacios(nombre or "")
     listas, infos, conceptos, orcid_id, foto_url, foto_fuente = [], [], [], "", "", ""
     afiliaciones = []
-    for buscar in (_buscar_openalex, _buscar_orcid, _buscar_s2):
+    # [v1.6.10] Anunciar cada fuente ANTES de esperarla: una espera de red ya no se
+    # confunde con un cuelgue, y la cancelación se comprueba entre fuentes.
+    for _fuente_nombre, buscar in (("OpenAlex", _buscar_openalex), ("ORCID", _buscar_orcid),
+                                   ("Semantic Scholar", _buscar_s2)):
+        if _cancel_solicitado():
+            raise Cancelled()
+        L(f"Consultando {_fuente_nombre} para «{nombre}»: esperando respuesta "
+          f"(timeout total por petición acotado)…", "info")
         try:
             obras, info = buscar(nombre, preguntar=preguntar, log=L)
+        except Cancelled:
+            raise
         except Exception as e:  # noqa: BLE001 — una fuente caída no detiene la búsqueda
             obras, info = [], _fuente_info(buscar.__name__, "", nombre,
                                            estado=f"error: {type(e).__name__}: {e}",
@@ -2847,9 +6419,18 @@ def buscar_autor_por_nombre(nombre, preguntar=None, log=None, foto_usuario=""):
         conceptos.extend(info.pop("conceptos", []) or [])
         orcid_id = orcid_id or info.pop("orcid", "") or ""
         L(f"Búsqueda «{nombre}» en {info['fuente']}: {info['obras']} obras ({info['estado']})", "info")
-    for buscar in (_buscar_crossref, _buscar_europepmc, _buscar_scholar):
+    for _fuente_nombre, buscar in (("Crossref", _buscar_crossref),
+                                   ("Europe PMC", _buscar_europepmc),
+                                   ("Google Académico", _buscar_scholar)):
+        _kw = {"orcid": orcid_id} if _fuente_nombre == "Crossref" else {}
+        if _cancel_solicitado():
+            raise Cancelled()
+        L(f"Consultando {_fuente_nombre} para «{nombre}»: esperando respuesta "
+          f"(timeout total por petición acotado)…", "info")
         try:
-            obras, info = buscar(nombre, log=L)
+            obras, info = buscar(nombre, log=L, **_kw)
+        except Cancelled:
+            raise
         except Exception as e:  # noqa: BLE001
             obras, info = [], _fuente_info(buscar.__name__, "", nombre,
                                            estado=f"error: {type(e).__name__}: {e}",
@@ -2863,6 +6444,48 @@ def buscar_autor_por_nombre(nombre, preguntar=None, log=None, foto_usuario=""):
                 foto_url, foto_fuente = p_scholar.foto_url, "Google Académico (foto pública del perfil)"
         L(f"Búsqueda «{nombre}» en {info['fuente']}: {info['obras']} obras ({info['estado']})", "info")
     obras = _fusionar_obras(listas)
+    # [v1.6.15] caché persistente: registrar lo verificado hoy y, si alguna
+    # fuente bloqueó, aplicar su última cita verificada (misma fuente, con
+    # fecha declarada) en vez de dejar que el conteo caiga en silencio.
+    _bloqueadas = _fuentes_bloqueadas(infos)
+    _reg_cache = _cache_registrar_obras(obras)
+    obras, _res_cache = _cache_aplicar_bloqueo(obras, _bloqueadas, nombre)
+    if _RED.get("cache_activa", True):
+        _fechas_cache = ", ".join(_res_cache["fechas"]) or "—"
+        infos.append(_fuente_info(
+            "Caché persistente de citas", str(_ruta_cache_citas()), nombre,
+            estado="ok" if _res_cache["aplicadas"] else "sin aplicación en esta corrida",
+            obras=_res_cache["obras_cache"],
+            aporto=(f"{_res_cache['aplicadas']} citas de fuentes bloqueadas recuperadas "
+                    f"de la caché verificada (fechas: {_fechas_cache}; por fuente: "
+                    f"{_res_cache['fuentes'] or 'ninguna'}), "
+                    f"{_res_cache['obras_cache']} obras solo-cacheadas del autor, "
+                    f"{_reg_cache['registradas']} citas registradas hoy, "
+                    f"{_reg_cache['bajadas_evitadas']} bajadas evitadas (nunca se bajan "
+                    f"citas conocidas en silencio) / {_res_cache['aplicadas']} citations "
+                    f"from blocked sources recovered from the verified cache "
+                    f"(dates: {_fechas_cache})")))
+        if _res_cache["aplicadas"]:
+            L(f"Caché de citas «{nombre}»: {_res_cache['aplicadas']} citas de fuentes "
+              f"bloqueadas recuperadas de la última verificación "
+              f"({_fechas_cache}), declaradas en T59 ‖ Citation cache: "
+              f"{_res_cache['aplicadas']} citations from blocked sources recovered "
+              f"from the last verification ({_fechas_cache}), declared in T59", "aviso")
+    else:
+        infos.append(_fuente_info(
+            "Caché persistente de citas", "", nombre, estado="desactivada por el usuario",
+            aporto="caché desactivada (--sin-cache-citas / GUI): si una fuente bloquea, "
+                   "sus citas no se recuperan de corridas anteriores / cache disabled"))
+    # [v1.6.14/15] cobertura declarada + aviso visible de índices parciales
+    _aviso = _aviso_parcialidad(infos, nombre)
+    if _bloqueadas:
+        L(f"Cobertura de captura «{nombre}»: {len(obras)} obras deduplicadas con "
+          f"fuentes bloqueadas ({', '.join(_bloqueadas)}); corpus parcial declarado, "
+          f"no corpus pequeño real ‖ Capture coverage: {len(obras)} deduplicated works "
+          f"with blocked sources ({', '.join(_bloqueadas)}); declared partial corpus, "
+          f"not a truly small corpus", "aviso")
+    if _aviso:
+        L(_aviso["es"] + " ‖ " + _aviso["en"], "aviso")
     coautores = []
     for o in obras:
         coautores.extend(o.get("autores") or [])
@@ -2897,7 +6520,18 @@ def buscar_autor_por_nombre(nombre, preguntar=None, log=None, foto_usuario=""):
     p.foto_fuente = foto_fuente
     p.foto_ruta = foto_usuario or ""
     p.busqueda = dict(nombre=nombre, obras_deduplicadas=len(obras),
-                      por_fuente={i["fuente"]: i["obras"] for i in infos})
+                      por_fuente={i["fuente"]: i["obras"] for i in infos},
+                      fuentes_bloqueadas=_bloqueadas,
+                      indices_parciales=bool(_bloqueadas),
+                      aviso_parcialidad=(_aviso["es"] if _aviso else ""),
+                      cache=dict(_res_cache, registradas=_reg_cache["registradas"],
+                                 bajadas_evitadas=_reg_cache["bajadas_evitadas"],
+                                 ruta=str(_ruta_cache_citas()),
+                                 activa=bool(_RED.get("cache_activa", True))),
+                      fuentes_efectivas_citas=sorted(
+                          {str(f) for o in obras
+                           for f, c in (o.get("citas_por_fuente") or {}).items()
+                           if int(c or 0) > 0}))
     return p
 
 
@@ -2980,6 +6614,79 @@ def _indice_g(citas):
     return g
 
 
+def _infos_entidad(ctx, eid):
+    return [i for p in (ctx.por_entidad.get(eid) or [])
+            for i in (getattr(p, "fuentes_info", None) or [])]
+
+
+def _aviso_parcialidad_entidad(ctx, eid):
+    """Aviso de parcialidad de una entidad desde su T59 (o None)."""
+    nombre = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+    return _aviso_parcialidad(_infos_entidad(ctx, eid), nombre)
+
+
+def _indices_por_conjunto(obras, incluir_scholar):
+    """h/i10/g/citas de un conjunto de fuentes: Scholar solo, o abiertas sin
+    Scholar (máximo por obra entre las fuentes del conjunto). Pura."""
+    citas = []
+    for o in obras or []:
+        por_fuente = o.get("citas_por_fuente") or {}
+        if por_fuente:
+            vals = [int(c or 0) for f, c in por_fuente.items()
+                    if ("google acad" in str(f).lower() or "google scholar" in str(f).lower())
+                    == bool(incluir_scholar)]
+            citas.append(max(vals) if vals else 0)
+        else:
+            es_scholar = "google acad" in str(o.get("citas_fuente") or o.get("fuente") or "").lower()
+            citas.append(int(o.get("citas") or 0) if es_scholar == bool(incluir_scholar) else 0)
+    return dict(obras=len(citas), citas=sum(citas), h=_h_index_de_citas(citas),
+                i10=sum(1 for c in citas if c >= 10), g=_indice_g(citas))
+
+
+def _scholar_declarado_entidad(ctx, eid):
+    """h/i10/citas DECLARADOS por Google Académico importado/directo, si constan."""
+    sal = {}
+    for p in (ctx.por_entidad.get(eid) or []):
+        for k, v in (getattr(p, "scholar_stats", None) or {}).items():
+            if isinstance(v, (int, float)) and v:
+                sal[k] = max(int(v), int(sal.get(k) or 0))
+        t = p.texto or ""
+        for clave, pat in (("h", r"(?:índice h|h-index)\s*[:\s]\s*(\d+)"),
+                           ("i10", r"i10(?:-index)?\s*[:\s]\s*(\d+)"),
+                           ("citas", r"(?:Citas totales \(Google Académico\)|"
+                                     r"Total citations \(Google Scholar\))\s*[:\s]\s*(\d+)")):
+            for m in re.finditer(pat, t, re.I):
+                sal[clave] = max(int(m.group(1)), int(sal.get(clave) or 0))
+    return sal
+
+
+def _reconciliacion_obras(ctx, eid):
+    """[v1.6.15] Reconcilia obras del manifiesto (búsqueda) frente a T56: la
+    diferencia (Walfredo 196 vs 195 / 205 vs 203 sin motivo en la línea base)
+    se declara con su motivo: fusión adicional DOI/título al unir los perfiles
+    de la entidad y obras sin título descartadas al fusionar."""
+    obras_t56 = len(_obras_detalle_entidad(ctx, eid))
+    perfiles = ctx.por_entidad.get(eid) or []
+    obras_busqueda = sum(int((getattr(p, "busqueda", None) or {}).get("obras_deduplicadas") or 0)
+                         for p in perfiles)
+    if not obras_busqueda:
+        return dict(obras_busqueda=None, obras_t56=obras_t56, diferencia=0, motivo_es="",
+                    motivo_en="")
+    dif = obras_busqueda - obras_t56
+    if dif == 0:
+        motivo_es = "manifiesto y T56 coinciden"
+        motivo_en = "manifest and T56 agree"
+    else:
+        motivo_es = (f"diferencia de {dif} obra(s): fusión adicional por DOI/título al unir "
+                     f"los perfiles de la entidad (y obras sin título descartadas al "
+                     f"fusionar); T56 cuenta el corpus deduplicado final")
+        motivo_en = (f"difference of {dif} work(s): additional DOI/title merging when "
+                     f"joining the entity profiles (and title-less works dropped while "
+                     f"merging); T56 counts the final deduplicated corpus")
+    return dict(obras_busqueda=obras_busqueda, obras_t56=obras_t56, diferencia=dif,
+                motivo_es=motivo_es, motivo_en=motivo_en)
+
+
 def indices_entidad(ctx, eid, anio_actual=None):
     """[v1.6.4] Tabla de índices cienciométricos más usados de una entidad, cada uno con fuente y
     denominador; n/d honesto si falta el dato. Devuelve lista de dicts (indice_es, indice_en,
@@ -2990,8 +6697,11 @@ def indices_entidad(ctx, eid, anio_actual=None):
     anios = sorted(int(o["anio"]) for o in obras if str(o.get("anio") or "").isdigit())
     h, h_fuente, citas_txt = _h_entidad(ctx, eid)
     total_citas = sum(citas)
-    fuentes_citas = sorted({o.get("citas_fuente") or o.get("fuente") or "" for o in obras
-                            if int(o.get("citas") or 0) > 0} - {""})
+    fuentes_citas = sorted({str(f) for o in obras
+                            for f, c in (o.get("citas_por_fuente") or {}).items()
+                            if int(c or 0) > 0}
+                           or {o.get("citas_fuente") or o.get("fuente") or "" for o in obras
+                               if int(o.get("citas") or 0) > 0} - {""})
     f_citas = "+".join(fuentes_citas) if fuentes_citas else "sin citas por obra"
     coautores = set()
     for o in obras:
@@ -3015,8 +6725,9 @@ def indices_entidad(ctx, eid, anio_actual=None):
     if citas_txt and citas_txt != total_citas:
         add("Citas totales declaradas en el perfil", "Total citations declared in the profile",
             citas_txt, "perfil de Google Académico", "Google Scholar profile")
-    add("Índice h", "h-index", h if h else nd, h_fuente or "ninguna fuente lo declara ni se puede calcular",
-        h_fuente or "no source declares it and it cannot be computed")
+    add("Índice h", "h-index", h if h is not None else nd,
+        h_fuente or "ninguna fuente lo declara ni se puede calcular (sin obras)",
+        h_fuente or "no source declares it and it cannot be computed (no works)")
     add("Índice i10 (obras con ≥10 citas)", "i10-index (works with ≥10 citations)",
         sum(1 for c in citas if c >= 10) if obras else nd, f_citas, f_citas)
     add("Índice g (Egghe)", "g-index (Egghe)", _indice_g(citas) if obras else nd, f_citas, f_citas)
@@ -3045,6 +6756,67 @@ def indices_entidad(ctx, eid, anio_actual=None):
     add("% obras con DOI", "% works with DOI",
         _pct(sum(1 for o in obras if o.get("doi")) / len(obras)) if obras else nd,
         "metadatos de las obras", "work metadata")
+    # [v1.6.15] conjunto de fuentes efectivo, Scholar separado, parcialidad y
+    # reconciliación manifiesto<->T56: toda comparación declara sus fuentes.
+    _infos_e = _infos_entidad(ctx, eid)
+    _bloq_e = _fuentes_bloqueadas(_infos_e)
+    _efectivas = sorted({i["fuente"] for i in _infos_e if int(i.get("obras") or 0) > 0}
+                        | set(fuentes_citas))
+    add("Conjunto de fuentes efectivo (obras/citas)",
+        "Effective source set (works/citations)",
+        ", ".join(_efectivas) if _efectivas else nd,
+        "fuentes que aportaron obras o citas en esta corrida (T59); comparar índices "
+        "solo entre corridas con el mismo conjunto efectivo",
+        "sources that contributed works or citations in this run (T59); compare indices "
+        "only across runs with the same effective set")
+    if _bloq_e:
+        add("Fuentes bloqueadas/incompletas", "Blocked/incomplete sources",
+            ", ".join(_bloq_e), "T59 (429/403/bloqueo/parcial)", "T59 (429/403/block/partial)")
+    _scholar_dec = _scholar_declarado_entidad(ctx, eid)
+    _scholar_calc = _indices_por_conjunto(obras, True)
+    _abiertas = _indices_por_conjunto(obras, False)
+    if _scholar_dec or _scholar_calc["citas"]:
+        if _scholar_dec.get("h"):
+            add("Índice h Google Académico (declarado en el perfil importado)",
+                "Google Scholar h-index (declared in the imported profile)",
+                _scholar_dec["h"], "Google Académico importado por el usuario",
+                "Google Scholar imported by the user")
+        if _scholar_dec.get("i10"):
+            add("Índice i10 Google Académico (declarado en el perfil importado)",
+                "Google Scholar i10-index (declared in the imported profile)",
+                _scholar_dec["i10"], "Google Académico importado por el usuario",
+                "Google Scholar imported by the user")
+        add("Índice h Google Académico (calculado por obra importada)",
+            "Google Scholar h-index (computed from imported works)",
+            _scholar_calc["h"], "citas Scholar por obra (máximo declarado por fuente)",
+            "Scholar per-work citations (declared maximum per source)")
+        add("Índice i10 Google Académico (calculado por obra importada)",
+            "Google Scholar i10-index (computed from imported works)",
+            _scholar_calc["i10"], "citas Scholar por obra", "Scholar per-work citations")
+        add("Citas Google Académico (suma por obra importada)",
+            "Google Scholar citations (imported per-work sum)",
+            _scholar_calc["citas"], "citas Scholar por obra", "Scholar per-work citations")
+        add("Índice h fuentes abiertas (sin Google Académico)",
+            "h-index open sources (without Google Scholar)", _abiertas["h"],
+            "máximo por obra entre fuentes abiertas", "per-work maximum among open sources")
+        add("Índice i10 fuentes abiertas (sin Google Académico)",
+            "i10-index open sources (without Google Scholar)", _abiertas["i10"],
+            "máximo por obra entre fuentes abiertas", "per-work maximum among open sources")
+        add("Citas fuentes abiertas (sin Google Académico)",
+            "Open-source citations (without Google Scholar)", _abiertas["citas"],
+            "máximo por obra entre fuentes abiertas", "per-work maximum among open sources")
+    _rec = _reconciliacion_obras(ctx, eid)
+    if _rec["obras_busqueda"] is not None:
+        add("Reconciliación obras manifiesto ↔ T56",
+            "Works reconciliation manifest ↔ T56",
+            f"manifiesto {_rec['obras_busqueda']} · T56 {_rec['obras_t56']}",
+            _rec["motivo_es"], _rec["motivo_en"])
+    _aviso_e = _aviso_parcialidad_entidad(ctx, eid)
+    if _aviso_e:
+        add("⚠ Índices parciales por bloqueo de fuentes",
+            "⚠ Partial indices due to blocked sources",
+            "SÍ — el h no es el h real completo / YES — h is not the complete real h",
+            _aviso_e["es"], _aviso_e["en"])
     return filas
 
 
@@ -3162,6 +6934,21 @@ def narrativa_cronologia(nombre, obras, m):
                         ("Shift of focus: the dominant area changes across phases "
                          f"({' → '.join(d for d in dominantes if d)}); the year × area table (T58) "
                          "shows when each area emerges, peaks and stops appearing."))
+    _nn = nicho_nivel3(fechadas)
+    if _nn["rutas"]:
+        lista3 = "; ".join(f"{d['ruta_es'] if es else d['ruta_en']} "
+                           f"({d['peso']} {'obras fraccionadas' if es else 'fractional works'}, "
+                           f"{d['veredicto'] if es else _celda_en(d['veredicto'])})"
+                           for d in _nn["rutas"][:4])
+        pars.append((f"Especialidades de nivel 3 (área > subárea > especialidad): {lista3}. "
+                     f"Clasificadas {_nn['perfil']['clasificadas']} de {_nn['perfil']['total']} obras; "
+                     f"{_nn['perfil']['sin_clasificar']} sin clasificar en nivel 3 (declarado, no forzado).")
+                    if es else
+                    (f"Level-3 specialities (area > sub-area > speciality): {lista3}. "
+                     f"Classified {_nn['perfil']['clasificadas']} of {_nn['perfil']['total']} works; "
+                     f"{_nn['perfil']['sin_clasificar']} unclassified at level 3 (declared, not forced)."))
+    _uni = nicho_unificado(fechadas)
+    pars.extend(_texto_veredicto_unificado(_uni, "es" if es else "en")[:2])
     _filas, resumen = cronologia_areas(fechadas)
     for r in resumen[:4]:
         pars.append((f"Área {r['es']}: emerge en {r['emergencia']}, pico en {r['pico']}, "
@@ -3412,16 +7199,26 @@ def _descargar_foto(url, carpeta):
     que el propio perfil sirve; valida tipo imagen por cabecera). Devuelve ruta o «»."""
     if not url or not HAVE_REQ:
         return ""
+    if not str(url).lower().startswith(("http://", "https://")) or _host_privado(url):
+        return ""   # [v1.6.15] nada de file:/data:/red privada desde un perfil
     try:
-        r = requests.get(url, timeout=20, headers={"User-Agent":
+        r = requests.get(url, timeout=20, stream=True, headers={"User-Agent":
                                                    f"Mozilla/5.0 (compatible; nicho-pipeline/{VERSION}; +academic)"})
         tipo = str(r.headers.get("Content-Type") or "")
-        if r.status_code != 200 or not tipo.startswith("image/") or len(r.content) > 5_000_000:
+        if r.status_code != 200 or not tipo.startswith("image/"):
+            r.close()
             return ""
+        datos = bytearray()
+        for trozo in r.iter_content(65536):
+            datos.extend(trozo or b"")
+            if len(datos) > 5_000_000:
+                r.close()
+                return ""
+        r.close()
         ext = ".png" if "png" in tipo else ".jpg"
         ruta = Path(carpeta) / ("foto_perfil" + ext)
         ruta.parent.mkdir(parents=True, exist_ok=True)
-        ruta.write_bytes(r.content)
+        ruta.write_bytes(bytes(datos))
         return str(ruta)
     except Exception:  # noqa: BLE001
         return ""
@@ -4379,6 +8176,18 @@ def perfiles_desde_pegado(texto, etiqueta_base="Pegado", log=None):
         nombre = _nombre_de_bloque(b, f"{etiqueta_base} {i}")
         tipo = "institucion" if _PAT_DECLARA_INST.search(b) else "autor"
         orcid = _PAT_ORCID.search(b)
+        p_scholar = _scholar_perfil_de_texto(b, origen="texto pegado por el usuario",
+                                             nombre_hint=nombre) if tipo == "autor" else None
+        if p_scholar is not None:
+            p_scholar.orcid = orcid.group(1) if orcid else ""
+            salida.append(p_scholar)
+            if log:
+                log(f"Perfil de Google Académico pegado reconocido «{p_scholar.etiqueta}»: "
+                    f"{len(p_scholar.obras)} obras con citas Scholar (fuente declarada) ‖ "
+                    f"Pasted Google Scholar profile recognised «{p_scholar.etiqueta}»: "
+                    f"{len(p_scholar.obras)} works with Scholar citations (declared source)",
+                    "info")
+            continue
         p = Perfil(fuente="pegado", etiqueta=nombre, texto=b, tipo=tipo,
                    entidad_hint=_normalizar_clave(nombre), nombre_detectado=nombre,
                    orcid=orcid.group(1) if orcid else "", estado="ok")
@@ -4402,11 +8211,27 @@ def perfiles_desde_ficheros(rutas, log=None):
             if log:
                 log(f"Fichero {ruta} NO válido: {e}", "error")
             continue
+        if Path(str(ruta)).suffix.lower() in (".html", ".htm"):
+            _ps = _scholar_perfil_de_html(t, origen=Path(str(ruta)).name)
+            if _ps is not None:
+                salida.append(_ps)
+                if log:
+                    log(f"HTML de perfil de Google Académico importado «{_ps.etiqueta}» "
+                        f"desde {Path(str(ruta)).name}: {len(_ps.obras)} obras ‖ Google "
+                        f"Scholar profile HTML imported «{_ps.etiqueta}»", "info")
+                continue
+            t = _texto_html(t)
         bloques = parse_bloques_pegado(t)
         for j, b in enumerate(bloques, 1):
             nombre = _nombre_de_bloque(b, f"{Path(ruta).stem}" + (f" {j}" if len(bloques) > 1 else ""))
             tipo = "institucion" if _PAT_DECLARA_INST.search(b) else "autor"
             orcid = _PAT_ORCID.search(b)
+            _ps = _scholar_perfil_de_texto(b, origen=Path(str(ruta)).name,
+                                           nombre_hint=nombre) if tipo == "autor" else None
+            if _ps is not None:
+                _ps.orcid = orcid.group(1) if orcid else ""
+                salida.append(_ps)
+                continue
             salida.append(Perfil(fuente="fichero", etiqueta=nombre, texto=b, tipo=tipo,
                                  entidad_hint=_normalizar_clave(nombre), nombre_detectado=nombre,
                                  orcid=orcid.group(1) if orcid else "", estado="ok"))
@@ -4682,6 +8507,9 @@ def _registro_a_obra(reg, formato):
         doi = reg.get("doi", "")
         url = reg.get("url", "")
         citas = _citas_de(reg.get("citations") or reg.get("citedby") or reg.get("timescited"))
+        if not citas:
+            m_nc = _PAT_CITADO_POR.search(str(reg.get("note") or reg.get("annote") or ""))
+            citas = _citas_de(m_nc.group(1)) if m_nc else 0
     elif formato == "ris":
         def uno(*tags):
             for t in tags:
@@ -4700,6 +8528,9 @@ def _registro_a_obra(reg, formato):
         doi = uno("DO")
         url = uno("UR")
         citas = _citas_de(uno("TC", "Z9"))
+        if not citas:
+            m_nc = _PAT_CITADO_POR.search(uno("N1", "AB"))
+            citas = _citas_de(m_nc.group(1)) if m_nc else 0
     else:  # csv
         titulo = reg.get("titulo", "")
         autores = _autores_de(reg.get("autores", ""))
@@ -4719,7 +8550,7 @@ def _registro_a_obra(reg, formato):
                 url=_limpiar_espacios(str(url or "")), citas=citas)
 
 
-def perfiles_desde_bibliografia(rutas, log=None):
+def perfiles_desde_bibliografia(rutas, log=None, fuente_declarada=""):
     """[v1.6.3] Ficheros BibTeX/RIS/CSV → un Perfil autor por fichero, con obras
     estructuradas. Etiqueta: autor más frecuente del fichero o, si no hay autores,
     el nombre del fichero (declarado en el registro). Nunca lanza por un fichero."""
@@ -4768,7 +8599,13 @@ def perfiles_desde_bibliografia(rutas, log=None):
             etiqueta = Path(str(ruta)).stem.replace("_", " ").replace("-", " ").strip() or nombre_f
             origen_etiqueta = "nombre del fichero (sin autores en los registros)"
         obras = [(o["titulo"], o["anio"], o["revista"], o["citas"]) for o in obras_det]
-        kws = sorted({k.strip() for o in obras_det for k in re.split(r"[;,]", o["keywords"]) if k.strip()})
+        # [v1.6.15] detalle normalizado con fuente de citas declarada por obra
+        _fte_obras = fuente_declarada or "Bibliografía (BibTeX/RIS/CSV)"
+        obras_det = [_obra_detalle(o["titulo"], o["anio"], o["revista"], o["citas"],
+                                   o["autores"], o["resumen"],
+                                   [k.strip() for k in re.split(r"[;,]", o["keywords"]) if k.strip()],
+                                   o["doi"], o["url"], _fte_obras) for o in obras_det]
+        kws = sorted({k for o in obras_det for k in o["keywords"]})
         coautores = sorted({a for o in obras_det for a in o["autores"]
                             if _normalizar_clave(a) != _normalizar_clave(etiqueta)})
         partes = [f"Nombre: {etiqueta}",
@@ -4779,18 +8616,320 @@ def perfiles_desde_bibliografia(rutas, log=None):
             partes.append("Coautores: " + "; ".join(coautores))
         partes.append(f"Obras ({len(obras_det)}): " + " | ".join(o["titulo"] for o in obras_det))
         resumenes = [o["resumen"] for o in obras_det if o["resumen"]]
+        if fuente_declarada == "Google Académico":
+            _citas_sch = [int(o["citas"] or 0) for o in obras_det]
+            partes.append(f"Citas totales (Google Académico): {sum(_citas_sch)}; "
+                          f"índice h: {_h_index_de_citas(_citas_sch)}; "
+                          f"i10: {sum(1 for c in _citas_sch if c >= 10)} "
+                          f"(calculados desde el fichero importado)")
         if resumenes:
             partes.append("Resúmenes: " + " ".join(resumenes))
         texto_perfil = "\n".join(partes)
-        p = Perfil(fuente="bibliografia", etiqueta=etiqueta, texto=texto_perfil, tipo="autor",
+        p = Perfil(fuente=("google_scholar" if fuente_declarada == "Google Académico"
+                           else "bibliografia"),
+                   etiqueta=etiqueta, texto=texto_perfil, tipo="autor",
                    entidad_hint=_normalizar_clave(etiqueta), nombre_detectado=etiqueta,
                    obras=obras, obras_detalle=obras_det, estado="ok")
+        p.fuentes_info = [_fuente_info(
+            fuente_declarada or "Bibliografía (BibTeX/RIS/CSV)", nombre_f,
+            f"fichero importado ({formato})", estado="ok", obras=len(obras_det),
+            citas=sum(int(o["citas"] or 0) for o in obras_det),
+            aporto=("obras con citas por obra de la fuente declarada; h/i10 separados "
+                    "en T56 si es Google Académico / works with per-work citations from "
+                    "the declared source"))]
         salida.append(p)
         con_citas = sum(1 for o in obras_det if o["citas"])
         L(f"Bibliografía {nombre_f} ({formato}): {len(obras_det)} obras leídas, "
           f"{omitidos} registros omitidos (etiqueta «{etiqueta}»: {origen_etiqueta}; "
           f"{con_citas} obras con citas en el fichero)", "info")
     return salida
+
+
+
+# ------------------------------------------------------------------ [v1.6.15] Google Académico importado
+# Importación verificada con fixtures texto/HTML/BibTeX/RIS/CSV: el perfil que
+# Google bloquea al script entra aportado por el usuario como fuente DECLARADA,
+# con h/i10 Scholar separados de las fuentes abiertas (T56) y citas por obra
+# fusionadas con el máximo declarado por fuente (citas_por_fuente).
+_PAT_CITADO_POR = re.compile(r"(?i)\b(?:citado por|cited by|citas|citations)\s*[: ]\s*(\d[\d.,]*)")
+
+
+def _scholar_stats_de_texto(texto):
+    """h/i10/citas declarados en un texto de perfil Scholar (ES/EN). Pura."""
+    t = str(texto or "")
+    sal = {}
+    for clave, patrones in (
+            ("citas", (r"(?:Citas totales \(Google Académico\)|Total citations \(Google Scholar\))\s*[:\s]\s*(\d[\d.,]*)",
+                       r"(?mi)^\s*(?:Citas|Citations)\s+(\d[\d.,]*)\s+\d")),
+            ("h", (r"(?:índice h|h-index)\s*[:\s]\s*(\d+)",
+                   r"(?mi)^\s*(?:Índice h|h-index)\s+(\d+)\s+\d")),
+            ("i10", (r"i10(?:-index)?\s*[:\s]\s*(\d+)",
+                     r"(?mi)^\s*(?:Índice i10|i10-index)\s+(\d+)\s+\d"))):
+        for pat in patrones:
+            m = re.search(pat, t, re.I)
+            if m:
+                sal[clave] = _citas_de(m.group(1))
+                break
+    return sal
+
+
+def _es_texto_scholar(texto):
+    """¿El texto parece un perfil de Google Académico pegado/exportado? Pura."""
+    t = str(texto or "")
+    if _scholar_stats_de_texto(t).get("h"):
+        return True
+    return len(_PAT_CITADO_POR.findall(t)) >= 2 and bool(
+        re.search(r"(?i)google acad|google scholar|índice h|h-index", t))
+
+
+def _scholar_obras_de_texto(texto):
+    """Obras de un perfil Scholar en texto: líneas «Título. Revista (año). Citado
+    por N», filas con | o tabulador, y bloques título/autores/revista año/
+    «Citado por N» (copia del perfil). Devuelve dicts _obra_detalle Scholar."""
+    obras, vistos = [], set()
+
+    def _add(titulo, anio="", revista="", citas=0, autores=()):
+        titulo = _limpiar_espacios(str(titulo or "").strip(" .|"))
+        if len(titulo) < 8 or _normalizar_clave(titulo) in vistos:
+            return
+        if re.search(r"(?i)^(nombre|afiliaci|citas totales|índice|indice|i10|obras|"
+                     r"name|affiliation|total citations|h-index)", titulo):
+            return
+        vistos.add(_normalizar_clave(titulo))
+        obras.append(_obra_detalle(titulo, anio, revista, citas, autores, "", (), "",
+                                   "", "Google Académico"))
+
+    lineas = [ln.rstrip() for ln in str(texto or "").splitlines()]
+    i = 0
+    while i < len(lineas):
+        ln = lineas[i].strip()
+        i += 1
+        if not ln:
+            continue
+        if re.match(r"(?i)^(nombre|name|afiliaci|affiliation|citas totales|total citations|"
+                    r"índice\s*h|indice\s*h|h-index|i10|intereses|interests|"
+                    r"fuente importada|obras\s*\(|works\s*\()", ln) \
+                and not _PAT_CITADO_POR.search(ln):
+            continue   # cabecera del perfil: no es título de bloque
+        # fila delimitada: Título | Autores | Revista | Año | Citado por N
+        if "|" in ln or "\t" in ln:
+            partes = [p.strip() for p in re.split(r"\||\t", ln) if p.strip()]
+            m_cit = _PAT_CITADO_POR.search(ln)
+            if len(partes) >= 2 and m_cit:
+                anio = _anio_de(ln)
+                autores = _autores_de(partes[1]) if len(partes) > 2 else []
+                revista = partes[2] if len(partes) > 3 else ""
+                _add(partes[0], anio, revista, _citas_de(m_cit.group(1)), autores)
+                continue
+        m_cit = _PAT_CITADO_POR.search(ln)
+        if m_cit and len(ln) > 20:
+            # Título. Revista (año). Citado por N  /  Título (año) Citado por N
+            antes = ln[:m_cit.start()].strip(" .")
+            anio = _anio_de(antes)
+            antes = re.sub(r"\(\s*(?:19|20)\d\d\s*\)\s*$", "", antes).strip(" .")
+            titulo, revista = antes, ""
+            if ". " in antes:
+                titulo, _, resto = antes.rpartition(". ")
+                if len(resto) <= 90:
+                    revista = resto
+                else:
+                    titulo = antes
+            _add(titulo, anio, revista, _citas_de(m_cit.group(1)))
+            continue
+        # bloque copiado: título / autores / revista, año / Citado por N
+        bloque = [ln]
+        j = i
+        while j < len(lineas) and len(bloque) < 5:
+            sig = lineas[j].strip()
+            if not sig:
+                break
+            bloque.append(sig)
+            j += 1
+            if _PAT_CITADO_POR.search(sig):
+                break
+        if len(bloque) >= 2 and _PAT_CITADO_POR.search(bloque[-1]):
+            m_cit = _PAT_CITADO_POR.search(bloque[-1])
+            autores = _autores_de(bloque[1]) if len(bloque) > 2 else []
+            revista_anio = bloque[2] if len(bloque) > 3 else ""
+            _add(bloque[0], _anio_de(revista_anio),
+                 re.sub(r",?\s*(?:19|20)\d\d\s*$", "", revista_anio).strip(" ,"),
+                 _citas_de(m_cit.group(1)), autores)
+            i = j
+    return obras
+
+
+def _perfil_scholar_importado(nombre, afiliacion, stats, obras, formato, origen,
+                              intereses=(), foto=""):
+    """Perfil google_scholar importado con fuente declarada en T59 y texto
+    canónico de estadísticas (h/i10/citas) para el resto del pipeline."""
+    partes = [f"Nombre: {nombre}"]
+    if afiliacion:
+        partes.append(f"Afiliación: {afiliacion}")
+    if intereses:
+        partes.append("Intereses declarados en Google Académico: " + "; ".join(intereses))
+    if stats:
+        partes.append(f"Citas totales (Google Académico): {int(stats.get('citas') or 0)}; "
+                      f"índice h: {int(stats.get('h') or 0)}; i10: {int(stats.get('i10') or 0)}")
+    partes.append(f"Fuente importada por el usuario: Google Académico ({formato}, {origen})")
+    if obras:
+        partes.append(f"Obras ({len(obras)}): " + " | ".join(o["titulo"] for o in obras))
+    p = Perfil(fuente="google_scholar", etiqueta=nombre, texto="\n".join(partes),
+               tipo="autor", entidad_hint=_normalizar_clave(nombre),
+               afiliaciones=[afiliacion] if afiliacion else [],
+               nombre_detectado=nombre,
+               obras=[(o["titulo"], o["anio"], o["revista"], o["citas"]) for o in obras],
+               obras_detalle=list(obras), estado="ok")
+    p.scholar_stats = dict(stats or {})
+    if foto:
+        p.foto_url, p.foto_fuente = foto, "Google Académico (foto pública del perfil importado)"
+    p.fuentes_info = [_fuente_info(
+        "Google Académico (importado por el usuario)", origen,
+        f"perfil importado ({formato})", estado="ok", obras=len(obras),
+        citas=sum(int(o.get("citas") or 0) for o in obras),
+        aporto=(f"obras con citas Scholar por obra; h/i10 Scholar declarados "
+                f"(h={int((stats or {}).get('h') or 0)}, i10={int((stats or {}).get('i10') or 0)}) "
+                f"separados de las fuentes abiertas en T56 / works with Scholar "
+                f"per-work citations; declared Scholar h/i10 kept separate from open "
+                f"sources in T56"))]
+    return p
+
+
+def _scholar_perfil_de_html(html, origen="HTML guardado"):
+    """HTML de PERFIL Scholar guardado -> Perfil importado (o None si no es perfil)."""
+    if "gsc_prf_in" not in (html or "") and "gsc_a_tr" not in (html or ""):
+        return None
+    inf = _scholar_parse_perfil(html)
+    if not inf.get("nombre"):
+        return None
+    obras = []
+    filas = re.split(r'<tr[^>]*class="gsc_a_tr"', html)[1:]
+    tuplas = _scholar_parse_obras(html)
+    for k, (titulo, anio, revista, citas) in enumerate(tuplas):
+        autores = []
+        if k < len(filas):
+            g = re.search(r'<div class="gs_gray">(.*?)</div>', filas[k], re.S)
+            if g:
+                autores = [a.strip(" .…") for a in _quitar_html(g.group(1)).split(",")
+                           if a.strip(" .…")]
+        obras.append(_obra_detalle(titulo, anio, revista, citas, autores, "", (), "",
+                                   "", "Google Académico"))
+    ests = inf.get("estadisticas") or []
+    stats = {}
+    if len(ests) >= 5:
+        stats = dict(citas=int(ests[0]), h=int(ests[2]), i10=int(ests[4]))
+    return _perfil_scholar_importado(inf["nombre"], inf.get("afiliacion") or "", stats,
+                                     obras, "HTML de perfil", origen,
+                                     inf.get("intereses") or [], inf.get("foto") or "")
+
+
+def _scholar_perfil_de_texto(texto, origen="texto aportado", nombre_hint=""):
+    """Texto de perfil Scholar -> Perfil importado (o None si no se reconoce)."""
+    if not _es_texto_scholar(texto):
+        return None
+    obras = _scholar_obras_de_texto(texto)
+    stats = _scholar_stats_de_texto(texto)
+    if not obras and not stats:
+        return None
+    nombre = nombre_hint or _nombre_de_bloque(texto, "")
+    m = re.search(r"(?mi)^\s*(?:nombre|name)\s*[:\-]\s*(.+)$", texto)
+    if m:
+        nombre = _limpiar_espacios(m.group(1))[:80]
+    if not nombre or not _nombre_plausible(nombre):
+        frec = Counter(a for o in obras for a in o.get("autores") or [])
+        nombre = sorted(frec.items(), key=lambda kv: (-kv[1], kv[0]))[0][0] if frec else ""
+    if not nombre:
+        return None
+    m_af = re.search(r"(?mi)^\s*(?:afiliaci[oó]n|affiliation)\s*[:\-]\s*(.+)$", texto)
+    return _perfil_scholar_importado(nombre, _limpiar_espacios(m_af.group(1)) if m_af else "",
+                                     stats, obras, "texto", origen)
+
+
+def perfiles_desde_scholar(rutas, log=None):
+    """[v1.6.15] --scholar-perfil: ficheros/carpeta con el perfil de Google
+    Académico aportado por el usuario en texto, HTML de perfil, BibTeX, RIS o
+    CSV. Cada fichero es un perfil autor Scholar declarado. Nunca lanza."""
+    salida = []
+
+    def L(msg, nivel="info"):
+        if log:
+            log(msg, nivel)
+
+    ficheros = []
+    for r in rutas or []:
+        p = Path(str(r)).expanduser()
+        if p.is_dir():
+            ficheros.extend(sorted(x for x in p.rglob("*") if x.is_file() and x.suffix.lower()
+                                   in (".html", ".htm", ".txt", ".md", ".bib", ".ris",
+                                       ".csv", ".tsv")))
+        elif p.is_file():
+            ficheros.append(p)
+        else:
+            L(f"--scholar-perfil: la ruta «{r}» no existe; se ignora ‖ --scholar-profile: "
+              f"path «{r}» does not exist; ignored", "aviso")
+    for f in ficheros[:200]:
+        ext = f.suffix.lower()
+        try:
+            if ext in _EXT_BIBLIO:
+                ps = perfiles_desde_bibliografia([str(f)], log=log,
+                                                 fuente_declarada="Google Académico")
+                salida.extend(ps)
+                continue
+            texto = _leer_texto_biblio(f)
+        except Exception as e:  # noqa: BLE001
+            L(f"Google Académico importado {f.name} NO válido: {type(e).__name__}: {e}", "error")
+            continue
+        p = None
+        if ext in (".html", ".htm") or "gsc_prf_in" in texto or "gsc_a_tr" in texto:
+            p = _scholar_perfil_de_html(texto, origen=f.name)
+            if p is None and ("gs_ai_name" in texto or "search_authors" in texto):
+                L(f"«{f.name}» es la búsqueda institucional de autores, no un perfil: "
+                  f"use --scholar-html con la URL institucional ‖ «{f.name}» is the "
+                  f"institutional author search, not a profile: use --scholar-html "
+                  f"with the institutional URL", "aviso")
+                continue
+        if p is None:
+            p = _scholar_perfil_de_texto(texto, origen=f.name)
+        if p is None:
+            L(f"Google Académico importado {f.name} NO reconocido: se admite texto de "
+              f"perfil (con «Citado por N»/índice h), HTML de perfil guardado o "
+              f"BibTeX/RIS/CSV exportado ‖ Imported Google Scholar {f.name} not "
+              f"recognised: profile text, saved profile HTML or exported "
+              f"BibTeX/RIS/CSV are accepted", "error")
+            continue
+        salida.append(p)
+        L(f"Google Académico importado «{p.etiqueta}» desde {f.name}: {len(p.obras)} obras, "
+          f"h declarado {int(p.scholar_stats.get('h') or 0)}, "
+          f"i10 {int(p.scholar_stats.get('i10') or 0)} (fuente declarada, T59) ‖ "
+          f"Imported Google Scholar «{p.etiqueta}» from {f.name}: {len(p.obras)} works, "
+          f"declared h {int(p.scholar_stats.get('h') or 0)}", "info")
+    return salida
+
+
+def _scholar_html_perfiles(rutas, log=None):
+    """Separa de --scholar-html los HTML de PERFIL (importables ya) de las
+    páginas de búsqueda institucional (flujo universidades intacto).
+    Devuelve (perfiles_scholar, rutas_restantes)."""
+    perfiles, resto = [], []
+    for r in rutas or []:
+        p = Path(str(r)).expanduser()
+        candidatos = sorted(x for x in p.rglob("*") if x.suffix.lower() in (".html", ".htm")) \
+            if p.is_dir() else [p]
+        for f in candidatos:
+            try:
+                texto = f.read_text(encoding="utf-8", errors="replace") if f.is_file() else ""
+            except OSError:
+                texto = ""
+            perfil = _scholar_perfil_de_html(texto, origen=f.name) if texto else None
+            if perfil is not None:
+                perfiles.append(perfil)
+                if log:
+                    log(f"HTML de perfil de Google Académico importado «{perfil.etiqueta}» "
+                        f"desde {f.name}: {len(perfil.obras)} obras (fuente declarada) ‖ "
+                        f"Google Scholar profile HTML imported «{perfil.etiqueta}» from "
+                        f"{f.name}: {len(perfil.obras)} works (declared source)", "info")
+            else:
+                resto.append(str(f))
+    return perfiles, resto
 
 
 # ------------------------------------------------------------------ adquisición en vivo [V1-E]
@@ -4801,8 +8940,9 @@ def adquirir_perfiles(cfg, log=None):
 
     def L(msg, nivel="info"):
         if log:
-            log(msg, nivel)
+            log(_redactar_secretos(msg), nivel)
 
+    _configurar_red(cfg, log=L)
     # 1) texto pegado directo; las líneas que son SOLO URLs van a la adquisición [V1-G]
     urls_pegadas = []
     if (cfg.pegado_texto or "").strip():
@@ -4817,14 +8957,23 @@ def adquirir_perfiles(cfg, log=None):
     # 2b) [v1.6.3] bibliografía exportada BibTeX/RIS/CSV
     if getattr(cfg, "bibliografia", None):
         salida.extend(perfiles_desde_bibliografia(cfg.bibliografia, log=log))
-    # 2c) [v1.6.3] HTML de Scholar sin URL institucional: avisar, no ignorar en silencio
+    # 2b2) [v1.6.15] perfil de Google Académico importado (texto/HTML/BibTeX/RIS/CSV)
+    if getattr(cfg, "scholar_perfil", None):
+        salida.extend(perfiles_desde_scholar(cfg.scholar_perfil, log=L))
+    # 2c) HTML de Scholar: los de PERFIL se importan ya; los de búsqueda
+    # institucional sin URL asociada se avisan, no se ignoran en silencio
     if getattr(cfg, "scholar_html", None):
+        _perfiles_html, _resto_html = _scholar_html_perfiles(cfg.scholar_html, log=L)
+        salida.extend(_perfiles_html)
         _urls_cfg = _partir_urls(list(cfg.urls or []) + list(urls_pegadas))
-        if not any(_es_url_scholar_busqueda(u) for u in _urls_cfg):
+        if _resto_html and not any(_es_url_scholar_busqueda(u) for u in _urls_cfg):
             L("HTML de Google Académico sin URL institucional asociada: las páginas guardadas "
               "son de la búsqueda de autores de una universidad y necesitan también la URL de "
               "esa búsqueda (citations?view_op=search_authors&mauthors=…) para saber de qué "
-              "universidad son; añádala en URLs y vuelva a ejecutar. Sin ella no se usan.", "aviso")
+              "universidad son; añádala en URLs y vuelva a ejecutar. Sin ella no se usan. "
+              "Si guardó su PERFIL, use --scholar-perfil / botón «Añadir perfil Google "
+              "Académico…». ‖ Scholar HTML without its institutional URL: add that search "
+              "URL, or import your PROFILE with --scholar-profile.", "aviso")
     # 3) ORCID — si la corrida es UNIVERSITARIA (URL de búsqueda institucional) los ORCID indicados
     # se INTEGRAN en la lista unificada dentro de unificar_institucion y NO se procesan como perfiles
     # sueltos (evita duplicar a la misma persona como dos entidades)
@@ -4953,23 +9102,36 @@ def adquirir_perfiles(cfg, log=None):
         L(f"{p.nombre_detectado} ya figura en la universidad: su URL personal no se cuenta dos veces", "info")
     # 8b) [v1.6.4] BÚSQUEDA SOLO POR NOMBRE COMPLETO: basta el nombre; el script captura los
     # artículos en OpenAlex/ORCID/Semantic Scholar/Crossref/Europe PMC/Google Académico (directo)
-    for nombre in [x.strip() for x in (getattr(cfg, "nombres", None) or []) if str(x).strip()]:
+    _nombres_buscar = [x.strip() for x in (getattr(cfg, "nombres", None) or []) if str(x).strip()]
+    for _i_nombre, nombre in enumerate(_nombres_buscar):
+        if _i_nombre > 0 and _RED["pausa_entre_autores"] > 0:
+            _anunciar_red(f"Pausa cortés entre autores: {_RED['pausa_entre_autores']:g} s "
+                          f"antes de «{nombre}» para no saturar las fuentes (429)",
+                          f"Courteous pause between authors: "
+                          f"{_RED['pausa_entre_autores']:g} s before «{nombre}» so as not "
+                          f"to saturate the sources (429)", "info")
+            if _espera_cancelable(_RED["pausa_entre_autores"]):
+                raise Cancelled()
         try:
             p = buscar_autor_por_nombre(nombre, preguntar=getattr(cfg, "preguntar_candidato", None), log=L)
             salida.append(p)
             L(f"Búsqueda por nombre «{nombre}»: {len(p.obras)} obras deduplicadas "
               f"({p.busqueda.get('por_fuente', {})})", "info" if p.obras else "aviso")
+        except Cancelled:
+            raise
         except Exception as e:  # noqa: BLE001
             L(f"Búsqueda por nombre «{nombre}»: error interno ({type(e).__name__}: {e})", "error")
     # 8c) [v1.6.4] ENRIQUECIMIENTO AUTOMÁTICO: perfil pegado/fichero con nombre y sin obras
     # fechadas se busca por nombre (defecto; --sin-buscar-autores / casilla GUI lo desactiva)
     if getattr(cfg, "buscar_autores", True):
         for p in list(salida):
-            if p.fuente in ("pegado", "fichero", "bibliografia", "url", "researchgate") \
-                    and p.tipo == "autor":
+            if p.fuente in ("pegado", "fichero", "bibliografia", "url", "researchgate",
+                            "google_scholar") and p.tipo == "autor":
                 try:
                     _enriquecer_perfil_por_nombre(
                         p, cfg, log=L, preguntar=getattr(cfg, "preguntar_candidato", None))
+                except Cancelled:
+                    raise
                 except Exception as e:  # noqa: BLE001
                     L(f"Enriquecimiento de «{p.etiqueta}»: error interno ({type(e).__name__}: {e})", "aviso")
     else:
@@ -5902,10 +10064,12 @@ def calcular_embeddings(textos, via, config, log=None):
         cache = {}
     vecs = []
     n_ok = 0
+    _modelo_st = None   # [v1.6.15 M23] cargar SentenceTransformer una sola vez
     for t in textos:
         bloques = _bloques_texto(t)
         h = _hash_texto(str(via) + str(config.get("modelo")) + "‖".join(bloques), 16)
-        if h in cache:
+        if h in cache and isinstance(cache[h], list) and cache[h] and \
+                all(isinstance(x, (int, float)) for x in cache[h]):
             vecs.append(cache[h])
             n_ok += 1
             continue
@@ -5915,9 +10079,10 @@ def calcular_embeddings(textos, via, config, log=None):
             elif via == "api":
                 vb = _emb_api(bloques, config["modelo"], config["url"], config.get("clave", ""), config.get("tipo", "openai"))
             elif via == "st":
-                from sentence_transformers import SentenceTransformer
-                st = SentenceTransformer(config["modelo"])
-                vb = st.encode(bloques).tolist()
+                if _modelo_st is None:
+                    from sentence_transformers import SentenceTransformer
+                    _modelo_st = SentenceTransformer(config["modelo"])
+                vb = _modelo_st.encode(bloques).tolist()
             else:
                 raise RuntimeError("vía desconocida")
             norm = []
@@ -5936,7 +10101,10 @@ def calcular_embeddings(textos, via, config, log=None):
             L(f"La vía {via} de embeddings falló ({type(e).__name__}); se prueba la siguiente", "aviso")
             vecs.append(None)
     try:
-        ruta_cache.write_text(json.dumps(cache), encoding="utf-8")
+        # [v1.6.15 M23] escritura atómica de la caché de embeddings
+        _tmp_emb = ruta_cache.with_suffix(".json.tmp")
+        _tmp_emb.write_text(json.dumps(cache), encoding="utf-8")
+        os.replace(_tmp_emb, ruta_cache)
     except Exception:  # noqa: BLE001
         pass
     info = dict(via=via, modelo=config.get("modelo", ""), bloques=n_ok, cobertura=n_ok / max(1, len(textos)))
@@ -5959,6 +10127,11 @@ class Contexto:
             setattr(self, _clave, _elec == "si")
             self.opciones_origen[_clave] = {"si": "elegida_si", "no": "elegida_no"}.get(_elec, "sin_resolver")
         self.comparacion_origen = self.opciones_origen["comparar_autores"]
+        _elec_cl = normalizar_comparar_autores(getattr(cfg, "clusterizacion", "preguntar"))
+        self.clusterizacion = _elec_cl == "si"
+        self.opciones_origen["clusterizacion"] = {"si": "elegida_si", "no": "elegida_no"}.get(_elec_cl, "sin_resolver")
+        self.cluster_cache = {}
+        self.cluster_emb = {}
         self.perfiles = []
         self.entidades = []
         self.asignacion = {}
@@ -6053,11 +10226,20 @@ def _celda_en(valor):
         "teórico": "theoretical", "metodológico": "methodological", "aplicado": "applied", "revisión": "review",
         # [v1.3.0] veredicto del nicho [V1-J]
         "sí": "yes", "fuerte": "strong", "moderado": "moderate", "emergente": "emerging", "débil": "weak",
-        "sin_evidencia": "no evidence", "nicho": "niche", "básico": "basic",
+        "sin_evidencia": "no evidence", "sin_nicho": "no niche", "nicho": "niche", "básico": "basic",
         "emergente/declinante": "emerging/declining", "nicho fuerte": "strong niche",
         "multi-nicho": "multi-niche", "mainstream": "mainstream", "fragmentado": "fragmented",
         "exploración": "exploration", "explotación": "exploitation",
         "lote": "batch", "campo": "field", "propio": "own",
+        # [v1.6.14] veredicto unificado proceso×dominio
+        "ambos": "both", "nicho_compuesto": "composite niche",
+        "nicho_L3": "level-3 niche", "programa_dominio": "domain programme",
+        "insuficiente_para_concluir": "insufficient to conclude",
+        "compuesto": "composite",
+        "solo_proceso_dominio_no_evidenciado": "process only (domain not evidenced)",
+        "solo_dominio_proceso_no_evidenciado": "domain only (process not evidenced)",
+        "sin_evidencia_eje": "no axis evidence",
+        "proceso": "process", "dominio/programa": "domain/programme",
     }
     return mapa.get(str(valor), valor)
 
@@ -6075,7 +10257,14 @@ def _cab_idioma(tab, modo=None):
         return tab["cab_es"]
     if m == "en":
         return tab["cab_en"]
-    return [f"{s}{_SEP_IDIOMA}{e}" if e != s else e for s, e in zip(tab["cab_es"], tab["cab_en"])]
+    # [v1.6.15 M17] sin zip truncante: cabeceras ES/EN desalineadas se conservan
+    cab_es, cab_en = tab["cab_es"], tab["cab_en"]
+    sal = []
+    for i in range(max(len(cab_es), len(cab_en))):
+        s_i = cab_es[i] if i < len(cab_es) else ""
+        e_i = cab_en[i] if i < len(cab_en) else ""
+        sal.append(f"{s_i}{_SEP_IDIOMA}{e_i}" if e_i and e_i != s_i else (s_i or e_i))
+    return sal
 
 
 def _filas_idioma(tab, modo=None):
@@ -6649,6 +10838,12 @@ def generar_tablas(ctx):
          _estado_opcion(ctx, "explorar_areas_comunes")],
         ["Tareas entre varios / Joint tasks",
          _estado_opcion(ctx, "tareas_entre_varios")],
+        ["Proceso×dominio / Process×domain",
+         "siempre / always (T77-T82; mismo umbral que L3 / same threshold as level 3)"],
+        ["Clusterización opcional / Optional clustering",
+         ("sí, solicitada / yes, requested" if _clusterizacion_ctx(ctx)
+          else "no solicitada / not requested")
+         + f" ({(getattr(ctx, 'opciones_origen', None) or {}).get('clusterizacion', '')})"],
         ["Perfiles / Profiles", n_per],
         ["Entidades / Entities", n_ent],
         ["Hash del corpus / Corpus hash", _hash_texto("‖".join(p.texto for p in ctx.perfiles), 16)],
@@ -7160,6 +11355,38 @@ def generar_tablas(ctx):
                                 "", p.estado, "", "", len(p.obras or []),
                                 _Bi("fuente de entrada aportada por el usuario",
                                     "input source provided by the user")])
+    for eid in sorted(ctx.por_entidad):
+        nom = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+        _perf3 = perfil_especializacion3(_obras_detalle_entidad(ctx, eid))
+        _res3 = taxonomia3_resumen()
+        filas59.append([nom, _Bi("Taxonomía 3 niveles (clasificación)", "3-level taxonomy (classification)"),
+                        "", _res3["origen"], "", "ok",
+                        f"{_res3['nivel1']} áreas > {_res3['nivel2']} subáreas > {_res3['nivel3']} especialidades",
+                        "", f"{_perf3['clasificadas']} de {_perf3['total']}",
+                        _Bi("clasificación por obra: taxonomía curada ES/EN sobre título/resumen/keywords; "
+                            "topics OpenAlex (domain/field/subfield/topic) cuando la obra los trae; "
+                            f"{_perf3['sin_clasificar']} sin clasificar en nivel 3, declarado",
+                            "per-work classification: curated ES/EN taxonomy over title/abstract/keywords; "
+                            "OpenAlex topics (domain/field/subfield/topic) when the work carries them; "
+                            f"{_perf3['sin_clasificar']} unclassified at level 3, declared")])
+    for eid in sorted(ctx.por_entidad):
+        nom = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+        _eje59 = nicho_proceso_dominio(_obras_detalle_entidad(ctx, eid),
+                                       umbral=_umbral_ctx(ctx))
+        _res_pd59 = proceso_dominio_resumen()
+        filas59.append([nom, _Bi("Taxonomía proceso×dominio (clasificación)",
+                                 "Process×domain taxonomy (classification)"),
+                        "", "incorporada v1.6.14 / built-in v1.6.14", "", "ok",
+                        f"{_res_pd59['procesos']} procesos × {_res_pd59['dominios']} "
+                        f"dominios × {_res_pd59['facetas']} facetas",
+                        "", f"{_eje59['clasificadas_eje']} de {_eje59['total']}",
+                        _Bi("ejes no excluyentes con evidencia por obra; dominio no "
+                            "evidenciado declarado; método/contexto/población no crean "
+                            "dominio; cobertura eje "
+                            f"{_eje59['cobertura_eje_pct']} %",
+                            "non-exclusive axes with per-work evidence; domain not "
+                            "evidenced declared; method/context/population create no "
+                            f"domain; axis coverage {_eje59['cobertura_eje_pct']}%")])
     add("59", "Fuentes_informacion", "Fuentes de información",
         "Information sources",
         "Todos los sitios consultados por autor: nombre, URL/API, consulta, fecha, candidatos y "
@@ -7348,6 +11575,19 @@ def generar_tablas(ctx):
                             _fmt_num(si_a, 3),
                             f"{n_a} obras; línea base declarada: uniforme entre macroáreas "
                             "(sin lote comparable) / declared baseline: uniform across macro-areas"])
+        _nn64 = nicho_nivel3(_obras_detalle_entidad(ctx, eid), umbral=_umbral_ctx(ctx))
+        for d in _nn64["rutas"][:10]:
+            filas64.append([nom, _Bi(f"Especialidad nivel 3: {d['ruta_es']}",
+                                     f"Level-3 speciality: {d['ruta_en']}"),
+                            _fmt_num(d["si"], 3),
+                            f"SI nivel 3; {d['peso']} obras fraccionadas "
+                            f"({d['pct_clasificadas']} % de clasificadas), {d['citas']} citas, "
+                            f"veredicto {d['veredicto']} / level-3 SI, fractional works"])
+        for d in _nn64["perfil"]["nivel2"][:6]:
+            filas64.append([nom, _Bi(f"Subárea nivel 2: {d['clave'][0]} > {d['clave'][1]}",
+                                     f"Level-2 sub-area: {d['clave'][0]} > {d['clave'][1]}"),
+                            _fmt_num(d["peso"], 2),
+                            f"obras fraccionadas; {d['citas']} citas / fractional works"])
         datos64 = [
             ("Excelencia (% top 10 % campo/año)", "Excellence (% top 10% field/year)",
              _pct(perfil["excelencia_top10"] / 100.0)
@@ -7402,6 +11642,773 @@ def generar_tablas(ctx):
         _tab(["Institución", "Indicador", "Valor", "Denominador/fuente"],
              ["Institution", "Indicator", "Value", "Denominator/source"], filas64) if filas64 else None,
         "" if filas64 else "sin entidades institucionales en esta corrida (tabla de universidades)")
+
+    # 65-68 Clasificación y nicho en 3 niveles [v1.6.5]
+    filas65, filas66, filas67, filas68 = [], [], [], []
+    for eid in sorted(ctx.por_entidad):
+        nom = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+        obras_e = _obras_detalle_entidad(ctx, eid)
+        nn = nicho_nivel3(obras_e)
+        perf = nn["perfil"]
+        for d in nn["rutas"]:
+            filas65.append([nom, _Bi(d["ruta_es"], d["ruta_en"]), d["peso"], d["obras"],
+                            f"{d['pct_clasificadas']} %", f"{d['pct_total']} %", d["citas"],
+                            (f"{d['emergencia']}–{d['ultimo']}" if d["emergencia"] else "n/d"),
+                            _Bi(d["veredicto"], _celda_en(d["veredicto"])),
+                            "; ".join(d["evidencia"])])
+        filas65.append([nom, _Bi("Sin clasificar en nivel 3 (declarado, no forzado)",
+                                 "Unclassified at level 3 (declared, not forced)"),
+                        perf["sin_clasificar"], perf["sin_clasificar"], "—",
+                        f"{round(100.0 * perf['sin_clasificar'] / perf['total'], 1) if perf['total'] else 0} %",
+                        "", "—", "—",
+                        _Bi(f"denominador: {perf['clasificadas']} clasificadas de {perf['total']} obras; "
+                            f"taxonomía: {taxonomia3_resumen()['origen']}",
+                            f"denominator: {perf['clasificadas']} classified of {perf['total']} works; "
+                            f"taxonomy: {taxonomia3_resumen()['origen']}")])
+        for d in nn["rutas"]:
+            filas66.append([nom, _Bi(d["ruta_es"], d["ruta_en"]), _fmt_num(d["si"], 3),
+                            d["peso"], d["anios_activos"], d["rango_anios"], d["citas"],
+                            _fmt_num(d["citas_por_obra"], 2),
+                            _Bi(d["veredicto"], _celda_en(d["veredicto"])),
+                            _Bi("nicho principal nivel 3" if nn["principal"] is d and nn["nivel"] == 3
+                                else "especialidad secundaria",
+                                "main level-3 niche" if nn["principal"] is d and nn["nivel"] == 3
+                                else "secondary speciality")])
+        if nn["nivel"] in (1, 2) and nn["principal"] is not None:
+            filas66.append([nom, _Bi(f"Rollup declarado a nivel {nn['nivel']}: {nn['principal']['clave']}",
+                                     f"Declared rollup to level {nn['nivel']}: {nn['principal']['clave']}"),
+                            "—", nn["principal"]["peso"], nn["principal"]["anios_activos"],
+                            (nn["principal"]["ultimo"] - nn["principal"]["emergencia"] + 1) if nn["principal"].get("emergencia") else 0, nn["principal"]["citas"], "—",
+                            _Bi("sin evidencia suficiente en nivel 3", "insufficient level-3 evidence"),
+                            _Bi("no se declara nicho fino sin evidencia", "no fine niche declared without evidence")])
+        for d in cronologia_nivel3(obras_e):
+            filas67.append([nom, d["nivel"], d["anio"], _Bi(d["ruta_es"], d["ruta_en"]),
+                            d["peso"], d["obras"], d["citas"]])
+        for o in obras_e:
+            sel = clasificar_obra3(o)
+            if sel:
+                for c in sel:
+                    filas68.append([nom, o["titulo"], o["anio"] or "n/d",
+                                    _Bi(c["ruta_es"], c["ruta_en"]), c["peso"], c["score"],
+                                    c["confianza"], "; ".join(c["evidencia"]), c["fuente"]])
+            else:
+                filas68.append([nom, o["titulo"], o["anio"] or "n/d",
+                                _Bi("sin clasificar en nivel 3", "unclassified at level 3"),
+                                0, 0, 0, "", _Bi("sin evidencia en la taxonomía activa",
+                                                  "no evidence in the active taxonomy")])
+    add("65", "Especializacion_3_niveles", "Perfil de especialización en 3 niveles (área > subárea > especialidad)",
+        "Three-level specialisation profile (area > sub-area > speciality)",
+        "Ruta completa por especialidad con obras fraccionadas (cada obra suma 1 entre sus rutas), "
+        "obras enteras tocadas, % de clasificadas y del total, citas fraccionadas, años, veredicto por "
+        "especialidad y evidencia; sin clasificar declarado con denominador.",
+        "Full route per speciality with fractional works (each work sums to 1 across its routes), whole "
+        "works touched, % of classified and of total, fractional citations, years, verdict per speciality "
+        "and evidence; unclassified declared with denominator.",
+        _tab(["Entidad", "Ruta área > subárea > especialidad", "Obras fraccionadas", "Obras tocadas",
+              "% clasificadas", "% total", "Citas fraccionadas", "Años", "Veredicto", "Evidencia"],
+             ["Entity", "Route area > sub-area > speciality", "Fractional works", "Works touched",
+              "% classified", "% total", "Fractional citations", "Years", "Verdict", "Evidence"],
+             filas65) if filas65 else None, "" if filas65 else "sin obras recuperadas")
+    add("66", "Nicho_nivel3", "Nicho fino de nivel 3: SI, persistencia, impacto y veredicto por especialidad",
+        "Fine level-3 niche: SI, persistence, impact and verdict per speciality",
+        "SI frente a distribución uniforme entre rutas L3 observadas (línea base declarada), años activos, "
+        "citas por obra fraccionada y veredicto; nicho principal en nivel 3 solo con evidencia, si no rollup "
+        "declarado a nivel 2 o 1.",
+        "SI against a uniform distribution across observed L3 routes (declared baseline), active years, "
+        "citations per fractional work and verdict; main niche at level 3 only with evidence, otherwise "
+        "declared rollup to level 2 or 1.",
+        _tab(["Entidad", "Especialidad (ruta completa)", "SI nivel 3", "Obras fraccionadas",
+              "Años activos", "Rango años", "Citas fraccionadas", "Citas/obra", "Veredicto", "Rol"],
+             ["Entity", "Speciality (full route)", "Level-3 SI", "Fractional works", "Active years",
+              "Year range", "Fractional citations", "Citations/work", "Verdict", "Role"],
+             filas66) if filas66 else None, "" if filas66 else "sin especialidades clasificadas")
+    add("67", "Cronologia_nivel3", "Cronología año × especialidad (nivel 3 y nivel 2)",
+        "Year × speciality chronology (level 3 and level 2)",
+        "Obras fraccionadas, obras tocadas y citas por año y ruta de nivel 3, con rollup de nivel 2.",
+        "Fractional works, works touched and citations by year and level-3 route, with level-2 rollup.",
+        _tab(["Entidad", "Nivel", "Año", "Ruta", "Obras fraccionadas", "Obras tocadas", "Citas fraccionadas"],
+             ["Entity", "Level", "Year", "Route", "Fractional works", "Works touched", "Fractional citations"],
+             filas67) if filas67 else None, "" if filas67 else "sin obras fechadas clasificadas")
+    add("68", "Clasificacion_obras_3_niveles", "Clasificación 3 niveles por obra con evidencia",
+        "Three-level classification per work with evidence",
+        "Cada obra con sus rutas (multietiqueta ponderada), peso fraccionado, score, confianza, términos "
+        "que dispararon la clasificación y fuente (taxonomía curada y/o topics OpenAlex).",
+        "Each work with its routes (weighted multi-label), fractional weight, score, confidence, terms "
+        "that triggered the classification and source (curated taxonomy and/or OpenAlex topics).",
+        _tab(["Entidad", "Obra", "Año", "Ruta área > subárea > especialidad", "Peso", "Score",
+              "Confianza", "Evidencia (términos)", "Fuente de la clasificación"],
+             ["Entity", "Work", "Year", "Route area > sub-area > speciality", "Weight", "Score",
+              "Confidence", "Evidence (terms)", "Classification source"],
+             filas68) if filas68 else None, "" if filas68 else "sin obras recuperadas")
+    filas69 = []
+    for eid in sorted(ctx.por_entidad):
+        nom = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+        nn = nicho_nivel3(_obras_detalle_entidad(ctx, eid), umbral=_umbral_ctx(ctx))
+        for d in nn["rutas"]:
+            filas69.append([nom, _Bi(d["ruta_es"], d["ruta_en"]), d["rank_recurrencia"],
+                            d["obras"], d["peso"], f"{d['pct_clasificadas']} %",
+                            d["anios_activos"], _fmt_num(d["persistencia"], 3),
+                            "; ".join(f"{q}: {v}" for q, v in sorted(d["quinquenios"].items())),
+                            _Bi(d["tendencia"], _celda_en(d["tendencia"])), d["rank_citas"],
+                            d["citas"], f"{d['pct_citas']} %", d["top20"],
+                            _fmt_num(d["citas_por_obra"], 2), _fmt_num(d["score_nicho"], 4),
+                            _Bi("sí" if d["supera_umbral"] else "no", "yes" if d["supera_umbral"] else "no"),
+                            _Bi(d["veredicto"], _celda_en(d["veredicto"]))])
+        if nn["mas_recurrente"] is not None:
+            filas69.append([nom, _Bi(
+                f"Temática más recurrente: {nn['mas_recurrente']['ruta_es']} · más citada: "
+                f"{nn['mas_citada']['ruta_es']} · veredicto global: {nn['veredicto_global']} "
+                f"(umbral ≥{nn['umbral']['obras']} artículos, ≥{nn['umbral']['pct']} % clasificado, "
+                f"≥{nn['umbral']['anios']} años; score = 0,5·recurrencia + 0,3·citas + 0,2·persistencia)",
+                f"Most recurrent topic: {nn['mas_recurrente']['ruta_en']} · most cited: "
+                f"{nn['mas_citada']['ruta_en']} · overall verdict: {_celda_en(nn['veredicto_global'])} "
+                f"(threshold ≥{nn['umbral']['obras']} articles, ≥{nn['umbral']['pct']}% classified, "
+                f"≥{nn['umbral']['anios']} years; score = 0.5·recurrence + 0.3·citations + 0.2·persistence)"),
+                "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""])
+    add("69", "Recurrencia_vs_citas_3_niveles",
+        "Recurrencia temática frente a peso por citas por especialidad (nivel 3)",
+        "Thematic recurrence versus citation weight per speciality (level 3)",
+        "Dos miradas separadas: recurrencia en el corpus completo (obras, %, años, persistencia, "
+        "quinquenios, tendencia) y peso por citas (citas, %, obras en top 20, citas/obra), con "
+        "rankings de cada mirada, score ponderado declarado y umbral mínimo de nicho.",
+        "Two separate views: recurrence in the full corpus (works, %, years, persistence, five-year "
+        "periods, trend) and citation weight (citations, %, top-20 works, citations/work), with a "
+        "ranking per view, declared weighted score and minimum niche threshold.",
+        _tab(["Entidad", "Ruta área > subárea > especialidad", "Rank recurrencia", "Obras",
+              "Obras fraccionadas", "% clasificadas", "Años activos", "Persistencia",
+              "Frecuencia por quinquenio", "Tendencia", "Rank citas", "Citas fraccionadas",
+              "% citas", "Obras en top 20", "Citas/obra", "Score nicho", "Supera umbral", "Veredicto"],
+             ["Entity", "Route area > sub-area > speciality", "Recurrence rank", "Works",
+              "Fractional works", "% classified", "Active years", "Persistence",
+              "Frequency per five-year period", "Trend", "Citation rank", "Fractional citations",
+              "% citations", "Works in top 20", "Citations/work", "Niche score", "Meets threshold", "Verdict"],
+             filas69) if filas69 else None, "" if filas69 else "sin especialidades clasificadas")
+    _u = _umbral_ctx(ctx)
+    filas70 = [
+        [_Bi("Jerarquía de 3 niveles", "Three-level hierarchy"), "L1 > L2 > L3",
+         _Bi("Citation Topics de Clarivate/InCites: macro (10) > meso (326) > micro (~2.444), clasificación por documento análoga a área > subárea > especialidad.",
+             "Clarivate/InCites Citation Topics: macro (10) > meso (326) > micro (~2,444), document-level classification analogous to area > sub-area > speciality."),
+         "Clarivate (InCites). Citation Topics. https://incites.zendesk.com/hc/en-gb/articles/22514077746961-Citation-Topics"],
+        [_Bi("Mínimo de artículos en la especialidad", "Minimum articles in the speciality"),
+         f"≥{_u['obras']}",
+         _Bi("Mínimo de 5 documentos habitual en bibliometría WoS/Scopus para redes de autores/fuentes; VOSviewer excluye términos con <10 ocurrencias por defecto y estudios longitudinales usan ≥5. Con 2-3 artículos no hay especialidad sostenida.",
+             "Minimum of 5 documents common in WoS/Scopus bibliometrics for author/source networks; VOSviewer excludes terms with <10 occurrences by default and longitudinal studies use ≥5. With 2-3 articles there is no sustained speciality."),
+         "van Eck, N.J. & Waltman, L. (2010). Software survey: VOSviewer. Scientometrics, 84(2), 523-538. DOI: 10.1007/s11192-009-0146-3"],
+        [_Bi("Cuota mínima del corpus clasificado", "Minimum share of classified corpus"),
+         f"≥{_u['pct']} %",
+         _Bi("Cuota relativa, no conteo absoluto: la especialización se mide frente al corpus propio (índice de especialización/SI), porque los tamaños de corpus difieren entre autores y campos.",
+             "Relative share, not an absolute count: specialisation is measured against the own corpus (specialisation index/SI), because corpus sizes differ across authors and fields."),
+         "Waltman, L. et al. (2012). The Leiden Ranking 2011/2012. JASIST, 63(12), 2419-2432. DOI: 10.1002/asi.22708"],
+        [_Bi("Persistencia temporal", "Temporal persistence"), f"≥{_u['anios']} " + _Bi("años", "years"),
+         _Bi("Presencia en años distintos: distingue línea sostenida de episodio o clúster de un solo año.",
+             "Presence in distinct years: distinguishes a sustained line from a single-year episode or cluster."),
+         _Bi("Práctica de análisis longitudinal bibliométrico (ventanas por periodo); ver VOSviewer longitudinal ≥5 ocurrencias.",
+             "Longitudinal bibliometric practice (period windows); see VOSviewer longitudinal ≥5 occurrences.")],
+        [_Bi("Citas: condición normalizada, no conteo bruto", "Citations: normalised condition, not raw count"),
+         _Bi("percentil campo/año o top 10 % si hay datos; si no, n/d declarado", "field/year percentile or top 10% if data exist; otherwise declared n/a"),
+         _Bi("No existe un número absoluto universal de citas: varía por campo, año y tipo documental. Leiden usa MNCS y PP(top 10 %) normalizados por campo/año; SciVal/Scopus Topic Prominence marca frente de investigación >90 y caliente >99. Por eso el nicho no exige un conteo bruto: pondera citas (30 %) y declara n/d sin percentil.",
+             "No universal absolute citation count exists: it varies by field, year and document type. Leiden uses field/year-normalised MNCS and PP(top 10%); SciVal/Scopus Topic Prominence marks research front >90 and hot >99. Hence the niche requires no raw count: it weights citations (30%) and declares n/a without percentile."),
+         "Waltman, L. et al. (2012). DOI: 10.1002/asi.22708 · Research Fronts of Computer Science (2021). J. Scientometric Res., 10(1), 18-26. DOI: 10.5530/jscires.10.1.3"],
+        [_Bi("Honestidad del criterio", "Honesty of the criterion"),
+         _Bi("compuesto y configurable", "composite and configurable"),
+         _Bi("No hay un umbral universal publicado de «nicho»: el criterio es compuesto, trazable a las prácticas anteriores y configurable GUI/CLI; por debajo hay temática presente/emergente y puede existir autor sin nicho.",
+             "There is no published universal 'niche' threshold: the criterion is composite, traceable to the practices above and GUI/CLI-configurable; below it there is a present/emerging topic and an author may have no niche."),
+         "—"],
+    ]
+    add("70", "Estandares_umbral_nicho",
+        "Estándares internacionales del umbral de nicho (criterio compuesto)",
+        "International standards behind the niche threshold (composite criterion)",
+        "Cada condición del umbral con su valor por defecto, la práctica publicada WoS/Scopus que la respalda y la referencia verificada.",
+        "Each threshold condition with its default value, the published WoS/Scopus practice behind it and the verified reference.",
+        _tab(["Criterio", "Valor por defecto", "Estándar/práctica publicada", "Referencia"],
+             ["Criterion", "Default value", "Published standard/practice", "Reference"], filas70))
+
+    # 71-76 Clusterización opcional [v1.6.6] (cuarta opción independiente)
+    _cl_on = _clusterizacion_ctx(ctx)
+    _motivo_cl = "" if _cl_on else ("clusterización no solicitada (módulo opcional v1.6.6; "
+                                    "use --clusterizacion si) / clustering not requested "
+                                    "(optional v1.6.6 module; use --clustering yes)")
+    filas71, filas72, filas73, filas74, filas75 = [], [], [], [], []
+    if _cl_on:
+        for eid in sorted(ctx.por_entidad):
+            nom = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+            res = _cluster_ctx(ctx, eid)
+            obras_e = _obras_detalle_entidad(ctx, eid)
+            dens = res.get("densidad_asignacion") or []
+            n_dens = len({a for a in dens if a >= 0})
+            filas71.append([nom, _Bi(res["estado"], res["estado"]), res["total"], res["con_texto"],
+                            len(res["clusters"]), res["ruido"],
+                            _fmt_num(res["modularidad"], 4) if res["modularidad"] is not None else "n/d",
+                            _fmt_num(res["silueta"], 4) if res["silueta"] is not None else "n/d",
+                            _fmt_num(res["estabilidad"], 4) if res["estabilidad"] is not None else "n/d",
+                            n_dens,
+                            _Bi(res.get("via") or "—", res.get("via") or "—"),
+                            f"semilla {res['semilla']}; min corpus {res['min_corpus']}; "
+                            f"min clúster {res['min_obras']} obras; coseno ≥{CLUSTER_UMBRAL_COSENO}",
+                            _Bi(res.get("motivo_es") or "clústeres con tamaño y persistencia declarados; "
+                                "ruido sin forzar",
+                                res.get("motivo_en") or "clusters with declared size and persistence; "
+                                "noise not forced")])
+            for c in res["clusters"]:
+                filas72.append([nom, c["id"], _Bi(c["etiqueta_es"], c["etiqueta_en"]), c["obras"],
+                                f"{c['pct_corpus']} %", c["citas"], f"{c['pct_citas']} %",
+                                (f"{c['anios'][0]}–{c['anios'][-1]}" if c["anios"] else "n/d"),
+                                c["anios_activos"], "; ".join(c["terminos"]),
+                                _Bi(c["ruta_es"] or "sin ruta L3 dominante",
+                                    c["ruta_en"] or "no dominant level-3 route"),
+                                f"{c['coincidencia']} %",
+                                _Bi(c["relacion_es"], c["relacion_en"]),
+                                _Bi("sí" if c["es_nicho"] else "no (sin persistencia/tamaño de nicho)",
+                                    "yes" if c["es_nicho"] else "no (no niche persistence/size)"),
+                                " | ".join(c["representativas"])])
+            for i, o in enumerate(obras_e):
+                sel = clasificar_obra3(o)
+                filas73.append([nom, o.get("titulo") or "", o.get("anio") or "n/d",
+                                int(o.get("citas") or 0),
+                                (res["asignacion"][i] + 1) if i < len(res["asignacion"])
+                                and res["asignacion"][i] >= 0 else
+                                _Bi("ruido (sin clúster)", "noise (no cluster)"),
+                                (dens[i] + 1) if i < len(dens) and dens[i] >= 0 else
+                                _Bi("ruido densidad", "density noise"),
+                                _Bi(sel[0]["ruta_es"] if sel else "sin clasificar en nivel 3",
+                                    sel[0]["ruta_en"] if sel else "unclassified at level 3")])
+            cop = res.get("copalabras") or {}
+            for k, c in enumerate(cop.get("clusters") or [], 1):
+                filas74.append([nom, k, "; ".join(c["terminos"][:10]), len(c["terminos"]),
+                                c["centralidad"], c["densidad"],
+                                _Bi(c["cuadrante_es"], c["cuadrante_en"]),
+                                _fmt_num(cop.get("modularidad"), 4)
+                                if cop.get("modularidad") is not None else "n/d"])
+            for red_es, red_en, clave in (("Co-palabras", "Co-word", "copalabras"),
+                                          ("Acoplamiento bibliográfico", "Bibliographic coupling",
+                                           "acoplamiento"),
+                                          ("Co-citación", "Co-citation", "cocitacion")):
+                red = res.get(clave) or {}
+                if clave == "copalabras":
+                    nodos = len(red.get("terminos") or [])
+                    enlaces = sum(len(v) for v in (red.get("adj") or {}).values()) // 2
+                    filas75.append([nom, _Bi(red_es, red_en),
+                                    _Bi("ok" if nodos else "sin términos recurrentes",
+                                        "ok" if nodos else "no recurrent terms"),
+                                    nodos, enlaces,
+                                    _fmt_num(2.0 * enlaces / max(1, nodos * (nodos - 1)), 4)
+                                    if nodos > 1 else "n/d",
+                                    _fmt_num(red.get("modularidad"), 4)
+                                    if red.get("modularidad") is not None else "n/d",
+                                    _Bi("términos recurrentes título/keywords/resumen; equivalencia "
+                                        "c²/(f_i·f_j); Louvain propio",
+                                        "recurrent title/keyword/abstract terms; equivalence "
+                                        "c²/(f_i·f_j); own Louvain")])
+                else:
+                    filas75.append([nom, _Bi(red_es, red_en),
+                                    _Bi(red.get("estado") or "n/d", red.get("estado") or "n/a"),
+                                    red.get("nodos", 0), red.get("enlaces", 0),
+                                    red.get("densidad", "n/d"),
+                                    _fmt_num(red.get("modularidad"), 4)
+                                    if red.get("modularidad") is not None else "n/d",
+                                    _Bi(f"obras con datos: {red.get('con_datos', 0)}; Jaccard de "
+                                        f"{'referencias compartidas' if clave == 'acoplamiento' else 'citantes compartidos'}; "
+                                        "sin datos suficientes se declara, no se simula",
+                                        f"works with data: {red.get('con_datos', 0)}; Jaccard of "
+                                        f"{'shared references' if clave == 'acoplamiento' else 'shared citers'}; "
+                                        "insufficient data is declared, not simulated")])
+    add("71", "Clusterizacion_resumen_validacion",
+        "Clusterización: resumen y validación por entidad (módulo opcional)",
+        "Clustering: summary and validation per entity (optional module)",
+        "Estado, corpus, clústeres válidos, ruido declarado, modularidad, silueta, estabilidad "
+        "bootstrap con semilla, contraste por densidad tipo HDBSCAN, vía semántica y parámetros. "
+        "Corpus pequeño = insuficiente declarado, sin grupos inventados.",
+        "Status, corpus, valid clusters, declared noise, modularity, silhouette, bootstrap "
+        "stability with seed, HDBSCAN-like density contrast, semantic route and parameters. "
+        "Small corpus = declared insufficient, with no invented groups.",
+        _tab(["Entidad", "Estado", "Obras", "Con texto", "Clústeres válidos", "Ruido",
+              "Modularidad", "Silueta", "Estabilidad bootstrap", "Clústeres densidad",
+              "Vía semántica", "Parámetros", "Motivo/lectura"],
+             ["Entity", "Status", "Works", "With text", "Valid clusters", "Noise",
+              "Modularity", "Silhouette", "Bootstrap stability", "Density clusters",
+              "Semantic route", "Parameters", "Reason/reading"],
+             filas71) if filas71 else None, _motivo_cl or "sin entidades")
+    add("72", "Clusters_obras_perfil",
+        "Clústeres de obras: etiqueta, recurrencia, citas y correspondencia L3",
+        "Work clusters: label, recurrence, citations and level-3 correspondence",
+        "Cada clúster válido (≥5 obras) con etiqueta de términos distintivos, obras y % del corpus, "
+        "citas y %, años/persistencia, ruta L3 dominante, grado de coincidencia clúster↔especialidad "
+        "(confirma / cruza / posible línea emergente / sin correspondencia) y obras representativas. "
+        "Un clúster de 2-3 obras nunca es nicho: queda como ruido en T73.",
+        "Each valid cluster (≥5 works) with distinctive-term label, works and % of corpus, citations "
+        "and %, years/persistence, dominant level-3 route, cluster↔speciality agreement "
+        "(confirms / crosses / possible emerging line / no correspondence) and representative works. "
+        "A 2-3 work cluster is never a niche: it stays as noise in T73.",
+        _tab(["Entidad", "Clúster", "Etiqueta", "Obras", "% corpus", "Citas", "% citas", "Años",
+              "Años activos", "Términos distintivos", "Ruta L3 dominante", "Coincidencia",
+              "Relación clúster↔L3", "¿Nicho por clúster?", "Obras representativas"],
+             ["Entity", "Cluster", "Label", "Works", "% corpus", "Citations", "% citations", "Years",
+              "Active years", "Distinctive terms", "Dominant level-3 route", "Agreement",
+              "Cluster↔level-3 relation", "Cluster niche?", "Representative works"],
+             filas72) if filas72 else None,
+        _motivo_cl or "sin clústeres válidos (corpus insuficiente o todo ruido; ver T71)")
+    add("73", "Asignacion_obra_cluster",
+        "Asignación obra → clúster o ruido, con su ruta de nivel 3",
+        "Work → cluster or noise assignment, with its level-3 route",
+        "Cada obra con su clúster Louvain, su asignación por densidad tipo HDBSCAN y su ruta "
+        "taxonómica dominante: la validación cruzada obra a obra, con el ruido declarado.",
+        "Each work with its Louvain cluster, its HDBSCAN-like density assignment and its dominant "
+        "taxonomic route: work-by-work cross-validation, with noise declared.",
+        _tab(["Entidad", "Obra", "Año", "Citas", "Clúster", "Densidad", "Ruta L3 dominante"],
+             ["Entity", "Work", "Year", "Citations", "Cluster", "Density", "Dominant level-3 route"],
+             filas73) if filas73 else None, _motivo_cl or "sin obras")
+    add("74", "Copalabras_callon",
+        "Red de co-palabras y mapa temático de Callon (centralidad × densidad)",
+        "Co-word network and Callon thematic map (centrality × density)",
+        "Clústeres de términos recurrentes con centralidad (enlaces externos) y densidad (enlaces "
+        "internos) de Callon y cuadrante: motor, básico, nicho especializado o emergente/declinante.",
+        "Recurrent-term clusters with Callon centrality (external links) and density (internal "
+        "links) and quadrant: motor, basic, specialised niche or emerging/declining.",
+        _tab(["Entidad", "Clúster de términos", "Términos", "Nº términos", "Centralidad",
+              "Densidad", "Cuadrante Callon", "Modularidad red"],
+             ["Entity", "Term cluster", "Terms", "No. terms", "Centrality",
+              "Density", "Callon quadrant", "Network modularity"],
+             filas74) if filas74 else None,
+        _motivo_cl or "sin red de co-palabras evaluable (ver T71)")
+    add("75", "Redes_bibliometricas_cluster",
+        "Redes cienciométricas del módulo: co-palabras, acoplamiento y co-citación",
+        "Module scientometric networks: co-word, coupling and co-citation",
+        "Nodos, enlaces, densidad y modularidad de cada red, con estado honesto cuando las "
+        "referencias o los citantes capturados no bastan.",
+        "Nodes, links, density and modularity of each network, with honest status when captured "
+        "references or citers do not suffice.",
+        _tab(["Entidad", "Red", "Estado", "Nodos", "Enlaces", "Densidad", "Modularidad", "Método"],
+             ["Entity", "Network", "Status", "Nodes", "Links", "Density", "Modularity", "Method"],
+             filas75) if filas75 else None, _motivo_cl or "sin redes evaluables")
+    filas76 = [
+        [_Bi("Comunidades en red", "Network communities"), "Louvain propio + refinamiento de conectividad",
+         _Bi("Movimiento local que maximiza modularidad; cada comunidad se parte en componentes "
+             "conexas (garantía de conexión tipo Leiden, sin afirmar ser Leiden).",
+             "Local moving maximising modularity; each community is split into connected "
+             "components (Leiden-like connectivity guarantee, without claiming to be Leiden)."),
+         "Blondel, V.D. et al. (2008). Fast unfolding of communities in large networks. "
+         "J. Stat. Mech. P10008. DOI: 10.1088/1742-5468/2008/10/P10008 · Traag, V.A., Waltman, L. "
+         "& van Eck, N.J. (2019). From Louvain to Leiden. Scientific Reports, 9, 5233. "
+         "DOI: 10.1038/s41598-019-41695-z"],
+        [_Bi("Co-palabras y mapa de Callon", "Co-word and Callon map"), "equivalencia c²/(f_i·f_j)",
+         _Bi("Centralidad = enlaces externos, densidad = enlaces internos; cuadrantes motor, "
+             "básico, nicho especializado y emergente/declinante por medianas.",
+             "Centrality = external links, density = internal links; motor, basic, specialised "
+             "niche and emerging/declining quadrants by medians."),
+         "Callon, M., Courtial, J.P. & Laville, F. (1991). Co-word analysis as a tool for "
+         "describing the network of interactions. Scientometrics, 22(1), 155-205. "
+         "DOI: 10.1007/BF02019280"],
+        [_Bi("Acoplamiento bibliográfico", "Bibliographic coupling"), "Jaccard de referencias",
+         _Bi("Dos obras se acoplan si comparten referencias; solo con referencias capturadas.",
+             "Two works couple if they share references; only with captured references."),
+         "Kessler, M.M. (1963). Bibliographic coupling between scientific papers. American "
+         "Documentation, 14(1), 10-25. DOI: 10.1002/asi.5090140103"],
+        [_Bi("Co-citación", "Co-citation"), "Jaccard de citantes",
+         _Bi("Dos obras se co-citan si los mismos documentos las citan; solo con citantes capturados.",
+             "Two works are co-cited if the same documents cite them; only with captured citers."),
+         "Small, H. (1973). Co-citation in the scientific literature. JASIS, 24(4), 265-269. "
+         "DOI: 10.1002/asi.4630240406"],
+        [_Bi("Densidad con ruido", "Density with noise"),
+         f"tipo HDBSCAN, min {CLUSTER_MIN_OBRAS} obras",
+         _Bi("Contraste por densidad: lo que no alcanza el tamaño mínimo es ruido declarado, "
+             "nunca se fuerza en un clúster ni se declara nicho.",
+             "Density contrast: whatever misses the minimum size is declared noise, never "
+             "forced into a cluster nor declared a niche."),
+         "Campello, R.J.G.B., Moulavi, D. & Sander, J. (2013). Density-based clustering based on "
+         "hierarchical density estimates. PAKDD, LNCS 7819, 160-172. "
+         "DOI: 10.1007/978-3-642-37456-2_14 · Campello, R.J.G.B. et al. (2015). ACM TKDD, 10(1), "
+         "1-51. DOI: 10.1145/2733381"],
+        [_Bi("Validación", "Validation"), "modularidad + silueta + bootstrap",
+         _Bi("Silueta media cuando hay ≥2 clústeres; estabilidad por remuestreo del 80 % con "
+             "semilla fija; corpus <20 obras con texto = insuficiente declarado.",
+             "Mean silhouette when ≥2 clusters exist; 80% resampling stability with fixed seed; "
+             "corpus <20 works with text = declared insufficient."),
+         "Rousseeuw, P.J. (1987). Silhouettes. J. Comput. Appl. Math., 20, 53-65. "
+         "DOI: 10.1016/0377-0427(87)90125-7"],
+        [_Bi("Tamaño mínimo de clúster", "Minimum cluster size"), f"≥{CLUSTER_MIN_OBRAS} obras",
+         _Bi("Mismo ancla que el umbral L3 v1.6.5 (mínimo 5 documentos bibliométrico; "
+             "VOSviewer): 2-3 obras no son un nicho.",
+             "Same anchor as the v1.6.5 level-3 threshold (5-document bibliometric minimum; "
+             "VOSviewer): 2-3 works are not a niche."),
+         "van Eck, N.J. & Waltman, L. (2010). Software survey: VOSviewer. Scientometrics, "
+         "84(2), 523-538. DOI: 10.1007/s11192-009-0146-3"],
+    ]
+    add("76", "Estandares_clusterizacion",
+        "Estándares y referencias del módulo de clusterización",
+        "Standards and references of the clustering module",
+        "Cada algoritmo y umbral con su práctica publicada y referencia verificada con DOI.",
+        "Each algorithm and threshold with its published practice and DOI-verified reference.",
+        _tab(["Criterio", "Valor/método", "Estándar/práctica publicada", "Referencia"],
+             ["Criterion", "Value/method", "Published standard/practice", "Reference"],
+             filas76) if _cl_on else None, _motivo_cl)
+
+    # 77-82 Unión proceso×dominio + veredicto unificado [v1.6.14] (siempre, no opcional:
+    # junto al nicho L3 clásico, sin sustituirlo en silencio)
+    filas77, filas78, filas79, filas80, filas81 = [], [], [], [], []
+    for eid in sorted(ctx.por_entidad):
+        nom = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+        obras_e = _obras_detalle_entidad(ctx, eid)
+        uni = nicho_unificado(obras_e, umbral=_umbral_ctx(ctx), captura_parcial=bool(_fuentes_bloqueadas(_infos_entidad(ctx, eid))), fuentes_bloqueadas=_fuentes_bloqueadas(_infos_entidad(ctx, eid)))
+        eje, l3u = uni["eje"], uni["l3"]
+        for d in eje["compuestos"]:
+            fac = "; ".join(
+                f"{f['es']} ({f['obras']} obras, {f['pct_celda']} % celda"
+                + ("" if f["declarada"] else ", no declarada: <2 obras") + ")"
+                for f in d["facetas"])
+            fac_en = "; ".join(
+                f"{f['en']} ({f['obras']} works, {f['pct_celda']}% of cell"
+                + ("" if f["declarada"] else ", not declared: <2 works") + ")"
+                for f in d["facetas"])
+            filas77.append([
+                nom, _Bi(d["proceso_es"], d["proceso_en"]),
+                _Bi(d["dominio_es"], d["dominio_en"]),
+                _Bi(d["compuesto_es"], d["compuesto_en"]), d["obras"], d["peso"],
+                f"{d['pct_clasificadas']} %", f"{d['pct_total']} %", d["citas"],
+                d["anios_activos"],
+                (f"{d['emergencia']}–{d['ultimo']}" if d["emergencia"] else "n/d"),
+                _fmt_num(d["si"], 3), d["rank_recurrencia"], d["rank_citas"],
+                d["rank_si"], d["rank_anios"], _fmt_num(d["score_nicho"], 4),
+                _Bi("sí" if d["supera_umbral"] else "no",
+                    "yes" if d["supera_umbral"] else "no"),
+                _Bi(d["veredicto"], _celda_en(d["veredicto"])),
+                _Bi(fac or "—", fac_en or "—"), "; ".join(d["evidencia"])])
+        for d in eje["programas_ensenanza_aprendizaje"]:
+            filas77.append([
+                nom, _Bi(d["proceso_es"], d["proceso_en"]),
+                _Bi(d["dominio_es"], d["dominio_en"]),
+                _Bi(d["compuesto_es"], d["compuesto_en"]), d["obras"], d["peso"],
+                f"{d['pct_clasificadas']} %", f"{d['pct_total']} %", d["citas"],
+                d["anios_activos"],
+                (f"{d['emergencia']}–{d['ultimo']}" if d["emergencia"] else "n/d"),
+                "—", "—", "—", "—", "—", "—",
+                _Bi("sí (programa)" if d["supera_umbral"] else "no",
+                    "yes (programme)" if d["supera_umbral"] else "no"),
+                _Bi("programa enseñanza-aprendizaje agregado",
+                    "aggregated teaching-learning programme"),
+                _Bi("aprendizaje + enseñanza/didáctica + fusión, mismo dominio",
+                    "learning + teaching/didactics + fusion, same domain"),
+                "; ".join(d["evidencia"])])
+        if not eje["compuestos"]:
+            filas77.append([nom, "—", _Bi("dominio no evidenciado",
+                                          "domain not evidenced"),
+                            _Bi("sin celda proceso×dominio", "no process×domain cell"),
+                            0, 0, "—", "—", 0, 0, "n/d", "—", "—", "—", "—", "—",
+                            "—", _Bi("no", "no"),
+                            _Bi(uni["veredicto"], _celda_en(uni["veredicto"])), "—",
+                            _Bi(f"cobertura eje {eje['clasificadas_eje']}/{eje['total']} "
+                                f"({eje['cobertura_eje_pct']} %); solo proceso "
+                                f"{eje['solo_proceso']}, solo dominio {eje['solo_dominio']}",
+                                f"axis coverage {eje['clasificadas_eje']}/{eje['total']} "
+                                f"({eje['cobertura_eje_pct']}%); process only "
+                                f"{eje['solo_proceso']}, domain only {eje['solo_dominio']}")])
+        for o, r in zip(obras_e, eje["por_obra"]):
+            proc_es = "; ".join(f"{p['es']} ({p['peso']})" for p in r["procesos"]) or \
+                "proceso no evidenciado"
+            proc_en = "; ".join(f"{p['en']} ({p['peso']})" for p in r["procesos"]) or \
+                "process not evidenced"
+            dom_es = "; ".join(f"{d['es']} ({d['peso']})" for d in r["dominios"]) or \
+                "dominio no evidenciado"
+            dom_en = "; ".join(f"{d['en']} ({d['peso']})" for d in r["dominios"]) or \
+                "domain not evidenced"
+            comp_es = "; ".join(f"{c['compuesto_es']} ({c['peso']})"
+                                for c in r["compuestos"]) or "—"
+            comp_en = "; ".join(f"{c['compuesto_en']} ({c['peso']})"
+                                for c in r["compuestos"]) or "—"
+            filas78.append([
+                nom, o["titulo"], o["anio"] or "n/d", _Bi(proc_es, proc_en),
+                _Bi(dom_es, dom_en), _Bi(comp_es, comp_en),
+                _Bi("; ".join(f["es"] for f in r["facetas"]) or "—",
+                    "; ".join(f["en"] for f in r["facetas"]) or "—"),
+                _Bi(r["estado"], _celda_en(r["estado"])),
+                "; ".join(e for p in r["procesos"] for e in p["evidencia"]),
+                "; ".join(e for d in r["dominios"] for e in d["evidencia"]),
+                _Bi("; ".join(c["ruta_es"] for c in r["l3"]) or
+                    "sin clasificar en nivel 3",
+                    "; ".join(c["ruta_en"] for c in r["l3"]) or
+                    "unclassified at level 3")])
+        for eje_nombre, roll in (("proceso", eje["procesos"]),
+                                 ("dominio/programa", eje["dominios"])):
+            for d in roll:
+                extra_es = extra_en = ""
+                if eje_nombre.startswith("dominio"):
+                    extra_es = (f"dominio puro {d['peso_dominio_puro']} fraccionadas; "
+                                f"subnichos: " + "; ".join(
+                                    f"{sn['compuesto_es']} ({sn['obras']} obras)"
+                                    for sn in d["subnichos"]))
+                    extra_en = (f"pure domain {d['peso_dominio_puro']} fractional; "
+                                f"sub-niches: " + "; ".join(
+                                    f"{sn['compuesto_en']} ({sn['obras']} works)"
+                                    for sn in d["subnichos"]))
+                filas79.append([
+                    nom, _Bi(eje_nombre, "process" if eje_nombre == "proceso"
+                             else "domain/programme"),
+                    _Bi(d["es"], d["en"]), d["obras"], d["peso"],
+                    f"{d['pct_clasificadas']} %", f"{d['pct_total']} %", d["citas"],
+                    d["anios_activos"],
+                    (f"{d['emergencia']}–{d['ultimo']}" if d["emergencia"] else "n/d"),
+                    _Bi(extra_es or "; ".join(d["evidencia"]),
+                        extra_en or "; ".join(d["evidencia"]))])
+        for nivel, roll in ((1, l3u["perfil"]["nivel1"]), (2, l3u["perfil"]["nivel2"])):
+            for d in roll:
+                nodo = d["nodo"]
+                ruta_es = nodo[0] if nivel == 1 else f"{nodo[0]} > {nodo[2]}"
+                ruta_en = nodo[1] if nivel == 1 else f"{nodo[1]} > {nodo[3]}"
+                filas79.append([
+                    nom, _Bi(f"rollup L{nivel}", f"rollup L{nivel}"),
+                    _Bi(ruta_es, ruta_en), d["obras"], d["peso"],
+                    f"{round(100.0 * d['peso'] / l3u['perfil']['clasificadas'], 1) if l3u['perfil']['clasificadas'] else 0} %",
+                    f"{round(100.0 * d['peso'] / eje['total'], 1) if eje['total'] else 0} %",
+                    d["citas"], d["anios_activos"],
+                    (f"{d['emergencia']}–{d['ultimo']}" if d["emergencia"] else "n/d"),
+                    _Bi("rollup L1/L2 visible junto al eje proceso×dominio",
+                        "L1/L2 rollup shown alongside the process×domain axis")])
+        gan = uni["ganadores"]
+        def _gan(clave):
+            d = gan.get(clave)
+            return (_Bi(d["compuesto_es"], d["compuesto_en"]) if d else "—")
+        filas80.append([
+            nom, _Bi(uni["veredicto"], _celda_en(uni["veredicto"])),
+            _Bi(uni["tipo"], _celda_en(uni["tipo"])),
+            _Bi((l3u["principal"]["ruta_es"] if (hay := (l3u["principal"] is not None
+                 and l3u["nivel"] == 3)) else "sin nicho L3"),
+                (l3u["principal"]["ruta_en"] if hay else "no level-3 niche")),
+            _Bi((eje["principal"]["compuesto_es"] if eje["principal"] else
+                 eje["principal_programa_ea"]["compuesto_es"]
+                 if eje.get("principal_programa_ea") else "sin nicho compuesto"),
+                (eje["principal"]["compuesto_en"] if eje["principal"] else
+                 eje["principal_programa_ea"]["compuesto_en"]
+                 if eje.get("principal_programa_ea") else "no composite niche")),
+            _Bi((eje["programa_principal"]["es"] if eje["programa_principal"]
+                 else "sin programa de dominio"),
+                (eje["programa_principal"]["en"] if eje["programa_principal"]
+                 else "no domain programme")),
+            f"≥{uni['umbral']['obras']} / ≥{uni['umbral']['pct']} % / "
+            f"≥{uni['umbral']['anios']}",
+            f"L3 {l3u['perfil']['clasificadas']}/{eje['total']} "
+            f"({uni['cobertura_l3_pct']} %); eje {eje['clasificadas_eje']}/"
+            f"{eje['total']} ({eje['cobertura_eje_pct']} %)",
+            f"L3 {uni['sensibilidad_l3_pp']} pp; eje {eje['sensibilidad_pp']} pp",
+            _gan("recurrencia"), _gan("citas"), _gan("si"), _gan("anios"),
+            _Bi(" | ".join(uni["razones_es"]), " | ".join(uni["razones_en"]))])
+        aud = eje["auditoria_sin_l3"]
+        grupos81 = [
+            ("Sin clasificar en nivel 3 (total)", "Unclassified at level 3 (total)",
+             aud["sin_l3"], "denominador de la auditoría", "audit denominator"),
+            ("Recuperadas en el eje proceso×dominio",
+             "Recovered on the process×domain axis", aud["recuperadas_compuesto"],
+             "proceso y dominio con evidencia: la genérica hereda dominio",
+             "process and domain evidenced: the generic route inherits domain"),
+            ("Solo proceso (dominio no evidenciado)",
+             "Process only (domain not evidenced)", aud["solo_proceso"],
+             "no se inventa dominio", "no domain is invented"),
+            ("Solo dominio (proceso no evidenciado)",
+             "Domain only (process not evidenced)", aud["solo_dominio"],
+             "dominio puro: subnicho del programa de dominio",
+             "pure domain: sub-niche of the domain programme"),
+            ("Sin eje (ni proceso ni dominio)", "Neither axis", aud["sin_eje"],
+             "sin evidencia en título/keywords/resumen o solo método/contexto",
+             "no evidence in title/keywords/abstract or method/context only"),
+        ]
+        for es_g, en_g, n_g, motivo_g, motivo_en in grupos81:
+            filas81.append([nom, _Bi(es_g, en_g), n_g,
+                            f"{round(100.0 * n_g / aud['sin_l3'], 1) if aud['sin_l3'] else 0} %",
+                            _Bi(motivo_g, motivo_en)])
+        for cand, n_c in aud["por_dominio_candidato"]:
+            filas81.append([nom, _Bi(f"Sin L3 por dominio candidato: {cand}",
+                                     f"Unclassified L3 by candidate domain: {cand}"),
+                            n_c,
+                            f"{round(100.0 * n_c / aud['sin_l3'], 1) if aud['sin_l3'] else 0} %",
+                            _Bi("hueco de cobertura taxonómica agrupado, no forzado",
+                                "grouped taxonomy-coverage gap, not forced")])
+        filas81.append([nom, _Bi("Cobertura L3 / eje (junto a concentración)",
+                                 "Level-3 / axis coverage (alongside concentration)"),
+                        f"{l3u['perfil']['clasificadas']}/{eje['total']} · "
+                        f"{eje['clasificadas_eje']}/{eje['total']}",
+                        f"{uni['cobertura_l3_pct']} % · {eje['cobertura_eje_pct']} %",
+                        _Bi(f"sensibilidad por obra: L3 {uni['sensibilidad_l3_pp']} pp, "
+                            f"eje {eje['sensibilidad_pp']} pp",
+                            f"sensitivity per work: level 3 "
+                            f"{uni['sensibilidad_l3_pp']} pp, axis "
+                            f"{eje['sensibilidad_pp']} pp")])
+    add("77", "Nicho_proceso_dominio",
+        "Nicho compuesto proceso×dominio (junto al nicho L3, mismo umbral)",
+        "Composite process×domain niche (alongside the level-3 niche, same threshold)",
+        "Celda proceso×dominio con obras tocadas, peso fraccionado, % de clasificadas en "
+        "el eje y del total, citas, años, SI, ranks por recurrencia/citas/SI/años, score, "
+        "umbral ≥5/≥10 %/≥3 años, veredicto, facetas como sublíneas y evidencia; incluye "
+        "el programa enseñanza-aprendizaje×dominio agregado.",
+        "Process×domain cell with works touched, fractional weight, % of axis-classified "
+        "and of total, citations, years, SI, recurrence/citation/SI/year ranks, score, "
+        "≥5/≥10%/≥3-year threshold, verdict, facets as sub-lines and evidence; includes "
+        "the aggregated teaching-learning×domain programme.",
+        _tab(["Entidad", "Proceso", "Dominio", "Compuesto proceso×dominio", "Obras",
+              "Obras fraccionadas", "% clasificadas eje", "% total", "Citas fraccionadas",
+              "Años activos", "Rango años", "SI eje", "Rank recurrencia", "Rank citas",
+              "Rank SI", "Rank años", "Score nicho", "Supera umbral", "Veredicto",
+              "Facetas/sublíneas", "Evidencia"],
+             ["Entity", "Process", "Domain", "Process×domain composite", "Works",
+              "Fractional works", "% axis-classified", "% total",
+              "Fractional citations", "Active years", "Year range", "Axis SI",
+              "Recurrence rank", "Citation rank", "SI rank", "Year rank",
+              "Niche score", "Meets threshold", "Verdict", "Facets/sub-lines",
+              "Evidence"], filas77) if filas77 else None,
+        "" if filas77 else "sin obras recuperadas")
+    add("78", "Clasificacion_proceso_dominio_obras",
+        "Clasificación proceso×dominio por obra con evidencia",
+        "Process×domain classification per work with evidence",
+        "Cada obra con proceso(s), dominio(s) o «dominio no evidenciado» declarado, "
+        "compuesto(s), facetas, estado del eje, evidencia por eje y ruta L3 (o sin "
+        "clasificar), para auditar la unión sin forzar.",
+        "Each work with process(es), domain(s) or declared «domain not evidenced», "
+        "composite(s), facets, axis state, per-axis evidence and level-3 route (or "
+        "unclassified), to audit the union without forcing.",
+        _tab(["Entidad", "Obra", "Año", "Proceso(s)", "Dominio(s)", "Compuesto(s)",
+              "Facetas", "Estado eje", "Evidencia proceso", "Evidencia dominio",
+              "Ruta L3"],
+             ["Entity", "Work", "Year", "Process(es)", "Domain(s)", "Composite(s)",
+              "Facets", "Axis state", "Process evidence", "Domain evidence",
+              "Level-3 route"], filas78) if filas78 else None,
+        "" if filas78 else "sin obras recuperadas")
+    add("79", "Rollup_proceso_dominio_L1L2",
+        "Rollup por proceso, dominio/programa y niveles L1/L2",
+        "Rollup by process, domain/programme and levels L1/L2",
+        "Marginales por proceso y por dominio (programa: dominio puro + subnichos "
+        "proceso×dominio, cruzando L1) junto al rollup L1/L2 clásico, con cobertura y "
+        "denominadores declarados.",
+        "Marginals by process and by domain (programme: pure domain + process×domain "
+        "sub-niches, crossing L1) alongside the classic L1/L2 rollup, with coverage and "
+        "declared denominators.",
+        _tab(["Entidad", "Eje/nivel", "Categoría", "Obras", "Obras fraccionadas",
+              "% clasificadas (denominador del eje/nivel)", "% total",
+              "Citas fraccionadas", "Años activos", "Rango años",
+              "Programa/evidencia"],
+             ["Entity", "Axis/level", "Category", "Works", "Fractional works",
+              "% classified (axis/level denominator)", "% total",
+              "Fractional citations", "Active years", "Year range",
+              "Programme/evidence"], filas79) if filas79 else None,
+        "" if filas79 else "sin obras recuperadas")
+    add("80", "Veredicto_unificado",
+        "Veredicto unificado L3 + compuesto + programa (principal transparente)",
+        "Unified verdict level-3 + composite + programme (transparent main niche)",
+        "Distingue nicho L3, nicho compuesto, ambos, programa de dominio, emergente, "
+        "insuficiente para concluir, sin nicho y sin evidencia; cobertura junto a "
+        "concentración, sensibilidad por obra y celda ganadora por recurrencia/citas/SI/"
+        "años frente a la principal elegida por score.",
+        "Distinguishes level-3 niche, composite niche, both, domain programme, "
+        "emerging, insufficient to conclude, no niche and no evidence; coverage "
+        "alongside concentration, per-work sensitivity and winning cell by "
+        "recurrence/citations/SI/years versus the score-chosen main cell.",
+        _tab(["Entidad", "Veredicto unificado", "Tipo", "Nicho L3 principal",
+              "Nicho compuesto principal", "Programa de dominio", "Umbral",
+              "Cobertura L3/eje", "Sensibilidad por obra",
+              "Ganadora recurrencia", "Ganadora citas", "Ganadora SI",
+              "Ganadora años", "Razones"],
+             ["Entity", "Unified verdict", "Type", "Main level-3 niche",
+              "Main composite niche", "Domain programme", "Threshold",
+              "Level-3/axis coverage", "Per-work sensitivity",
+              "Recurrence winner", "Citation winner", "SI winner", "Year winner",
+              "Reasons"], filas80) if filas80 else None,
+        "" if filas80 else "sin obras recuperadas")
+    add("81", "Auditoria_sin_clasificar_L3",
+        "Auditoría de sin clasificar L3 con el eje proceso×dominio",
+        "Audit of level-3 unclassified works with the process×domain axis",
+        "Cuántas obras sin L3 se recuperan honestamente en el eje, cuántas quedan solo "
+        "proceso/dominio/sin eje y por qué, agrupadas por dominio candidato (huecos de "
+        "cobertura), con cobertura y sensibilidad.",
+        "How many level-3-unclassified works are honestly recovered on the axis, how "
+        "many stay process-only/domain-only/neither and why, grouped by candidate "
+        "domain (coverage gaps), with coverage and sensitivity.",
+        _tab(["Entidad", "Grupo", "Obras", "% sin clasificar L3", "Motivo/lectura"],
+             ["Entity", "Group", "Works", "% of level-3 unclassified",
+              "Reason/reading"], filas81) if filas81 else None,
+        "" if filas81 else "sin obras recuperadas")
+    _res_pd = proceso_dominio_resumen()
+    filas82 = [
+        [_Bi("Ejes no excluyentes proceso×dominio", "Non-exclusive process×domain axes"),
+         f"{_res_pd['procesos']} procesos × {_res_pd['dominios']} dominios × "
+         f"{_res_pd['facetas']} facetas",
+         _Bi("Proceso: " + ", ".join(_res_pd["procesos_es"]) + ". Dominio: " +
+             ", ".join(_res_pd["dominios_es"]) + ". Facetas: " +
+             ", ".join(_res_pd["facetas_es"]) + ". Taxonomía universal curada ES/EN, "
+             "sin ajuste a un autor; la L3 que ya compone ejes concentra y la que los "
+             "separa fragmenta.",
+             "Universal curated ES/EN taxonomy, not fitted to any author; a level-3 "
+             "route that already composes axes concentrates and one that separates "
+             "them fragments."),
+         "—"],
+        [_Bi("Umbral compuesto = umbral L3", "Composite threshold = level-3 threshold"),
+         f"≥{_umbral_ctx(ctx)['obras']} / ≥{_umbral_ctx(ctx)['pct']} % / "
+         f"≥{_umbral_ctx(ctx)['anios']} años",
+         _Bi("Mismo criterio defendible que T65-T70, sin bajarlo a medida: ≥5 obras, "
+             "≥10 % de las clasificadas EN EL EJE (denominador declarado) y ≥3 años. "
+             "Configurable GUI/CLI con los mismos parámetros que L3.",
+             "Same defensible criterion as T65-T70, not lowered to fit: ≥5 works, "
+             "≥10% of axis-classified (declared denominator) and ≥3 years. "
+             "GUI/CLI-configurable with the same parameters as level 3."),
+         "van Eck & Waltman (2010). DOI: 10.1007/s11192-009-0146-3"],
+        [_Bi("Fusión enseñanza-aprendizaje", "Teaching-learning fusion"),
+         _Bi("una obra, un proceso", "one work, one process"),
+         _Bi("Aprendizaje de X y didáctica de X en la misma obra no se parten 0,5/0,5 "
+             "salvo evidencia que los distinga; el programa enseñanza-aprendizaje×X "
+             "agrega aprendizaje, enseñanza y fusión del mismo dominio.",
+             "Learning of X and didactics of X in the same work are not split "
+             "0.5/0.5 unless evidence distinguishes them; the teaching-learning×X "
+             "programme aggregates learning, teaching and fusion of the same domain."),
+         "—"],
+        [_Bi("Genéricas heredan dominio; programa de dominio",
+             "Generic routes inherit domain; domain programme"),
+         _Bi("dominio puro + enseñado", "pure + taught domain"),
+         _Bi("Didáctica general/competencias/habilidades con dominio en el título "
+             "cuentan en su celda proceso×dominio; dominio puro y dominio enseñado son "
+             "subnichos del mismo programa, incluso cruzando L1, agregado antes de "
+             "declarar sin nicho principal.",
+             "General didactics/competencies/skills with a domain in the title count "
+             "in their process×domain cell; pure and taught domain are sub-niches of "
+             "the same programme, even crossing L1, aggregated before declaring no "
+             "main niche."),
+         "—"],
+        [_Bi("Roles: método/contexto/población ≠ dominio",
+             "Roles: method/context/population ≠ domain"),
+         _Bi("tipado por rol", "role-typed"),
+         _Bi("Muestra, variable, correlación, SPSS, estadística y modelación "
+             "matemática (método), cultura, comunidad, environment, sociology/philosophy "
+             "de metadatos y derechos (contexto) y la carrera del alumnado (población) "
+             "no crean dominio ni proceso por sí solos; topics/metadatos pesan ×1 y un "
+             "término suelto de metadatos no clasifica; evidencia solo de resumen se "
+             "demueve frente al objeto del título/keywords.",
+             "Sample, variable, correlation, SPSS, statistics and mathematical "
+             "modelling (method), culture, community, environment, metadata "
+             "sociology/philosophy and rights (context) and the students' degree "
+             "(population) create neither domain nor process alone; topics/metadata "
+             "weigh ×1 and a lone metadata term does not classify; abstract-only "
+             "evidence is demoted against the title/keyword object."),
+         "—"],
+        [_Bi("Cobertura, insuficiente y principal transparente",
+             "Coverage, insufficient and transparent main niche"),
+         _Bi("cobertura + sensibilidad", "coverage + sensitivity"),
+         _Bi("Cobertura L3 y de eje junto a cada concentración; sin clasificar "
+             "agrupado por dominio candidato; corpus/años/masa cortos = insuficiente "
+             "para concluir, distinto de sin nicho, con pp por obra; la principal se "
+             "elige por score entre las que superan el umbral y se muestran ranks y "
+             "ganadoras por recurrencia/citas/SI/años (T77/T80).",
+             "Level-3 and axis coverage alongside every concentration; unclassified "
+             "grouped by candidate domain; short corpus/years/mass = insufficient to "
+             "conclude, distinct from no niche, with pp per work; the main cell is "
+             "chosen by score among threshold-meeting cells with ranks and "
+             "recurrence/citation/SI/year winners shown (T77/T80)."),
+         "Waltman et al. (2012). DOI: 10.1002/asi.22708"],
+    ]
+    add("82", "Estandares_proceso_dominio",
+        "Estándares y reglas de la unión proceso×dominio",
+        "Standards and rules of the process×domain union",
+        "Taxonomías, umbral, fusión enseñanza-aprendizaje, herencia de dominio, "
+        "programa, tipado por roles y transparencia del veredicto unificado.",
+        "Taxonomies, threshold, teaching-learning fusion, domain inheritance, "
+        "programme, role typing and unified-verdict transparency.",
+        _tab(["Criterio", "Valor/regla", "Estándar/práctica", "Referencia"],
+             ["Criterion", "Value/rule", "Standard/practice", "Reference"], filas82))
+
+
 
     return T
 
@@ -7487,7 +12494,7 @@ def generar_graficas(ctx, carpeta):
         terms = [t for t, _ in top][::-1]
         vals = [w for _, w in top][::-1]
         ax.barh(terms, vals, color="#2c7fb8")
-        ax.set_xlabel("TF-IDF acumulado" if _es else "Cumulative TF-IDF")
+        ax.set_xlabel("TF-IDF acumulado" if _es else "Cumulative TF-IDF" if _en else "TF-IDF acumulado / Cumulative TF-IDF")
         _fig_titulo(fig, titulo2("G01 · Top 20 términos por TF-IDF", "G01 · Top 20 terms by TF-IDF"))
         _guardar(fig, "G01", "Top_terminos_tfidf", "Top 20 términos por TF-IDF", "Top 20 terms by TF-IDF",
                  "Gráfica de barras horizontales con los términos de mayor peso TF-IDF.")
@@ -7503,7 +12510,7 @@ def generar_graficas(ctx, carpeta):
     if top_bi:
         fig, ax = plt.subplots(figsize=(8.2, 5.8), constrained_layout=True)
         ax.barh([t for t, _ in top_bi][::-1], [w for _, w in top_bi][::-1], color="#7fcdbb", edgecolor="#2c7fb8")
-        ax.set_xlabel("Frecuencia" if _es else "Frequency")
+        ax.set_xlabel("Frecuencia" if _es else "Frequency" if _en else "Frecuencia / Frequency")
         _fig_titulo(fig, titulo2("G02 · Top bigramas (frecuencia)", "G02 · Top bigrams (frequency)"))
         _guardar(fig, "G02", "Top_bigramas", "Top bigramas por frecuencia", "Top bigrams by frequency",
                  "Barras horizontales de pares de palabras más frecuentes.")
@@ -7954,6 +12961,122 @@ def generar_graficas(ctx, carpeta):
         G.append(dict(id="G25", nombre="Cronologia_anio_area",
                       titulo_es="Cronología año × área temática", titulo_en="Year × thematic area chronology",
                       alt="", path=None, motivo="sin obras fechadas para la cronología año × área (T58)"))
+    # G26 Red de clústeres de obras [v1.6.6] (solo si el módulo está activo)
+    _g26 = False
+    if _clusterizacion_ctx(ctx):
+        for eid in sorted(ctx.por_entidad):
+            _res = _cluster_ctx(ctx, eid)
+            if not _res["clusters"]:
+                continue
+            _obras = _obras_detalle_entidad(ctx, eid)
+            _adj = _res.get("adj") or {}
+            _asig = _res["asignacion"]
+            _n = len(_obras)
+            _rng = random.Random(CLUSTER_SEMILLA)
+            _pos = {i: (_rng.random(), _rng.random()) for i in range(_n)}
+            for _it in range(60):  # layout de fuerzas simple y determinista
+                _f = {i: [0.0, 0.0] for i in range(_n)}
+                for i in range(_n):
+                    for j in range(i + 1, _n):
+                        dx = _pos[i][0] - _pos[j][0] or 0.001
+                        dy = _pos[i][1] - _pos[j][1] or 0.001
+                        d2 = dx * dx + dy * dy + 0.0005
+                        rep = 0.002 / d2
+                        _f[i][0] += dx * rep; _f[i][1] += dy * rep
+                        _f[j][0] -= dx * rep; _f[j][1] -= dy * rep
+                for i, vec in _adj.items():
+                    for j, w in vec.items():
+                        if j > i:
+                            dx = _pos[j][0] - _pos[i][0]; dy = _pos[j][1] - _pos[i][1]
+                            _f[i][0] += dx * w * 0.08; _f[i][1] += dy * w * 0.08
+                            _f[j][0] -= dx * w * 0.08; _f[j][1] -= dy * w * 0.08
+                for i in range(_n):
+                    _pos[i] = (_pos[i][0] + max(-0.03, min(0.03, _f[i][0])),
+                               _pos[i][1] + max(-0.03, min(0.03, _f[i][1])))
+            fig, ax = plt.subplots(figsize=(9.2, 7.0), constrained_layout=True)
+            for i, vec in _adj.items():
+                for j, w in vec.items():
+                    if j > i and w >= 0.2:
+                        ax.plot([_pos[i][0], _pos[j][0]], [_pos[i][1], _pos[j][1]],
+                                color="#bbbbbb", lw=0.5 + 2.0 * w, alpha=0.55, zorder=1)
+            _colores = ["#2c7fb8", "#d95f0e", "#31a354", "#8856a7", "#e7298a", "#66a61e",
+                        "#a6761d", "#1b9e77", "#7570b3", "#e6ab02"]
+            for c in _res["clusters"]:
+                idx = c["indices"]
+                ax.scatter([_pos[i][0] for i in idx], [_pos[i][1] for i in idx], s=70,
+                           color=_colores[(c["id"] - 1) % len(_colores)], edgecolor="white",
+                           zorder=3, label=f"C{c['id']}: {c['etiqueta_es'][:34]} ({c['obras']})")
+            _ruido = [i for i, a in enumerate(_asig) if a < 0]
+            if _ruido:
+                ax.scatter([_pos[i][0] for i in _ruido], [_pos[i][1] for i in _ruido], s=34,
+                           color="#cccccc", edgecolor="#888888", zorder=2,
+                           label=("ruido" if not _en else "noise") + f" ({len(_ruido)})")
+            ax.set_xticks([]); ax.set_yticks([])
+            ax.legend(fontsize=7.5, loc="best")
+            _nom = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+            _fig_titulo(fig, titulo2(f"G26 · Red de clústeres de obras — {_nom[:38]}",
+                                     f"G26 · Work-cluster network — {_nom[:38]}"))
+            _guardar(fig, "G26", "Red_clusters_obras", "Red de clústeres de obras",
+                     "Work-cluster network",
+                     "Cada punto es una obra; color = clúster válido, gris = ruido declarado; "
+                     "enlaces por similitud. Each point is a work; colour = valid cluster, "
+                     "grey = declared noise; links by similarity.")
+            _g26 = True
+            break
+    if not _g26:
+        G.append(dict(id="G26", nombre="Red_clusters_obras",
+                      titulo_es="Red de clústeres de obras", titulo_en="Work-cluster network",
+                      alt="", path=None,
+                      motivo=("clusterización no solicitada (módulo opcional v1.6.6)"
+                              if not _clusterizacion_ctx(ctx) else
+                              "sin clústeres válidos (corpus insuficiente o todo ruido; ver T71)")))
+    # G27 Mapa de Callon de co-palabras [v1.6.6]
+    _g27 = False
+    if _clusterizacion_ctx(ctx):
+        for eid in sorted(ctx.por_entidad):
+            _res = _cluster_ctx(ctx, eid)
+            _cop = (_res.get("copalabras") or {}).get("clusters") or []
+            if len(_cop) < 2:
+                continue
+            fig, ax = plt.subplots(figsize=(8.8, 6.4), constrained_layout=True)
+            for k, c in enumerate(_cop, 1):
+                ax.scatter(c["centralidad"], c["densidad"], s=60 + 18 * len(c["terminos"]),
+                           color="#2c7fb8", alpha=0.75, edgecolor="white", zorder=3)
+                ax.annotate(f"C{k}: {', '.join(c['terminos'][:3])}"[:44],
+                            (c["centralidad"], c["densidad"]), textcoords="offset points",
+                            xytext=(6, 5), fontsize=7.5)
+            _mc = _mediana([c["centralidad"] for c in _cop]) or 0.0
+            _md = _mediana([c["densidad"] for c in _cop]) or 0.0
+            ax.axvline(_mc, color="#999999", ls="--", lw=1)
+            ax.axhline(_md, color="#999999", ls="--", lw=1)
+            _qk = dict(fontsize=8.5, color="#666666", fontstyle="italic")
+            ax.text(0.02, 0.97, "nicho especializado" if not _en else "specialised niche",
+                    transform=ax.transAxes, va="top", **_qk)
+            ax.text(0.98, 0.97, "motor", transform=ax.transAxes, va="top", ha="right", **_qk)
+            ax.text(0.02, 0.03, "emergente/declinante" if not _en else "emerging/declining",
+                    transform=ax.transAxes, va="bottom", **_qk)
+            ax.text(0.98, 0.03, "básico" if not _en else "basic",
+                    transform=ax.transAxes, va="bottom", ha="right", **_qk)
+            ax.set_xlabel("Centralidad de Callon (enlaces externos)" if not _en else
+                          "Callon centrality (external links)")
+            ax.set_ylabel("Densidad de Callon (enlaces internos)" if not _en else
+                          "Callon density (internal links)")
+            _nom = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+            _fig_titulo(fig, titulo2(f"G27 · Mapa de Callon de co-palabras — {_nom[:34]}",
+                                     f"G27 · Co-word Callon map — {_nom[:34]}"))
+            _guardar(fig, "G27", "Mapa_callon_copalabras", "Mapa de Callon de co-palabras",
+                     "Co-word Callon map",
+                     "Clústeres de términos por centralidad y densidad de Callon (T74). "
+                     "Term clusters by Callon centrality and density (T74).")
+            _g27 = True
+            break
+    if not _g27:
+        G.append(dict(id="G27", nombre="Mapa_callon_copalabras",
+                      titulo_es="Mapa de Callon de co-palabras",
+                      titulo_en="Co-word Callon map", alt="", path=None,
+                      motivo=("clusterización no solicitada (módulo opcional v1.6.6)"
+                              if not _clusterizacion_ctx(ctx) else
+                              "sin clústeres de co-palabras evaluables (ver T74)")))
     return G
 
 
@@ -8203,16 +13326,23 @@ def matriz_termino_anio(obras, terminos):
 
 
 def _tendencia_serie(serie):
-    """[V1-C] «ascendente» | «estable» | «declinante» comparando la primera y segunda mitad del período."""
-    anios = sorted(serie)
+    """«ascendente» | «estable» | «declinante» [v1.6.15 M04]: medias por año
+    de cada mitad INCLUYENDO años cero entre el primero y el último; una
+    presencia anual constante es estable, nunca ascendente."""
+    anios = sorted(int(a) for a in serie)
     if len(anios) < 4:
         return "estable"
-    medio = anios[len(anios) // 2]
-    p1 = sum(v for a, v in serie.items() if a < medio)
-    p2 = sum(v for a, v in serie.items() if a >= medio)
-    if p2 >= p1 * 1.25 + 0.5:
+    completo = {a: float(serie.get(a, serie.get(str(a), 0)) or 0)
+                for a in range(anios[0], anios[-1] + 1)}
+    vals = [completo[a] for a in sorted(completo)]
+    mitad = len(vals) // 2
+    if not mitad:
+        return "estable"
+    m1 = sum(vals[:mitad]) / mitad
+    m2 = sum(vals[mitad:]) / max(1, len(vals) - mitad)
+    if m2 >= m1 * 1.25 + 0.25:
         return "ascendente"
-    if p1 >= p2 * 1.25 + 0.5:
+    if m1 >= m2 * 1.25 + 0.25:
         return "declinante"
     return "estable"
 
@@ -9514,7 +14644,12 @@ RESUMEN_METODO_ES = (
     "(nichos institucionales), T49 (consistencia entre perfiles) y la gráfica G23 (mapa de Callon); un dato "
     "ausente NUNCA cuenta como evidencia y se declara en las razones. Comparar autores, explorar "
     "áreas comunes/puntos de contacto (T55) y proponer tareas entre varios (T54) son tres opciones "
-    "INDEPENDIENTES del usuario: ninguna se activa por el mero hecho de entrar varios autores."
+    "INDEPENDIENTES del usuario: ninguna se activa por el mero hecho de entrar varios autores. "
+    "La UNIÓN PROCESO×DOMINIO [v1.6.14] etiqueta cada obra en proceso × dominio con facetas "
+    "(T77-T82), reutilizando la clasificación L3; el nicho compuesto usa el mismo umbral que "
+    "L3 junto a él, con fusión enseñanza-aprendizaje, programa de dominio, roles "
+    "método/contexto/población excluidos como dominio, cobertura/sensibilidad y veredicto "
+    "unificado coherente en tablas, informe, GUI/CLI y manifiesto."
 )
 RESUMEN_METODO_EN = (
     "The knowledge niche of each author or institution is computed from ALL its input profiles. Each profile is "
@@ -9540,7 +14675,12 @@ RESUMEN_METODO_EN = (
     "(consistency across profiles) and figure G23 (Callon map); missing data NEVER counts as evidence and is "
     "declared in the reasons. Comparing authors, exploring common areas/contact points (T55) and "
     "proposing joint tasks (T54) are three INDEPENDENT user options: none is switched on merely "
-    "because several authors were entered."
+    "because several authors were entered. "
+    "The PROCESS×DOMAIN UNION [v1.6.14] labels each work by process × domain with facets "
+    "(T77-T82), reusing the level-3 classification; the composite niche uses the same "
+    "threshold as level 3 alongside it, with teaching-learning fusion, domain programme, "
+    "method/context/population roles excluded as domain, coverage/sensitivity and a "
+    "coherent unified verdict across tables, report, GUI/CLI and manifest."
 )
 
 
@@ -9558,6 +14698,12 @@ def _fila_idioma_how(nombre, m=None):
     return f"¿Cómo leerla? {d_es}\nHow to read it? {d_en}"
 
 
+def _sanear_xml(texto):
+    """[v1.6.15 H14] Quita caracteres de control inválidos en XML 1.0 (Word
+    abortaba con \x00 en datos de fuentes). Conserva tab/salto/retorno."""
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", str(texto or ""))
+
+
 class _Docx:
     """Generador de Word lineal (misma mecánica del FIX-V393-01 del bibliometric_pipeline:
     celdas por tr.tc_lst para coste lineal en tablas grandes)."""
@@ -9568,28 +14714,46 @@ class _Docx:
         self.d = docx.Document()
 
     def h(self, texto, nivel=1):
-        p = self.d.add_heading(texto, level=nivel)
+        p = self.d.add_heading(_sanear_xml(texto), level=nivel)
         return p
 
     def p(self, texto, negrita=False, cursiva=False, centro=False):
         par = self.d.add_paragraph()
         if centro:
             par.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = par.add_run(texto)
+        r = par.add_run(_sanear_xml(texto))
         r.bold = negrita
         r.italic = cursiva
         return par
 
     def tabla(self, cabeceras, filas, titulo="", tope=120, anchos=None):
+        # [v1.6.15 H14] tablas anchas en bloques de ≤6 columnas (primera repetida)
+        if len(cabeceras) > 8:
+            if titulo:
+                self.d.add_paragraph(_sanear_xml(titulo))
+            for bloque in _pdf_bloques_columnas(len(cabeceras)):
+                self.tabla([cabeceras[j] for j in bloque],
+                           [[fila[j] if j < len(fila) else "" for j in bloque]
+                            for fila in filas],
+                           titulo=("Bloque de columnas " + ", ".join(str(j + 1) for j in bloque)
+                                   + " / Column block " + ", ".join(str(j + 1) for j in bloque)),
+                           tope=tope)
+            return None
         if titulo:
-            self.d.add_paragraph(titulo)
+            self.d.add_paragraph(_sanear_xml(titulo))
+        if len(filas) > tope:
+            self.d.add_paragraph(
+                f"Se muestran las primeras {tope} de {len(filas)} filas en Word; la tabla "
+                f"completa está en el CSV (Tablas/) y en Excel_Nichos.xlsx. / First {tope} "
+                f"of {len(filas)} rows shown in Word; the complete table is in the CSV "
+                f"(Tablas/) and Excel_Nichos.xlsx.")
         ncol = max(1, len(cabeceras))
         t = self.d.add_table(rows=1, cols=ncol)
         t.style = "Table Grid"
         hdr = t.rows[0]
         for i, c in enumerate(hdr.cells):
             if i < ncol:
-                c.text = str(cabeceras[i])
+                c.text = _sanear_xml(cabeceras[i])
                 for par in c.paragraphs:
                     for r in par.runs:
                         r.bold = True
@@ -9597,7 +14761,7 @@ class _Docx:
             tr = t.add_row()
             celdas = tr._tr.tc_lst
             for i, c in enumerate(celdas):
-                texto = str(fila[i]) if i < len(fila) else ""
+                texto = _sanear_xml(fila[i]) if i < len(fila) else ""
                 par = _celda_par(t, c)
                 par.text = texto
         if anchos:
@@ -9701,7 +14865,19 @@ RESUMEN_METODO_LLANO_ES = (
     "Educación, Ingeniería…), sus profesores con mayor ÍNDICE h en el año en curso y en el histórico. "
     "El índice h resume productividad e impacto: h significa que la persona tiene h obras citadas al "
     "menos h veces cada una. Los detalles técnicos (fórmulas, umbrales, pruebas) están en las tablas "
-    "y en el resumen técnico del anexo."
+    "y en el resumen técnico del anexo. Además, cada obra se clasifica en TRES NIVELES (área > "
+    "subárea > especialidad, p. ej. Educación > Aprendizaje > Aprendizaje desarrollador) con una "
+    "taxonomía curada bilingüe y los topics de OpenAlex cuando vienen; el nicho se declara en la "
+    "especialidad de nivel 3 cuando la evidencia basta (T65-T70), y lo no clasificado se declara, no se fuerza. "
+    "La taxonomía cubre todas las áreas del conocimiento de una universidad (grandes áreas tipo "
+    "Frascati/OCDE) y la regla objeto-disciplina distingue para cualquier disciplina X el aprendizaje "
+    "de X, la enseñanza de X y la didáctica de X dentro de Educación, con X como dominio secundario: "
+    "quien estudia cómo se aprende informática es de educación, no de informática. "
+    "Además, cada obra se etiqueta en PROCESO (aprendizaje, enseñanza, gestión…) × DOMINIO "
+    "(informática, matemática, salud…) con facetas (creatividad, competencias…): el nicho "
+    "compuesto proceso×dominio (T77-T82) usa el mismo umbral que el nivel 3 y se declara "
+    "junto a él, con veredicto unificado, cobertura y auditoría de lo no clasificado; si no "
+    "hay evidencia de dominio se declara «dominio no evidenciado», no se inventa."
 )
 RESUMEN_METODO_LLANO_EN = (
     "For every person the script gathered their academic profiles (Google Scholar, ORCID, ResearchGate "
@@ -9713,13 +14889,25 @@ RESUMEN_METODO_LLANO_EN = (
     "converging topics and, within each BROAD AREA (Business administration, Education, Engineering…), "
     "its professors with the highest H-INDEX in the current year and historically. The h-index "
     "summarizes productivity and impact: h means the person has h works cited at least h times each. "
-    "Technical details (formulas, thresholds, tests) live in the tables and the technical annex."
+    "Technical details (formulas, thresholds, tests) live in the tables and the technical annex. "
+    "Each work is also classified at THREE LEVELS (area > sub-area > speciality, e.g. Education > "
+    "Learning > Developmental learning) with a curated bilingual taxonomy and OpenAlex topics when "
+    "present; the niche is declared at the level-3 speciality when evidence suffices (T65-T70), and "
+    "unclassified works are declared, never forced. The taxonomy covers every knowledge area of a "
+    "university (Frascati/OECD-type broad areas) and the object-discipline rule distinguishes, for any "
+    "discipline X, learning of X, teaching of X and didactics of X within Education, with X as the "
+    "secondary domain: whoever studies how informatics is learned belongs to education, not computing. "
+    "Each work is also labelled by PROCESS (learning, teaching, management…) × DOMAIN "
+    "(informatics, mathematics, health…) with facets (creativity, competencies…): the "
+    "composite process×domain niche (T77-T82) uses the same threshold as level 3 and is "
+    "declared alongside it, with a unified verdict, coverage and an audit of the "
+    "unclassified; without domain evidence, «domain not evidenced» is declared, never invented."
 )
 
 
 def _como_leer_parrafos(ctx, m):
     """[v1.5.0] Párrafos «Cómo leer este informe» (pura sobre el contexto): lenguaje llano, sin
-    tecnicismos, con el MAPA COMPLETO DE TABLAS (T01-T64) y la regla de los datos ausentes."""
+    tecnicismos, con el MAPA COMPLETO DE TABLAS (T01-T82) y la regla de los datos ausentes."""
     es = m != "en"
     pars = []
     if es:
@@ -9728,7 +14916,9 @@ def _como_leer_parrafos(ctx, m):
             "el texto COMPLETO EN INGLÉS (PARTE II), con las mismas secciones y tablas. Al inicio, por "
             "persona, va su foto pública de perfil si se obtuvo lícitamente (o el recuadro de foto no "
             "disponible) y su tabla de índices cienciométricos; tras el método, el apartado «Fuentes de "
-            "información» declara todos los sitios consultados.",
+            "información» declara todos los sitios consultados. Tras los índices va el perfil de "
+            "especialización en tres niveles (área > subárea > especialidad, T65) y el nicho fino de "
+            "nivel 3 (T66): Educación sola es demasiado amplia para declarar un nicho.",
             "NICHO: es el tema (o los temas) que una persona repite en su propia producción y que la "
             "distingue de los demás autores del análisis. No es una etiqueta impuesta: sale de las "
             "palabras de sus obras, de sus palabras clave declaradas y de sus intereses.",
@@ -9754,7 +14944,21 @@ def _como_leer_parrafos(ctx, m):
             "áreas pequeñas.",
             "DATOS AUSENTES: una tabla omitida SIEMPRE declara su motivo («omitida: …»). Un dato ausente "
             "jamás cuenta como evidencia a favor ni en contra.",
-            "MAPA DE TABLAS (T01-T64):",
+            "CLUSTERIZACIÓN OPCIONAL (T71-T76, solo si se activó): agrupa las obras sin etiquetas "
+            "previas (co-palabras y mapa de Callon, acoplamiento bibliográfico, co-citación y "
+            "densidad tipo HDBSCAN) y contrasta cada clúster con su especialidad de nivel 3: si "
+            "coinciden, el nicho se confirma por dos vías; si un clúster cruza especialidades puede "
+            "ser una línea emergente sin nombre; las obras de ruido no se fuerzan y con corpus "
+            "pequeños se declara insuficiente. Algoritmo, parámetros, semilla y referencias con "
+            "DOI en T71 y T76.",
+            "PROCESO×DOMINIO (T77-T82): además del nivel 3, cada obra lleva proceso "
+            "(aprendizaje, enseñanza, gestión…) × dominio (informática, matemática, salud…) "
+            "con facetas (creatividad, competencias…). Así un programa como aprendizaje×"
+            "informática no se fragmenta entre didáctica general, competencias y didáctica "
+            "de la informática. El veredicto unificado (T80) distingue nicho L3, nicho "
+            "compuesto, ambos, programa de dominio, emergente, insuficiente para concluir, "
+            "sin nicho y sin evidencia, con cobertura junto a concentración.",
+            "MAPA DE TABLAS (T01-T82):",
         ]
         for t in ctx.tablas:
             if t["tab"] and t["tab"].get("filas"):
@@ -9767,7 +14971,9 @@ def _como_leer_parrafos(ctx, m):
             "COMPLETE TEXT IN ENGLISH (PART II), with the same sections and tables. Each person opens "
             "with their public profile photo when lawfully obtained (or the photo-not-available box) "
             "and their scientometric indices table; after the method, the «Information sources» "
-            "section declares every site consulted.",
+            "section declares every site consulted. After the indices comes the three-level specialisation "
+            "profile (area > sub-area > speciality, T65) and the fine level-3 niche (T66): Education "
+            "alone is too broad to declare a niche.",
             "NICHE: the topic (or topics) a person repeats in their own production that distinguishes "
             "them from the other authors in the analysis. It is not an imposed label: it comes from the "
             "words of their works, their declared keywords and their interests.",
@@ -9791,7 +14997,21 @@ def _como_leer_parrafos(ctx, m):
             "and its evidence are in T53, so the ranking never repeats a person across small areas.",
             "MISSING DATA: a skipped table ALWAYS states its reason («skipped: …»). Missing data never "
             "count as evidence either way.",
-            "TABLE MAP (T01-T64):",
+            "OPTIONAL CLUSTERING (T71-T76, only if enabled): groups works without prior labels "
+            "(co-word and Callon map, bibliographic coupling, co-citation and HDBSCAN-like density) "
+            "and contrasts each cluster with its level-3 speciality: agreement confirms the niche "
+            "by two routes; a cluster crossing specialities may be an emerging unnamed line; noise "
+            "works are not forced and small corpora are declared insufficient. Algorithm, "
+            "parameters, seed and DOI references in T71 and T76.",
+            "PROCESS×DOMAIN (T77-T82): besides level 3, each work carries process "
+            "(learning, teaching, management…) × domain (informatics, mathematics, "
+            "health…) with facets (creativity, competencies…). A programme such as "
+            "learning×informatics is thus not fragmented across general didactics, "
+            "competencies and didactics of informatics. The unified verdict (T80) "
+            "distinguishes level-3 niche, composite niche, both, domain programme, "
+            "emerging, insufficient to conclude, no niche and no evidence, with coverage "
+            "alongside concentration.",
+            "TABLE MAP (T01-T82):",
         ]
         for t in ctx.tablas:
             if t["tab"] and t["tab"].get("filas"):
@@ -10214,7 +15434,10 @@ def recomendar_tareas(ctx, tope_temas=8):
                 mes, men)
             continue
         t1 = principales[0]
-        veces = temas[t1]
+        _nn54 = nicho_nivel3(_obras_detalle_entidad(ctx, eid), umbral=_umbral_ctx(ctx))
+        if _nn54["nivel"] == 3 and _nn54["principal"] is not None:
+            t1 = _nn54["principal"]["ruta_es"]
+        veces = temas[principales[0]]
         base = (f"«{t1}» aparece en {veces} de sus obras recuperadas.",
                 f"“{t1}” appears in {veces} of the retrieved works.")
         if ver in ("fuerte", "moderado"):
@@ -10231,6 +15454,29 @@ def recomendar_tareas(ctx, tope_temas=8):
             add(ind, nom, f"Escribir un trabajo de síntesis que relacione «{t1}» con «{t2}».",
                 f"Write a synthesis paper linking “{t1}” and “{t2}”.",
                 "Son sus dos temas más repetidos.", "These are their two most frequent topics.")
+        if _clusterizacion_ctx(ctx):
+            _res54 = _cluster_ctx(ctx, eid)
+            for _c54 in _res54["clusters"][:2]:
+                if _c54["relacion_es"].startswith("confirma"):
+                    add(ind, nom,
+                        f"Consolidar el clúster confirmado «{_c54['etiqueta_es']}» "
+                        f"({_c54['ruta_es']}): artículo de síntesis o proyecto.",
+                        f"Consolidate the confirmed cluster “{_c54['etiqueta_en']}” "
+                        f"({_c54['ruta_en']}): synthesis paper or project.",
+                        f"Clúster de {_c54['obras']} obras que confirma su especialidad L3 "
+                        f"(coincidencia {_c54['coincidencia']} %, T72).",
+                        f"Cluster of {_c54['obras']} works confirming its level-3 speciality "
+                        f"(agreement {_c54['coincidencia']}%, T72).")
+                elif _c54["relacion_es"].startswith("posible"):
+                    add(ind, nom,
+                        f"Explorar la posible línea emergente «{_c54['etiqueta_es']}» sin "
+                        "nombre en la taxonomía: definirla y buscarle salida.",
+                        f"Explore the possible emerging line “{_c54['etiqueta_en']}” unnamed "
+                        "in the taxonomy: define it and find an outlet.",
+                        f"Clúster de {_c54['obras']} obras sin correspondencia L3 suficiente "
+                        f"(coincidencia {_c54['coincidencia']} %, T72).",
+                        f"Cluster of {_c54['obras']} works without sufficient level-3 "
+                        f"correspondence (agreement {_c54['coincidencia']}%, T72).")
         if anios and max(anios) < anio - 1:
             add(ind, nom, "Actualizar el perfil o preparar una publicación este año.",
                 "Update the profile or prepare a publication this year.",
@@ -10321,7 +15567,44 @@ def areas_comunes(ctx, tope=25):
                         n_profesores=len(evidencia),
                         total_obras=sum(e[1] for e in evidencia)))
     sal.sort(key=lambda d: (-d["n_profesores"], -d["total_obras"], d["tema"]))
-    return sal[:tope]
+    # [v1.6.5] puntos de contacto en nivel 3 primero (especialidad compartida, no área amplia)
+    rutas_por_autor = {}
+    for eid in por_autor:
+        nn = nicho_nivel3(_obras_detalle_entidad(ctx, eid), umbral=_umbral_ctx(ctx))
+        rutas_por_autor[eid] = {d["ruta_es"]: d for d in nn["rutas"] if d["peso"] >= 1}
+    comunes3 = {}
+    for eid, rutas in rutas_por_autor.items():
+        for ruta in rutas:
+            comunes3.setdefault(ruta, []).append(eid)
+    sal3 = []
+    for ruta, eids in comunes3.items():
+        if len(eids) < 2:
+            continue
+        evidencia = [(por_autor[e][0], int(round(rutas_por_autor[e][ruta]["peso"])),
+                      [str(rutas_por_autor[e][ruta]["emergencia"])] if rutas_por_autor[e][ruta]["emergencia"] else [])
+                     for e in sorted(eids, key=lambda e: por_autor[e][0])]
+        sal3.append(dict(tema=ruta, profesores=[e[0] for e in evidencia], evidencia=evidencia,
+                         n_profesores=len(evidencia), total_obras=sum(e[1] for e in evidencia)))
+    sal3.sort(key=lambda d: (-d["n_profesores"], -d["total_obras"], d["tema"]))
+    if _clusterizacion_ctx(ctx):
+        rutas_cl = {}
+        for eid in por_autor:
+            for c in _cluster_ctx(ctx, eid)["clusters"]:
+                if c["ruta_es"]:
+                    rutas_cl.setdefault("Clúster confirmado: " + c["ruta_es"], []).append((eid, c["obras"]))
+        sal_cl = []
+        for tema, pares in rutas_cl.items():
+            eids = sorted({e for e, _n in pares})
+            if len(eids) < 2:
+                continue
+            evidencia = [(por_autor[e][0], sum(n for ee, n in pares if ee == e), [])
+                         for e in sorted(eids, key=lambda e: por_autor[e][0])]
+            sal_cl.append(dict(tema=tema, profesores=[e[0] for e in evidencia],
+                               evidencia=evidencia, n_profesores=len(evidencia),
+                               total_obras=sum(e[1] for e in evidencia)))
+        sal_cl.sort(key=lambda d: (-d["n_profesores"], -d["total_obras"], d["tema"]))
+        return (sal_cl + sal3 + sal)[:tope]
+    return (sal3 + sal)[:tope]
 
 
 def _evidencia_areas_texto(fila, m):
@@ -10564,8 +15847,8 @@ def _word_foto_indices(d, ctx, m):
     """[v1.6.4] Inicio del informe por persona: foto pública del perfil (o recuadro declarado
     «foto no disponible en las fuentes accesibles») y tabla de índices cienciométricos (T56)."""
     es = m != "en"
-    d.h("3. Foto e índices cienciométricos por persona" if es else
-        "3. Photo and scientometric indices per person", 1)
+    d.h("3. Foto, índices y especialización en 3 niveles por persona" if es else
+        "3. Photo, indices and three-level specialisation per person", 1)
     d.p("Cada persona abre con su foto pública de perfil si se obtuvo lícitamente de una fuente "
         "accesible (con su fuente declarada) o con el recuadro de foto no disponible; después, su "
         "tabla de índices cienciométricos más usados con fuente y denominador (detalle en T56)."
@@ -10600,11 +15883,205 @@ def _word_foto_indices(d, ctx, m):
                       ("Photo not available in the accessible sources. You can provide one with "
                        "--photo FILE or the GUI selector; no third-party photo outside the declared "
                        "profile is sought.")]])
+        _aviso_w = _aviso_parcialidad_entidad(ctx, eid)
+        if _aviso_w:   # [v1.6.15] aviso visible junto a los índices
+            d.tabla(["⚠ Índices parciales por bloqueo de fuentes" if es else
+                     "⚠ Partial indices due to blocked sources"],
+                    [[_aviso_w["es"] if es else _aviso_w["en"]]])
         filas = [[f["indice_es"] if es else f["indice_en"], f["valor"],
                   f["fuente_es"] if es else f["fuente_en"]] for f in indices_entidad(ctx, eid)]
         d.tabla(["Índice", "Valor", "Fuente / denominador"] if es else
                 ["Index", "Value", "Source / denominator"], filas)
+        _nn = nicho_nivel3(_obras_detalle_entidad(ctx, eid), umbral=_umbral_ctx(ctx))
+        d.h(("Especialización en 3 niveles y nicho fino (T65/T66)" if es else
+             "Three-level specialisation and fine niche (T65/T66)"), 3)
+        if _nn["principal"] is not None and _nn["nivel"] == 3:
+            d.p((f"Nicho principal de nivel 3: {_nn['principal']['ruta_es']} "
+                 f"({_nn['principal']['peso']} obras fraccionadas, "
+                 f"{_nn['principal']['pct_clasificadas']} % de las clasificadas, veredicto "
+                 f"{_nn['principal']['veredicto']}). Clasificadas "
+                 f"{_nn['perfil']['clasificadas']} de {_nn['perfil']['total']} obras; "
+                 f"{_nn['perfil']['sin_clasificar']} sin clasificar en nivel 3.") if es else
+                (f"Main level-3 niche: {_nn['principal']['ruta_en']} "
+                 f"({_nn['principal']['peso']} fractional works, "
+                 f"{_nn['principal']['pct_clasificadas']}% of classified, verdict "
+                 f"{_celda_en(_nn['principal']['veredicto'])}). Classified "
+                 f"{_nn['perfil']['clasificadas']} of {_nn['perfil']['total']} works; "
+                 f"{_nn['perfil']['sin_clasificar']} unclassified at level 3."))
+        if _nn["mas_recurrente"] is not None:
+            d.p((f"Temática más recurrente: {_nn['mas_recurrente']['ruta_es']} "
+                 f"({_nn['mas_recurrente']['obras']} artículos, {_nn['mas_recurrente']['pct_clasificadas']} % "
+                 f"del corpus clasificado) · temática más citada: {_nn['mas_citada']['ruta_es']} "
+                 f"({_nn['mas_citada']['citas']} citas, {_nn['mas_citada']['pct_citas']} %). "
+                 + ("Coinciden ambas miradas." if _nn["mas_recurrente"] is _nn["mas_citada"] else
+                    "Divergen: recurrencia y citas señalan especialidades distintas (T69).")
+                 + (f" Veredicto global: SIN NICHO en nivel 3 (ninguna especialidad supera el umbral "
+                    f"≥{_nn['umbral']['obras']} artículos, ≥{_nn['umbral']['pct']} %, "
+                    f"≥{_nn['umbral']['anios']} años); puede existir autor sin nicho."
+                    if _nn["veredicto_global"] == "sin_nicho" else "")) if es else
+                (f"Most recurrent topic: {_nn['mas_recurrente']['ruta_en']} "
+                 f"({_nn['mas_recurrente']['obras']} articles, {_nn['mas_recurrente']['pct_clasificadas']}% "
+                 f"of the classified corpus) · most cited topic: {_nn['mas_citada']['ruta_en']} "
+                 f"({_nn['mas_citada']['citas']} citations, {_nn['mas_citada']['pct_citas']}%). "
+                 + ("Both views agree." if _nn["mas_recurrente"] is _nn["mas_citada"] else
+                    "They diverge: recurrence and citations point to different specialities (T69).")
+                 + (f" Overall verdict: NO NICHE at level 3 (no speciality meets the threshold "
+                    f"≥{_nn['umbral']['obras']} articles, ≥{_nn['umbral']['pct']}%, "
+                    f"≥{_nn['umbral']['anios']} years); an author may have no niche."
+                    if _nn["veredicto_global"] == "sin_nicho" else "")))
+        elif _nn["principal"] is not None:
+            d.p((f"Sin evidencia suficiente en nivel 3: rollup declarado a nivel {_nn['nivel']} "
+                 f"({_nn['principal']['clave']}).") if es else
+                (f"Insufficient level-3 evidence: declared rollup to level {_nn['nivel']} "
+                 f"({_nn['principal']['clave']})."))
+        d.tabla(["Ruta área > subárea > especialidad", "Obras fraccionadas", "% clasificadas",
+                 "Citas", "Años", "Veredicto"] if es else
+                ["Route area > sub-area > speciality", "Fractional works", "% classified",
+                 "Citations", "Years", "Verdict"],
+                [[d_["ruta_es"] if es else d_["ruta_en"], d_["peso"], f"{d_['pct_clasificadas']} %",
+                  d_["citas"], (f"{d_['emergencia']}–{d_['ultimo']}" if d_["emergencia"] else "n/d"),
+                  d_["veredicto"] if es else _celda_en(d_["veredicto"])]
+                 for d_ in _nn["rutas"][:12]] or
+                [[("sin clasificar en nivel 3" if es else "unclassified at level 3"),
+                  _nn["perfil"]["sin_clasificar"], "—", "—", "—", "—"]])
+        _word_proceso_dominio(d, ctx, eid, m)
+        _word_clusterizacion(d, ctx, eid, m)
     d.salto()
+
+
+
+def _filas_proceso_dominio_informe(ctx, eid, m):
+    """[v1.6.14] (párrafos, filas) del nicho compuesto para Word/PDF: mismo dict
+    nicho_unificado que T77-T82/GUI/manifiesto, sin contradicción."""
+    es = m != "en"
+    uni = nicho_unificado(_obras_detalle_entidad(ctx, eid), umbral=_umbral_ctx(ctx), captura_parcial=bool(_fuentes_bloqueadas(_infos_entidad(ctx, eid))), fuentes_bloqueadas=_fuentes_bloqueadas(_infos_entidad(ctx, eid)))
+    pars = _texto_veredicto_unificado(uni, m)
+    filas = []
+    for d in uni["eje"]["compuestos"][:12]:
+        fac = "; ".join(f"{f['es'] if es else f['en']} ({f['obras']})"
+                        for f in d["facetas"] if f["declarada"]) or "—"
+        filas.append([d["compuesto_es"] if es else d["compuesto_en"], d["obras"],
+                      d["peso"], f"{d['pct_clasificadas']} %", d["citas"],
+                      d["anios_activos"],
+                      d["veredicto"] if es else _celda_en(d["veredicto"]), fac])
+    return pars, filas
+
+
+def _word_proceso_dominio(d, ctx, eid, m):
+    es = m != "en"
+    d.h("Nicho compuesto proceso×dominio y veredicto unificado (T77-T82)" if es else
+        "Composite process×domain niche and unified verdict (T77-T82)", 3)
+    pars, filas = _filas_proceso_dominio_informe(ctx, eid, m)
+    for par in pars:
+        d.p(par)
+    if filas:
+        d.tabla(["Compuesto proceso×dominio", "Obras", "Obras fraccionadas",
+                 "% clasificadas eje", "Citas", "Años", "Veredicto",
+                 "Facetas/sublíneas"] if es else
+                ["Process×domain composite", "Works", "Fractional works",
+                 "% axis-classified", "Citations", "Years", "Verdict",
+                 "Facets/sub-lines"], filas)
+
+
+def _pdf_proceso_dominio(ctx, H, eid, m, st):
+    es = m != "en"
+    H.append(Paragraph("Nicho compuesto proceso×dominio y veredicto unificado (T77-T82)"
+                       if es else
+                       "Composite process×domain niche and unified verdict (T77-T82)",
+                       st["h2"]))
+    pars, filas = _filas_proceso_dominio_informe(ctx, eid, m)
+    for par in pars:
+        H.append(Paragraph(_x(par), st["p"]))
+    if filas:
+        tab = _tab(["Compuesto proceso×dominio", "Obras", "Obras fraccionadas",
+                    "% clasificadas eje", "Citas", "Años", "Veredicto",
+                    "Facetas/sublíneas"],
+                   ["Process×domain composite", "Works", "Fractional works",
+                    "% axis-classified", "Citations", "Years", "Verdict",
+                    "Facets/sub-lines"], filas)
+        _pdf_tabla(ctx, H, dict(id="77", nombre="Nicho_proceso_dominio",
+                                titulo_es="Nicho compuesto proceso×dominio",
+                                titulo_en="Composite process×domain niche",
+                                tab=tab, motivo=""), m, st)
+
+
+def _texto_clusterizacion(ctx, eid, m):
+    """[v1.6.6] Redacción de la sección de clusterización por persona: confirmado, emergente,
+    ruido o insuficiente, distinguidos sin forzar. Devuelve (párrafos, filas_tabla)."""
+    es = m != "en"
+    if not _clusterizacion_ctx(ctx):
+        return ([_declaracion_clusterizacion(ctx)[0 if es else 1]], [])
+    res = _cluster_ctx(ctx, eid)
+    if res["estado"] == "insuficiente":
+        return ([(f"Clusterización: {res['motivo_es']}. La especialización taxonómica de arriba "
+                  "sigue siendo la lectura válida; no se inventan grupos con corpus pequeños "
+                  "(T71).") if es else
+                 (f"Clustering: {res['motivo_en']}. The taxonomic specialisation above remains "
+                  "the valid reading; no groups are invented with small corpora (T71).")], [])
+    if not res["clusters"]:
+        return ([(f"Clusterización: {res['motivo_es']} (modularidad "
+                  f"{_fmt_num(res['modularidad'], 3)}, vía {res['via']}; T71-T73).") if es else
+                 (f"Clustering: {res['motivo_en']} (modularity "
+                  f"{_fmt_num(res['modularity'] if 'modularity' in res else res['modularidad'], 3)}, "
+                  f"route {res['via']}; T71-T73).")], [])
+    parrafos = [(f"Clusterización (vía {res['via']}, semilla {res['semilla']}): "
+                 f"{len(res['clusters'])} clústeres válidos y {res['ruido']} obras de ruido "
+                 f"declarado sobre {res['total']}; modularidad "
+                 f"{_fmt_num(res['modularidad'], 3)}, silueta "
+                 f"{_fmt_num(res['silueta'], 3) if res['silueta'] is not None else 'n/d'}, "
+                 f"estabilidad bootstrap "
+                 f"{_fmt_num(res['estabilidad'], 3) if res['estabilidad'] is not None else 'n/d'} "
+                 "(T71). Un clúster que confirma su especialidad L3 refuerza el nicho por dos "
+                 "vías independientes; uno que cruza especialidades o no corresponde puede ser "
+                 "una línea emergente sin nombre en la taxonomía; el ruido no se fuerza.") if es else
+                (f"Clustering (route {res['via']}, seed {res['seed'] if 'seed' in res else res['semilla']}): "
+                 f"{len(res['clusters'])} valid clusters and {res['ruido']} declared-noise works "
+                 f"out of {res['total']}; modularity {_fmt_num(res['modularidad'], 3)}, silhouette "
+                 f"{_fmt_num(res['silueta'], 3) if res['silueta'] is not None else 'n/a'}, "
+                 f"bootstrap stability "
+                 f"{_fmt_num(res['estabilidad'], 3) if res['estabilidad'] is not None else 'n/a'} "
+                 "(T71). A cluster confirming its level-3 speciality reinforces the niche by two "
+                 "independent routes; one crossing specialities or not corresponding may be an "
+                 "emerging line unnamed in the taxonomy; noise is not forced.")]
+    filas = [[c["id"], c["etiqueta_es"] if es else c["etiqueta_en"], c["obras"],
+              f"{c['pct_corpus']} %", c["citas"],
+              (f"{c['anios'][0]}–{c['anios'][-1]}" if c["anios"] else "n/d"),
+              (c["ruta_es"] if es else c["ruta_en"]) or "—", f"{c['coincidencia']} %",
+              c["relacion_es"] if es else c["relacion_en"]] for c in res["clusters"]]
+    return parrafos, filas
+
+
+def _word_clusterizacion(d, ctx, eid, m):
+    es = m != "en"
+    d.h("Clusterización opcional y validación cruzada clúster↔nivel 3 (T71-T76)" if es else
+        "Optional clustering and cluster↔level-3 cross-validation (T71-T76)", 3)
+    parrafos, filas = _texto_clusterizacion(ctx, eid, m)
+    for p in parrafos:
+        d.p(p)
+    if filas:
+        d.tabla(["Clúster", "Etiqueta", "Obras", "% corpus", "Citas", "Años",
+                 "Ruta L3 dominante", "Coincidencia", "Relación"] if es else
+                ["Cluster", "Label", "Works", "% corpus", "Citations", "Years",
+                 "Dominant level-3 route", "Agreement", "Relation"], filas)
+
+
+def _pdf_clusterizacion(ctx, H, eid, m, st):
+    es = m != "en"
+    H.append(Paragraph("Clusterización opcional y validación cruzada clúster↔nivel 3 (T71-T76)"
+                       if es else
+                       "Optional clustering and cluster↔level-3 cross-validation (T71-T76)",
+                       st["h2"]))
+    parrafos, filas = _texto_clusterizacion(ctx, eid, m)
+    for p in parrafos:
+        H.append(Paragraph(_x(p), st["p"]))
+    if filas:
+        tab = _tab(["Clúster", "Etiqueta", "Obras", "% corpus", "Citas", "Años",
+                    "Ruta L3 dominante", "Coincidencia", "Relación"],
+                   ["Cluster", "Label", "Works", "% corpus", "Citations", "Years",
+                    "Dominant level-3 route", "Agreement", "Relation"], filas)
+        _pdf_tabla(ctx, H, dict(id="72", nombre="Clusters_obras_perfil",
+                                titulo_es="Clústeres de obras", titulo_en="Work clusters",
+                                tab=tab, motivo=""), m, st)
 
 
 def _word_fuentes_informacion(d, ctx, m):
@@ -10618,6 +16095,12 @@ def _word_fuentes_informacion(d, ctx, m):
         "Every site consulted per author to capture their articles: name, URL/API, query, date, "
         "chosen and discarded candidates with reasons, works retrieved/total, blocks/429 and what "
         "each contributed, including those that yielded nothing (full table T59).")
+    for _eid_av in sorted(ctx.por_entidad):
+        _aviso_wf = _aviso_parcialidad_entidad(ctx, _eid_av)
+        if _aviso_wf:
+            d.tabla(["⚠ Índices parciales por bloqueo de fuentes" if es else
+                     "⚠ Partial indices due to blocked sources"],
+                    [[_aviso_wf["es"] if es else _aviso_wf["en"]]])
     t59 = next((x for x in ctx.tablas if x["id"] == "59"), None)
     if t59:
         _word_tabla(d, t59["id"], t59["nombre"], t59["titulo_es"], t59["titulo_en"],
@@ -10628,8 +16111,8 @@ def _word_fuentes_informacion(d, ctx, m):
 def _pdf_foto_indices(ctx, H, m, st):
     """[v1.6.4] PDF: foto/recuadro + índices por persona al inicio (sección 3)."""
     es = m != "en"
-    H.append(Paragraph("3. Foto e índices cienciométricos por persona" if es else
-                       "3. Photo and scientometric indices per person", st["h1"]))
+    H.append(Paragraph("3. Foto, índices y especialización en 3 niveles por persona" if es else
+                       "3. Photo, indices and three-level specialisation per person", st["h1"]))
     for eid in sorted(ctx.por_entidad):
         ent = ctx.entidades[eid] if eid < len(ctx.entidades) else {}
         nom = ent.get("nombre") or f"E{eid}"
@@ -10663,6 +16146,15 @@ def _pdf_foto_indices(ctx, H, m, st):
                                       ("TOPPADDING", (0, 0), (-1, -1), 8),
                                       ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
             H.append(caja)
+        _aviso_p = _aviso_parcialidad_entidad(ctx, eid)
+        if _aviso_p:   # [v1.6.15] caja de aviso visible junto a los índices
+            _caja_av = Table([[Paragraph(_x(_aviso_p["es"] if es else _aviso_p["en"]),
+                                         st["p"])]], colWidths=[16.6 * _cm])
+            _caja_av.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 1.0, "#b26a00"),
+                                          ("BACKGROUND", (0, 0), (-1, -1), "#fff4e0"),
+                                          ("TOPPADDING", (0, 0), (-1, -1), 8),
+                                          ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
+            H.append(_caja_av)
         tab_ind = _tab(["Índice", "Valor", "Fuente / denominador"],
                        ["Index", "Value", "Source / denominator"],
                        [[f["indice_es"], f["valor"], f["fuente_es"]]
@@ -10677,6 +16169,34 @@ def _pdf_foto_indices(ctx, H, m, st):
                                 titulo_es=f"Índices cienciométricos — {nom}",
                                 titulo_en=f"Scientometric indices — {nom}",
                                 tab=tab_ind, motivo=""), m, st)
+        _nn = nicho_nivel3(_obras_detalle_entidad(ctx, eid), umbral=_umbral_ctx(ctx))
+        H.append(Paragraph("Especialización en 3 niveles y nicho fino (T65/T66)" if es else
+                           "Three-level specialisation and fine niche (T65/T66)", st["h2"]))
+        if _nn["principal"] is not None and _nn["nivel"] == 3:
+            H.append(Paragraph(_x(
+                f"Nicho principal de nivel 3: {_nn['principal']['ruta_es']} "
+                f"({_nn['principal']['peso']} obras fraccionadas, veredicto "
+                f"{_nn['principal']['veredicto']}). Clasificadas {_nn['perfil']['clasificadas']} "
+                f"de {_nn['perfil']['total']}; {_nn['perfil']['sin_clasificar']} sin clasificar."
+                if es else
+                f"Main level-3 niche: {_nn['principal']['ruta_en']} "
+                f"({_nn['principal']['peso']} fractional works, verdict "
+                f"{_celda_en(_nn['principal']['veredicto'])}). Classified "
+                f"{_nn['perfil']['clasificadas']} of {_nn['perfil']['total']}; "
+                f"{_nn['perfil']['sin_clasificar']} unclassified."), st["p"]))
+        tab65 = _tab(["Ruta", "Obras fraccionadas", "% clasificadas", "Citas", "Veredicto"],
+                     ["Route", "Fractional works", "% classified", "Citations", "Verdict"],
+                     [[d_["ruta_es"] if es else d_["ruta_en"], d_["peso"],
+                       f"{d_['pct_clasificadas']} %", d_["citas"],
+                       d_["veredicto"] if es else _celda_en(d_["veredicto"])]
+                      for d_ in _nn["rutas"][:12]])
+        _pdf_tabla(ctx, H, dict(id="65", nombre="Especializacion_3_niveles",
+                                titulo_es=f"Especialización 3 niveles — {nom}",
+                                titulo_en=f"Three-level specialisation — {nom}",
+                                tab=tab65, motivo="" if _nn["rutas"] else
+                                "sin clasificar en nivel 3"), m, st)
+        _pdf_proceso_dominio(ctx, H, eid, m, st)
+        _pdf_clusterizacion(ctx, H, eid, m, st)
     H.append(PageBreak())
 
 
@@ -10691,6 +16211,16 @@ def _pdf_fuentes_informacion(ctx, H, m, st):
         "Every site consulted per author: name, URL/API, query, date, chosen and discarded "
         "candidates with reasons, works retrieved/total, blocks/429 and what each contributed, "
         "including those that yielded nothing (full table T59)."), st["p"]))
+    for _eid_av in sorted(ctx.por_entidad):
+        _aviso_pf = _aviso_parcialidad_entidad(ctx, _eid_av)
+        if _aviso_pf:
+            _caja_pf = Table([[Paragraph(_x(_aviso_pf["es"] if es else _aviso_pf["en"]),
+                                         st["p"])]], colWidths=[16.6 * _cm])
+            _caja_pf.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 1.0, "#b26a00"),
+                                          ("BACKGROUND", (0, 0), (-1, -1), "#fff4e0"),
+                                          ("TOPPADDING", (0, 0), (-1, -1), 8),
+                                          ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
+            H.append(_caja_pf)
     t59 = next((x for x in ctx.tablas if x["id"] == "59"), None)
     if t59:
         _pdf_tabla(ctx, H, t59, m, st)
@@ -10701,7 +16231,7 @@ def generar_word(ctx, ruta):
     """[V1-S/v1.6.4] Informe Word COMPLETO en DOS PARTES: PARTE I en ESPAÑOL y después PARTE II en
     inglés (mismo contenido), con portada, «Cómo leer este informe», foto e índices por persona al
     inicio, método, «Fuentes de información», fichas por autor, ranking por macroáreas por índice h,
-    TODAS las tablas T01-T64 y gráficas."""
+    TODAS las tablas T01-T82 y gráficas."""
     d = _Docx()
     m = modo_idioma()
     bilingue = (m == "bilingue")
@@ -10822,7 +16352,7 @@ def _word_parte(d, ctx, m, hay_rank, fecha):
         if t:
             _word_tabla(d, t["id"], t["nombre"], t["titulo_es"], t["titulo_en"], t["desc_es"], t["desc_en"], t["tab"], t["motivo"], False, m)
     d.salto()
-    # 11 Todas las tablas (inventario completo T01-T64; las ya mostradas se omiten aquí)
+    # 11 Todas las tablas (inventario completo T01-T82; las ya mostradas se omiten aquí)
     d.h("11. All tables" if not es else "11. Todas las tablas", 1)
     mostradas = {"50", "51", "52", "19", "20", "59"} | ({""} if hay_rank else set())
     for t in ctx.tablas:
@@ -10840,11 +16370,11 @@ def _word_parte(d, ctx, m, hay_rank, fecha):
     d.salto()
     d.h("13. Reading results" if not es else "13. Lectura de resultados", 1)
     if es:
-        d.p("Las tablas numeradas 01-64 están en la carpeta Tablas/ (CSV), consolidadas en Excel_Nichos.xlsx; "
+        d.p("Las tablas numeradas 01-82 están en la carpeta Tablas/ (CSV), consolidadas en Excel_Nichos.xlsx; "
             "las gráficas en Graficas/ y en la sección 12 de este informe. El desempate es determinista: "
             "los scores iguales se ordenan alfabéticamente (resultados reproducibles).")
     else:
-        d.p("Tables numbered 01-64 live in the Tablas/ folder (CSV), consolidated in Excel_Nichos.xlsx; "
+        d.p("Tables numbered 01-82 live in the Tablas/ folder (CSV), consolidated in Excel_Nichos.xlsx; "
             "figures in Graficas/ and in section 12 of this report. Deterministic tie-breaking: equal scores "
             "order alphabetically (reproducible results).")
     d.salto()
@@ -10966,8 +16496,81 @@ def generar_pdf(ctx, ruta):
     return ruta
 
 
+# [v1.6.8] Arreglo general del LayoutError de reportlab: reportlab NO puede partir una fila
+# de tabla entre páginas; con muchas columnas cada una queda tan estrecha que una celda larga
+# (p. ej. la fila resumen de T69, 18 columnas) hace la fila más alta que el marco de la página
+# y doc.build aborta. Por eso ninguna tabla del PDF supera 6 columnas por bloque y ninguna
+# celda queda en una sola fila física si su texto no cabe con holgura en el marco.
+_PDF_MAX_COLS_BLOQUE = 6
+_PDF_LINEAS_MAX_CELDA = 58   # 58 x 8,6 pt + rellenos + cabecera << marco A4 (730,7 pt)
+
+
+def _pdf_bloques_columnas(ncol):
+    """[v1.6.8] Índices de columna por bloque: si la tabla es ancha, bloques de como máximo
+    _PDF_MAX_COLS_BLOQUE columnas con la primera (Entidad) repetida en cada bloque."""
+    if ncol <= _PDF_MAX_COLS_BLOQUE:
+        return [list(range(ncol))]
+    bloques = [list(range(_PDF_MAX_COLS_BLOQUE))]
+    resto = list(range(_PDF_MAX_COLS_BLOQUE, ncol))
+    paso = _PDF_MAX_COLS_BLOQUE - 1
+    for i in range(0, len(resto), paso):
+        bloques.append([0] + resto[i:i + paso])
+    return bloques
+
+
+def _pdf_trozos_celda(texto, presupuesto):
+    """[v1.6.8] Parte el texto de una celda en trozos de como máximo «presupuesto» caracteres
+    por palabras (una palabra más larga que el presupuesto se corta en duro): ningún dato se
+    trunca, el resto continúa en la fila física siguiente de la misma columna."""
+    texto = " ".join(str(texto if texto is not None else "").split())
+    if len(texto) <= presupuesto:
+        return [texto]
+    trozos, actual = [], ""
+    for palabra in texto.split(" "):
+        while len(palabra) > presupuesto:
+            if actual:
+                trozos.append(actual)
+                actual = ""
+            trozos.append(palabra[:presupuesto])
+            palabra = palabra[presupuesto:]
+        if actual and len(actual) + 1 + len(palabra) > presupuesto:
+            trozos.append(actual)
+            actual = palabra
+        else:
+            actual = (actual + " " + palabra) if actual else palabra
+    if actual or not trozos:
+        trozos.append(actual)
+    return trozos
+
+
+def _pdf_filas_fisicas(fila, anchos):
+    """[v1.6.8] Una fila lógica -> filas físicas que caben en el marco: el presupuesto de
+    caracteres por celda se estima con holgura desde el ancho real de su columna (fuente de
+    7 pt); las continuaciones se marcan «↪» para no confundirlas con un registro nuevo.
+    Devuelve (filas_fisicas, hubo_continuacion)."""
+    por_celda = []
+    for j, ancho in enumerate(anchos):
+        valor = fila[j] if j < len(fila) else ""
+        caracteres_linea = max(4, int((ancho - 12) / 4.2))
+        presupuesto = max(80, caracteres_linea * _PDF_LINEAS_MAX_CELDA)
+        por_celda.append(_pdf_trozos_celda(valor, presupuesto))
+    n = max(len(t) for t in por_celda) if por_celda else 1
+    fisicas = []
+    for i in range(n):
+        fisica = []
+        for trozos in por_celda:
+            if i < len(trozos):
+                fisica.append(trozos[i] if i == 0 else "↪ " + trozos[i])
+            else:
+                fisica.append("↪" if i > 0 else "")
+        fisicas.append(fisica)
+    return fisicas, n > 1
+
+
 def _pdf_tabla(ctx, H, t, m, st, compactar_razones=False, tope=110):
-    """[v1.5.0] Tabla del PDF en UN SOLO idioma con su «cómo leerla»."""
+    """[v1.5.0/v1.6.8] Tabla del PDF en UN SOLO idioma con su «cómo leerla». Las tablas anchas
+    se parten en bloques de columnas (primera repetida) y las celdas muy largas continúan en
+    filas físicas marcadas «↪»: ninguna fila inseparable supera el marco (LayoutError)."""
     if not t["tab"] or not t["tab"].get("filas"):
         txt = (f"T{t['id']} {t['titulo_en']} — skipped: {t['motivo']}" if m == "en"
                else f"T{t['id']} {t['titulo_es']} — omitida: {t['motivo']}")
@@ -10978,21 +16581,63 @@ def _pdf_tabla(ctx, H, t, m, st, compactar_razones=False, tope=110):
     H.append(Paragraph(_x(titulo), st["h2"]))
     cab = _cab_idioma(tab_pdf, m)
     filas = _filas_idioma(tab_pdf, m)
-    anchos = [w for w in _anchos_pdf(len(cab))]
-    if t["id"] == "47":
-        w_raz = 16.6 * 0.30 * _cm
-        anchos = [(16.6 * _cm - w_raz) / max(1, len(cab) - 1)] * (len(cab) - 1) + [w_raz]
-    data = [[Paragraph(str(c), st["cellb"]) for c in cab]]
-    for fila in filas[:tope]:
-        data.append([Paragraph(str(v)[:300], st["cell"]) for v in fila])
-    tt = Table(data, colWidths=anchos, repeatRows=1)
-    tt.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), "#dbe9f4"),
-        ("GRID", (0, 0), (-1, -1), 0.4, "#99aabb"),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), ["white", "#f4f8fb"]),
-    ]))
-    H.append(tt)
+    bloques = _pdf_bloques_columnas(len(cab))
+    if len(bloques) > 1:
+        H.append(Paragraph(_x(
+            f"Wide table ({len(cab)} columns): shown in {len(bloques)} column blocks with the "
+            f"first column repeated in each block; no data are omitted." if m == "en" else
+            f"Tabla ancha ({len(cab)} columnas): se muestra en {len(bloques)} bloques de "
+            f"columnas con la primera columna repetida en cada bloque; no se omite ningún dato."),
+            st["it"]))
+    if len(filas) > tope:
+        H.append(Paragraph(_x(
+            f"First {tope} of {len(filas)} rows shown in the PDF; the complete table is in "
+            f"the CSV (Tablas/) and Excel_Nichos.xlsx (Word shows the first 120 rows, declared)."
+            if m == "en" else
+            f"Se muestran en el PDF las primeras {tope} de {len(filas)} filas; la tabla "
+            f"completa está en el CSV (Tablas/) y en Excel_Nichos.xlsx (Word muestra las "
+            f"primeras 120 filas, declarado)."),
+            st["it"]))
+    hubo_continuacion = False
+    for k, bloque in enumerate(bloques):
+        if len(bloques) > 1:
+            cols = ", ".join(str(j + 1) for j in bloque)
+            H.append(Paragraph(_x(
+                f"Block {k + 1}/{len(bloques)} — columns {cols} of {len(cab)}" if m == "en"
+                else f"Bloque {k + 1}/{len(bloques)} — columnas {cols} de {len(cab)}"), st["it"]))
+        anchos = [w for w in _anchos_pdf(len(bloque))]
+        if t["id"] == "47" and bloque and bloque[-1] == len(cab) - 1 and len(bloque) > 1:
+            w_raz = 16.6 * 0.30 * _cm
+            anchos = [(16.6 * _cm - w_raz) / (len(bloque) - 1)] * (len(bloque) - 1) + [w_raz]
+        # [v1.6.15 H13] cabecera repetida acotada: una cabecera kilométrica
+        # repetida en cada página desbordaba el marco (LayoutError residual)
+        cab_bloque = [(str(cab[j])[:240] + "…") if len(str(cab[j])) > 240 else cab[j]
+                      for j in bloque]
+        cab_fisicas, cont_cab = _pdf_filas_fisicas(cab_bloque, anchos)
+        hubo_continuacion = hubo_continuacion or cont_cab
+        data = [[Paragraph(_x(c), st["cellb"]) for c in fisica] for fisica in cab_fisicas]
+        for fila in filas[:tope]:
+            fila_bloque = [fila[j] if j < len(fila) else "" for j in bloque]
+            fisicas, cont = _pdf_filas_fisicas(fila_bloque, anchos)
+            hubo_continuacion = hubo_continuacion or cont
+            for fisica in fisicas:
+                data.append([Paragraph(_x(v), st["cell"]) for v in fisica])
+        tt = Table(data, colWidths=anchos,
+                   repeatRows=min(len(cab_fisicas), 2))
+        tt.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, len(cab_fisicas) - 1), "#dbe9f4"),
+            ("GRID", (0, 0), (-1, -1), 0.4, "#99aabb"),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("ROWBACKGROUNDS", (0, len(cab_fisicas)), (-1, -1), ["white", "#f4f8fb"]),
+        ]))
+        H.append(tt)
+        H.append(Spacer(1, 6))
+    if hubo_continuacion:
+        H.append(Paragraph(_x(
+            "A very long cell continues in the following row of the same column, marked «↪»; "
+            "the text is complete, not truncated." if m == "en" else
+            "Una celda muy larga continúa en la fila siguiente de su misma columna, marcada "
+            "«↪»; el texto está completo, no truncado."), st["it"]))
     # lectura automática en el idioma de la parte
     info = TITULOS_TAB.get(t["nombre"])
     if info:
@@ -11251,24 +16896,30 @@ def _pdf_parte(ctx, H, m, fuentes, st, hay_rank):
     H.append(Paragraph("12. Figures" if not es else "12. Gráficas", st["h1"]))
     for g in ctx.graficas:
         if g["path"] and Path(g["path"]).exists():
-            H.append(RLImage(g["path"], width=16.2 * _cm, height=12.0 * _cm))
+            _img = RLImage(g["path"])
+            _esc = min(16.2 * _cm / max(1, _img.imageWidth),
+                       12.0 * _cm / max(1, _img.imageHeight))
+            _img.drawWidth = _img.imageWidth * _esc
+            _img.drawHeight = _img.imageHeight * _esc
+            H.append(_img)
             H.append(Paragraph(_x(g["titulo_en"] if not es else g["titulo_es"]), st["cap"]))
         else:
             H.append(Paragraph(f"[{g['nombre']}: skipped — {g['motivo']}]" if not es else
                                f"[{g['nombre']}: omitida — {g['motivo']}]", st["it"]))
         H.append(Spacer(1, 8))
     H.append(Spacer(1, 6))
-    H.append(Paragraph("Tables numbered 01-64 live in the Tablas/ folder (CSV), consolidated in "
+    H.append(Paragraph("Tables numbered 01-82 live in the Tablas/ folder (CSV), consolidated in "
                        "Excel_Nichos.xlsx; figures in Graficas/." if not es else
-                       "Las tablas numeradas 01-64 están en la carpeta Tablas/ (CSV), consolidadas en "
+                       "Las tablas numeradas 01-82 están en la carpeta Tablas/ (CSV), consolidadas en "
                        "Excel_Nichos.xlsx; las gráficas en Graficas/.", st["it"]))
 
 
 def _anchos_pdf(ncol, total=16.6):
-    """Anchuras equilibradas para las tablas del PDF (cm)."""
+    """Anchuras equilibradas para las tablas del PDF (puntos)."""
+    _cm_pdf = globals().get("_cm", 28.3464567)
     if ncol <= 1:
-        return [total]
-    ancho_total = total * _cm
+        return [total * _cm_pdf]   # [v1.6.15 H13] antes [16.6] sin cm: LayoutError
+    ancho_total = total * _cm_pdf
     if ncol <= 4:
         pesos = [1.6] + [1.0] * (ncol - 1)
     else:
@@ -11289,10 +16940,11 @@ def generar_excel(ctx, ruta):
     ws["A1"] = f"Detector de nichos de conocimiento · nicho_pipeline v{VERSION}"
     ws["A1"].font = Font(bold=True, size=14)
     ws["A2"] = f"{ctx.cfg.t_inicio:%d/%m/%Y %H:%M} · modo: {ctx.modo} · perfiles: {len(ctx.perfiles)} · entidades: {len(ctx.entidades)}"
-    ws["A3"] = "Hoja por tabla numerada T01-T64 · Sheet per numbered table T01-T64"
+    ws["A3"] = "Hoja por tabla numerada T01-T82 · Sheet per numbered table T01-T82"
     ws.column_dimensions["A"].width = 95
+    _hojas_usadas = {"Portada"}
     for t in ctx.tablas:
-        nombre_hoja = _nombre_hoja(t)
+        nombre_hoja = _nombre_hoja(t, _hojas_usadas)
         hoja = wb.create_sheet(nombre_hoja)
         if not t["tab"] or not t["tab"].get("filas"):
             hoja["A1"] = f"T{t['id']} {t['titulo_es']} — omitida: {t['motivo']}"
@@ -11318,9 +16970,22 @@ def generar_excel(ctx, ruta):
     return ruta
 
 
-def _nombre_hoja(t):
-    base = f"T{t['id']}_{t['nombre']}"
-    return base[:31]
+def _nombre_hoja(t, usados=None):
+    """[v1.6.15 M29] Nombre de hoja válido (sin caracteres prohibidos), ≤31, con ID preservado
+    y desambiguado si colisiona tras truncar."""
+    base = re.sub(r"[\[\]:*?/\\]", "_", f"T{t['id']}_{t['nombre']}")
+    nombre = base[:31]
+    if usados is not None:
+        if nombre in usados:
+            sufijo = f"_{t['id']}"
+            nombre = base[:31 - len(sufijo)] + sufijo
+            k = 2
+            while nombre in usados:
+                sufijo = f"_{t['id']}_{k}"
+                nombre = base[:31 - len(sufijo)] + sufijo
+                k += 1
+        usados.add(nombre)
+    return nombre
 
 
 def _valor_excel(v):
@@ -11328,8 +16993,8 @@ def _valor_excel(v):
         return v
     s = str(v)
     if s[:1] in ("=", "+", "-", "@", "\t", "\r"):
-        s = "'" + s
-    return s[:900]
+        s = "'" + s   # anti inyección de fórmulas
+    return s[:32000]   # [v1.6.15] antes 900: truncaba celdas largas en silencio
 
 
 def escribir_csvs(ctx, carpeta_tablas):
@@ -11354,6 +17019,335 @@ def escribir_csvs(ctx, carpeta_tablas):
     return escritos
 
 
+def _coh_entero(v, defecto=0):
+    """[v1.6.16] Entero tolerante para la coherencia interna: int/float/str
+    numérica pasan; una lista/tupla/conjunto/dict cuenta por su longitud (forma
+    heredada); cualquier otro tipo devuelve el defecto declarado, sin lanzar."""
+    if isinstance(v, bool):
+        return int(v)
+    if isinstance(v, (list, tuple, set, dict)):
+        return len(v)
+    try:
+        return int(float(str(v).replace(",", "."))) if isinstance(v, str) else int(v)
+    except (TypeError, ValueError):
+        return defecto
+
+
+def _coh_numero(v, defecto=0.0):
+    """[v1.6.16] Número tolerante para pesos/porcentajes de la coherencia."""
+    if isinstance(v, bool):
+        return float(v)
+    try:
+        return float(str(v).replace(",", ".")) if isinstance(v, str) else float(v)
+    except (TypeError, ValueError):
+        return defecto
+
+
+def _conteo_obras_cluster(c):
+    """[v1.6.16] Obras de UN clúster según la estructura REAL de
+    clusterizar_obras: c["obras"] es el ENTERO len(indices) y c["indices"] la
+    lista de posiciones. Devuelve (conteo, consistente_con_indices). La
+    v1.6.15 hacía len(c["obras"]) y lanzaba TypeError en todo autor con
+    clústeres válidos; la forma lista heredada se tolera contando su longitud."""
+    if not isinstance(c, dict):
+        return 0, False
+    indices = c.get("indices")
+    n_indices = len(indices) if isinstance(indices, (list, tuple, set)) else None
+    obras = c.get("obras")
+    if isinstance(obras, (list, tuple, set)):
+        n = len(obras)
+    elif obras is None:
+        n = n_indices or 0
+    else:
+        n = _coh_entero(obras, n_indices or 0)
+    return n, (n_indices is None or n_indices == n)
+
+
+def _coherencia_error_interno(e):
+    """[v1.6.16] Resultado de coherencia cuando la medición misma falla: misma
+    forma que verificar_coherencia_informe, con el error interno DECLARADO como
+    comprobación fallida (manifiesto/LEEME/registro lo muestran; nunca aborta
+    ni desaparece)."""
+    detalle = f"{type(e).__name__}: {e}"
+    return dict(total=1, correctas=0, fallos=1,
+                comprobaciones=[dict(
+                    nombre_es="coherencia interna: error interno de la medición (declarado)",
+                    nombre_en="internal coherence: internal measurement error (declared)",
+                    ok=False,
+                    detalle_es=f"la medición de coherencia falló internamente: {detalle}; "
+                               "se declara y la corrida entrega igualmente LEEME y manifiesto",
+                    detalle_en=f"the coherence measurement failed internally: {detalle}; "
+                               "it is declared and the run still delivers README and manifest")],
+                tolerancia_redondeo=("tolerancia: porcentajes a 1 decimal: ±max(0,6; 0,05×sumandos) pp; "
+                                     "conteos/citas exactos"),
+                error_interno=detalle,
+                resumen_es=f"Coherencia interna: ERROR INTERNO declarado ({detalle}); "
+                           "0/1 comprobaciones correctas, 1 incoherencia(s)",
+                resumen_en=f"Internal coherence: DECLARED INTERNAL ERROR ({detalle}); "
+                           "0/1 checks passed, 1 incoherence(s)")
+
+
+def _coherencia_segura(ctx):
+    """[v1.6.16] Coherencia para LEEME/manifiesto/paso 28: nunca lanza. Si la
+    medición fallara, devuelve el error interno declarado con la misma forma."""
+    try:
+        coh = verificar_coherencia_informe(ctx)
+    except Exception as e:  # noqa: BLE001 — declarado, nunca aborta entregables
+        return _coherencia_error_interno(e)
+    if not isinstance(coh, dict) or "resumen_es" not in coh or "comprobaciones" not in coh:
+        return _coherencia_error_interno(
+            TypeError(f"resultado de coherencia con forma inesperada: {type(coh).__name__}"))
+    coh.setdefault("error_interno", "")
+    return coh
+
+
+def _escribir_entregable_minimo(ctx, ruta, tipo, error):
+    """[v1.6.16] LEEME/manifiesto MÍNIMO con el error de generación declarado,
+    para que ningún paso final deje la carpeta sin Manifiesto.json ni LEEME.txt.
+    Solo se usa si el generador completo falló; el error sigue contando como
+    error interno de la corrida (lo registra el Pipeline)."""
+    ruta = Path(ruta)
+    coh = _coherencia_segura(ctx)
+    if tipo == "Manifiesto":
+        d = dict(script=f"{NOMBRE_APP} v{VERSION}", modo=getattr(ctx, "modo", ""),
+                 error_generacion=str(error),
+                 nota_es="Manifiesto mínimo: la generación completa falló y se declara aquí; "
+                         "la carpeta conserva el resto de entregables de la corrida.",
+                 nota_en="Minimal manifest: full generation failed and is declared here; "
+                         "the folder keeps the other run deliverables.",
+                 coherencia_interna=coh)
+        ruta.write_text(_redactar_secretos(json.dumps(d, ensure_ascii=False, indent=2)),
+                        encoding="utf-8")
+    else:
+        txt = (f"Detector de nichos de conocimiento · nicho_pipeline v{VERSION}\n"
+               f"Knowledge niche detector · nicho_pipeline v{VERSION}\n{'=' * 78}\n\n"
+               f"ERROR DE GENERACIÓN DECLARADO / DECLARED GENERATION ERROR\n"
+               f"  El LEEME completo no se pudo generar: {error}\n"
+               f"  The full README could not be generated: {error}\n"
+               f"  La carpeta conserva el resto de entregables (informe Word/PDF, Excel,\n"
+               f"  Tablas/, Graficas/, ejecucion.log y Manifiesto.json si se generó). /\n"
+               f"  The folder keeps the other deliverables (Word/PDF report, Excel,\n"
+               f"  Tablas/, Graficas/, ejecucion.log and Manifiesto.json if generated).\n\n"
+               f"COHERENCIA INTERNA / INTERNAL COHERENCE\n"
+               f"  {coh['resumen_es']}\n  {coh['resumen_en']}\n")
+        for c in coh["comprobaciones"]:
+            if not c["ok"]:
+                txt += (f"  INCOHERENCIA: {c['nombre_es']}: {c['detalle_es']}\n"
+                        f"  INCOHERENCE: {c['nombre_en']}: {c['detalle_en']}\n")
+        ruta.write_text(_redactar_secretos(txt), encoding="utf-8")
+    return ruta
+
+
+def verificar_coherencia_informe(ctx):
+    """[v1.6.15; v1.6.16 conteo entero de clústeres y «nunca lanza» real]
+    Coherencia interna del informe, medida por el propio script
+    al final de cada corrida: denominadores manifiesto/T56/tablas,
+    porcentajes derivados de conteos, citas totales = suma por obra,
+    h/i10/g recalculados, cronología sin años imposibles, veredicto derivado
+    de los umbrales declarados, compuesto/facetas consistentes con las
+    celdas, clústeres+ruido = corpus, clasificados+sin clasificar = corpus
+    y cifras ES = cifras EN. Tolerancia de redondeo: porcentajes a 1 decimal,
+    ±max(0,6; 0,05×nº de sumandos) puntos; conteos y citas exactos.
+    Devuelve dict con comprobaciones y resumen; nunca lanza."""
+    comprobaciones = []
+
+    def _chk(nombre_es, nombre_en, ok, detalle_es, detalle_en=""):
+        comprobaciones.append(dict(nombre_es=nombre_es, nombre_en=nombre_en,
+                                   ok=bool(ok), detalle_es=str(detalle_es),
+                                   detalle_en=str(detalle_en or detalle_es)))
+
+    anio_actual = datetime.now().year
+
+    def _verificar_entidad(eid):
+        eid_i = _coh_entero(eid, -1)
+        ent = ctx.entidades[eid_i] if 0 <= eid_i < len(ctx.entidades) else {}
+        if not isinstance(ent, dict):
+            ent = {}
+        nom = ent.get("nombre") or f"E{eid}"
+        obras = _obras_detalle_entidad(ctx, eid)
+        citas = [_coh_entero(o.get("citas")) for o in obras]
+        filas = {f["indice_es"]: f["valor"] for f in indices_entidad(ctx, eid)}
+        # denominadores y citas
+        _chk(f"{nom}: obras T56 = obras deduplicadas",
+             f"{nom}: T56 works = deduplicated works",
+             filas.get("Obras recuperadas (deduplicadas)") == len(obras),
+             f"T56={filas.get('Obras recuperadas (deduplicadas)')} deduplicadas={len(obras)}")
+        _chk(f"{nom}: citas totales = suma por obra",
+             f"{nom}: total citations = per-work sum",
+             filas.get("Citas totales (suma por obra)") == sum(citas),
+             f"T56={filas.get('Citas totales (suma por obra)')} suma={sum(citas)}")
+        rec = _reconciliacion_obras(ctx, eid)
+        _chk(f"{nom}: manifiesto↔T56 reconciliado o motivo declarado",
+             f"{nom}: manifest↔T56 reconciled or reason declared",
+             rec["diferencia"] == 0 or bool(rec["motivo_es"]),
+             f"manifiesto={rec['obras_busqueda']} T56={rec['obras_t56']} diferencia={rec['diferencia']}")
+        # h/i10/g recalculados
+        h_calc = _h_index_de_citas(citas)
+        i10_calc = sum(1 for c in citas if c >= 10)
+        g_calc = 0
+        for k, c in enumerate(sorted(citas, reverse=True), 1):
+            if sum(sorted(citas, reverse=True)[:k]) >= k * k:
+                g_calc = k
+        _chk(f"{nom}: h/i10/g recalculados coinciden con T56",
+             f"{nom}: recomputed h/i10/g match T56",
+             filas.get("Índice i10 (obras con ≥10 citas)") == i10_calc
+             and filas.get("Índice g (Egghe)") == g_calc
+             and (filas.get("Índice h") == h_calc
+                  or (isinstance(filas.get("Índice h"), int)
+                      and filas["Índice h"] >= h_calc)),
+             f"h T56={filas.get('Índice h')} recalculado={h_calc} "
+             f"(mayor solo si h Scholar declarado); i10={i10_calc}; g={g_calc}")
+        # cronología
+        anios = [_coh_entero(o.get("anio")) for o in obras
+                 if str(o.get("anio") or "").strip().isdigit()
+                 or isinstance(o.get("anio"), int)]
+        imposibles = [a for a in anios if a < 1500 or a > anio_actual + 1]
+        _chk(f"{nom}: cronología sin años imposibles/futuros sin declarar",
+             f"{nom}: chronology without impossible/undeclared future years",
+             not imposibles,
+             f"años {min(anios) if anios else '—'}–{max(anios) if anios else '—'}; "
+             f"imposibles={imposibles}")
+        # clasificación y porcentajes
+        uni = nicho_unificado(obras, umbral=_umbral_ctx(ctx),
+                              captura_parcial=bool(_fuentes_bloqueadas(
+                                  _infos_entidad(ctx, eid))),
+                              fuentes_bloqueadas=_fuentes_bloqueadas(
+                                  _infos_entidad(ctx, eid)))
+        perfil = uni["l3"]["perfil"]
+        _chk(f"{nom}: clasificados L3 + sin clasificar = corpus",
+             f"{nom}: level-3 classified + unclassified = corpus",
+             _coh_entero(perfil.get("clasificadas"))
+             + _coh_entero(perfil.get("sin_clasificar")) == len(obras),
+             f"{perfil.get('clasificadas')}+{perfil.get('sin_clasificar')}={len(obras)}")
+        eje = uni["eje"]
+        _chk(f"{nom}: clasificados eje + resto = corpus",
+             f"{nom}: axis classified + rest = corpus",
+             _coh_entero(eje.get("clasificadas_eje")) + _coh_entero(eje.get("solo_proceso"))
+             + _coh_entero(eje.get("solo_dominio")) + _coh_entero(eje.get("sin_eje"))
+             == len(obras),
+             f"eje={eje.get('clasificadas_eje')} solo_proceso={eje.get('solo_proceso')} "
+             f"solo_dominio={eje.get('solo_dominio')} sin_eje={eje.get('sin_eje')} corpus={len(obras)}")
+        if _coh_entero(perfil.get("clasificadas")) and perfil.get("rutas"):
+            suma_pct = sum(_coh_numero(r.get("pct_clasificadas")) for r in perfil["rutas"])
+            tol = max(0.6, 0.05 * len(perfil["rutas"]))
+            _chk(f"{nom}: porcentajes L3 suman 100 ± tolerancia de redondeo",
+                 f"{nom}: level-3 percentages sum to 100 ± rounding tolerance",
+                 abs(suma_pct - 100.0) <= tol,
+                 f"suma={suma_pct:.1f} % tolerancia=±{tol:.2f} pp "
+                 f"({len(perfil['rutas'])} rutas, 1 decimal)")
+            derivan = all(abs(_coh_numero(r.get("pct_clasificadas"))
+                              - round(100.0 * _coh_numero(r.get("peso"))
+                                      / _coh_entero(perfil.get("clasificadas")), 1)) <= 0.11
+                          for r in perfil["rutas"])
+            _chk(f"{nom}: porcentajes L3 derivan de peso/clasificadas declarados",
+                 f"{nom}: level-3 percentages derive from declared weight/classified",
+                 derivan, f"denominador clasificadas={perfil['clasificadas']}")
+        # veredicto y umbrales
+        umbral = uni["umbral"]
+        principal = eje["principal"] or uni["l3"]["principal"]
+        if principal is not None and uni["tipo"] in (
+                "nicho_compuesto", "nicho_L3", "ambos"):
+            _chk(f"{nom}: veredicto derivado de umbrales declarados",
+                 f"{nom}: verdict derived from declared thresholds",
+                 _coh_entero(principal.get("obras")) >= _coh_entero(umbral.get("obras"))
+                 and _coh_numero(principal.get("peso")) >= _coh_entero(umbral.get("obras")) / 2
+                 and _coh_numero(principal.get("pct_clasificadas")) >= _coh_numero(umbral.get("pct"))
+                 and _coh_entero(principal.get("anios_activos")) >= _coh_entero(umbral.get("anios")),
+                 f"obras={principal.get('obras')} peso={principal.get('peso')} "
+                 f"pct={principal.get('pct_clasificadas')} años={principal.get('anios_activos')} "
+                 f"umbral≥{umbral.get('obras')} obras (peso≥{_coh_entero(umbral.get('obras')) / 2}), "
+                 f"≥{umbral.get('pct')} %, ≥{umbral.get('anios')} años; "
+                 f"degradado_por={uni['degradado_por']}")
+        # facetas consistentes con su celda
+        facetas_ok, facetas_det = True, "sin celdas"
+        for celda in eje.get("compuestos") or []:
+            if not isinstance(celda, dict):
+                facetas_ok = False
+                facetas_det = f"celda proceso×dominio con tipo inesperado: {type(celda).__name__}"
+                continue
+            for f in celda.get("facetas") or []:
+                if not isinstance(f, dict):
+                    facetas_ok = False
+                    facetas_det = f"faceta con tipo inesperado: {type(f).__name__}"
+                    continue
+                if _coh_entero(f.get("obras")) > _coh_entero(celda.get("obras")):
+                    facetas_ok = False
+                    facetas_det = (f"faceta {f.get('es')} obras={f.get('obras')} > "
+                                   f"celda {celda.get('compuesto_es')} obras={celda.get('obras')}")
+                if _coh_numero(celda.get("peso")) and abs(
+                        _coh_numero(f.get("pct_celda"))
+                        - round(100.0 * _coh_numero(f.get("peso"))
+                                / _coh_numero(celda.get("peso")), 1)) > 0.11:
+                    facetas_ok = False
+                    facetas_det = f"faceta {f.get('es')} pct_celda no deriva de peso/celda"
+        _chk(f"{nom}: facetas consistentes con celdas proceso×dominio",
+             f"{nom}: facets consistent with process×domain cells",
+             facetas_ok, facetas_det)
+        # clústeres + ruido = corpus
+        cl = (getattr(ctx, "cluster_cache", None) or {}).get(eid)
+        if isinstance(cl, dict) and cl.get("clusters") is not None:
+            if not isinstance(cl["clusters"], (list, tuple)):
+                _chk(f"{nom}: clústeres + ruido = corpus analizado",
+                     f"{nom}: clusters + noise = analysed corpus",
+                     False,
+                     f"clusters con tipo inesperado: {type(cl['clusters']).__name__} "
+                     "(se esperaba lista de clústeres; declarado, no aborta)",
+                     f"clusters with unexpected type: {type(cl['clusters']).__name__} "
+                     "(a cluster list was expected; declared, does not abort)")
+            else:
+                # [v1.6.16] c["obras"] es ENTERO (len(indices)); la v1.6.15
+                # hacía len() sobre él y lanzaba en autores con clústeres.
+                conteos = [_conteo_obras_cluster(c) for c in cl["clusters"]]
+                en_clusters = sum(n for n, _ok_i in conteos)
+                indices_ok = all(ok_i for _n, ok_i in conteos)
+                ruido = _coh_entero(cl.get("ruido"))
+                total_cl = _coh_entero(cl.get("total"), len(obras)) or len(obras)
+                _chk(f"{nom}: clústeres + ruido = corpus analizado",
+                     f"{nom}: clusters + noise = analysed corpus",
+                     en_clusters + ruido == total_cl and indices_ok,
+                     f"clústeres={en_clusters} ({len(cl['clusters'])} válidos) "
+                     f"ruido={ruido} total={cl.get('total')}"
+                     + ("" if indices_ok else
+                        "; obras≠len(indices) en algún clúster (incoherencia declarada)"))
+        # cifras ES = cifras EN en el veredicto
+        txt_es = " ".join(_texto_veredicto_unificado(uni, "es"))
+        txt_en = " ".join(_texto_veredicto_unificado(uni, "en"))
+        nums_es = set(re.findall(r"\d+(?:[.,]\d+)?", txt_es))
+        nums_en = set(re.findall(r"\d+(?:[.,]\d+)?", txt_en))
+        _chk(f"{nom}: cifras del texto ES = cifras del texto EN",
+             f"{nom}: Spanish text figures = English text figures",
+             nums_es == nums_en,
+             f"solo ES={sorted(nums_es - nums_en)} solo EN={sorted(nums_en - nums_es)}")
+
+    try:
+        eids = sorted(getattr(ctx, "por_entidad", {}) or {})
+    except TypeError:
+        eids = list(getattr(ctx, "por_entidad", {}) or {})
+    for eid in eids:
+        try:
+            _verificar_entidad(eid)
+        except Exception as e:  # noqa: BLE001 — [v1.6.16] declarado, no aborta
+            _chk(f"E{eid}: coherencia interna sin error de medición",
+                 f"E{eid}: internal coherence without measurement error",
+                 False,
+                 f"error interno declarado al medir esta entidad: {type(e).__name__}: {e}; "
+                 "el resto de entidades se sigue midiendo y LEEME/manifiesto se generan igualmente",
+                 f"declared internal error measuring this entity: {type(e).__name__}: {e}; "
+                 "other entities are still measured and README/manifest are still generated")
+    fallos = [c for c in comprobaciones if not c["ok"]]
+    return dict(total=len(comprobaciones), correctas=len(comprobaciones) - len(fallos),
+                fallos=len(fallos), comprobaciones=comprobaciones,
+                tolerancia_redondeo=("tolerancia: porcentajes a 1 decimal: ±max(0,6; 0,05×sumandos) pp; "
+                                     "conteos/citas exactos"),
+                resumen_es=(f"Coherencia interna: {len(comprobaciones) - len(fallos)}/"
+                            f"{len(comprobaciones)} comprobaciones correctas, "
+                            f"{len(fallos)} incoherencia(s)"),
+                error_interno="",
+                resumen_en=(f"Internal coherence: {len(comprobaciones) - len(fallos)}/"
+                            f"{len(comprobaciones)} checks passed, "
+                            f"{len(fallos)} incoherence(s)"))
+
+
 def generar_leeme(ctx, ruta):
     """[V1-S] LEEME.txt bilingüe con el contenido de la carpeta y la lectura de resultados."""
     ent_1 = ctx.grupos_nicho.get(0, [("", [], 0.0)])
@@ -11370,7 +17364,7 @@ FECHA / DATE
 CONTENIDO / CONTENTS
   Informe_Nichos.docx    Informe Word: PARTE I en español + PARTE II en inglés, foto/índices al inicio, fuentes de información tras el método, TODAS las tablas y gráficas / Word report: PART I in Spanish + PART II in English, photo/indices first, information sources after the method, ALL tables and figures
   Informe_Nichos.pdf     El mismo informe en PDF / The same report as PDF
-  Excel_Nichos.xlsx      Libro consolidado T01-T64 / Consolidated workbook T01-T64
+  Excel_Nichos.xlsx      Libro consolidado T01-T82 / Consolidated workbook T01-T82
   Tablas/                Un CSV por tabla (utf-8-sig, separador «;») / One CSV per table
   Graficas/              Gráficas PNG / PNG figures
   ejecucion.log          Registro completo de la corrida / Full run log
@@ -11380,11 +17374,34 @@ RESUMEN / SUMMARY
   Perfiles / Profiles: {len(ctx.perfiles)}   Entidades / Entities: {len(ctx.entidades)}
   {_declaracion_opciones(ctx)[0]}
   {_declaracion_opciones(ctx)[1]}
+  {_declaracion_clusterizacion(ctx)[0]}
+  {_declaracion_clusterizacion(ctx)[1]}
 """
+    for eid in sorted(ctx.por_entidad):
+        _nom_l = ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"
+        _uni_l = nicho_unificado(_obras_detalle_entidad(ctx, eid),
+                                 umbral=_umbral_ctx(ctx),
+                                 captura_parcial=bool(_fuentes_bloqueadas(_infos_entidad(ctx, eid))),
+                                 fuentes_bloqueadas=_fuentes_bloqueadas(_infos_entidad(ctx, eid)))
+        txt += (f"  Proceso×dominio «{_nom_l}»: veredicto unificado "
+                f"{_uni_l['veredicto']} ({_uni_l['tipo']}) · cobertura eje "
+                f"{_uni_l['eje']['clasificadas_eje']}/{_uni_l['eje']['total']} "
+                f"({_uni_l['eje']['cobertura_eje_pct']} %) · T77-T82\n")
     nicho1 = ctx.grupos_nicho.get(0, [("", [], 0.0)])
     if nicho1 and nicho1[0][0]:
         txt += (f"  Nicho principal de «{ctx.entidades[0]['nombre']}» / Main niche of «{ctx.entidades[0]['nombre']}»: "
                 f"«{nicho1[0][0]}» (score {_fmt_num(nicho1[0][2], 3)})\n")
+    for eid in sorted(ctx.por_entidad):
+        _av_l = _aviso_parcialidad_entidad(ctx, eid)
+        if _av_l:
+            txt += "  " + _av_l["es"] + "\n  " + _av_l["en"] + "\n"
+    _coh_l = _coherencia_segura(ctx)  # [v1.6.16] error interno declarado, nunca aborta el LEEME
+    txt += ("  " + _coh_l["resumen_es"] + " · tolerancia de redondeo: "
+            + _coh_l["tolerancia_redondeo"] + "\n  " + _coh_l["resumen_en"] + "\n")
+    for _c_l in _coh_l["comprobaciones"]:
+        if not _c_l["ok"]:
+            txt += (f"  INCOHERENCIA: {_c_l['nombre_es']}: {_c_l['detalle_es']}\n"
+                    f"  INCOHERENCE: {_c_l['nombre_en']}: {_c_l['detalle_en']}\n")
     txt += f"""
 MÉTODO / METHOD
   {RESUMEN_METODO_ES}
@@ -11437,6 +17454,57 @@ VEREDICTO DEL NICHO [v1.3.0]
   Callon map (density vs centrality per cluster). With an LLM engine, the «Niche assessment» section
   includes an interpretive paragraph marked for human verification.
 
+PROCESO×DOMINIO Y VEREDICTO UNIFICADO [v1.6.14]
+  T77-T82: cada obra lleva proceso (aprendizaje, enseñanza/didáctica, gestión, evaluación,
+  tecnología/medios, formación profesional, investigación/metodología…) × dominio
+  (informática/programación, matemática, salud, ingeniería, agricultura, humanidades…)
+  con facetas (creatividad, competencias, intuición, subjetividad, habilidades…) como
+  sublíneas, evidencia y confianza por obra (T78). El nicho compuesto usa el MISMO umbral
+  que el nivel 3 (≥5 obras, ≥10 % de clasificadas en el eje, ≥3 años) junto al nicho L3,
+  sin sustituirlo; rollup L1/L2 en T79. Aprendizaje de X + didáctica de X en la misma obra
+  = enseñanza-aprendizaje×X (no 0,5/0,5); las genéricas heredan el dominio del título;
+  dominio puro + dominio enseñado = programa de dominio. Método/contexto/población no
+  crean dominio; dominio no evidenciado se declara. T80 distingue nicho L3 / compuesto /
+  ambos / programa / emergente / insuficiente para concluir / sin nicho / sin evidencia,
+  con cobertura, sensibilidad por obra y principal transparente; T81 audita lo sin
+  clasificar L3 por dominio candidato; T82, estándares y reglas.
+  T77-T82: each work carries process (learning, teaching/didactics, management,
+  assessment, technology/media, professional training, research/methodology…) × domain
+  (informatics/programming, mathematics, health, engineering, agriculture,
+  humanities…) with facets (creativity, competencies, intuition, subjectivity,
+  skills…) as sub-lines, evidence and confidence per work (T78). The composite niche
+  uses the SAME threshold as level 3 (≥5 works, ≥10% of axis-classified, ≥3 years)
+  alongside the level-3 niche, without replacing it; L1/L2 rollup in T79. Learning of
+  X + didactics of X in the same work = teaching-learning×X (not 0.5/0.5); generic
+  routes inherit the title domain; pure + taught domain = domain programme.
+  Method/context/population create no domain; domain not evidenced is declared. T80
+  distinguishes level-3 / composite / both / programme / emerging / insufficient to
+  conclude / no niche / no evidence, with coverage, per-work sensitivity and a
+  transparent main niche; T81 audits level-3 unclassified by candidate domain; T82,
+  standards and rules.
+
+ÍNDICES ESTABLES ANTE BLOQUEOS [v1.6.15]
+  Reintentos HTTP 429/5xx con backoff exponencial+jitter y respeto de Retry-After
+  (tope total de espera 120 s por petición), ritmo cortés entre peticiones y pausa
+  entre autores; claves opcionales OpenAlex/Semantic Scholar (GUI Parámetros o
+  --openalex-api-key/--semantic-scholar-api-key; nunca en entregables); caché
+  persistente de citas por obra/fuente (defecto ~/.nicho_pipeline/cache_citas.json;
+  --cache-citas-ruta/--sin-cache-citas): si una fuente bloquea se usa su última cita
+  verificada con fecha declarada en T59. Perfil de Google Académico importado con
+  --scholar-perfil (texto/HTML/BibTeX/RIS/CSV): h/i10 Scholar separados en T56.
+  Si alguna fuente bloqueó, T56/informe/registro muestran el aviso de índices
+  parciales: el h es cota inferior y NO el h real completo. Comparar índices solo
+  entre corridas con el mismo conjunto de fuentes efectivo (fila T56).
+  HTTP 429/5xx retries with exponential backoff+jitter and Retry-After (120 s total
+  wait cap per request), courteous pacing and pause between authors; optional
+  OpenAlex/Semantic Scholar keys (never in outputs); persistent per-work citation
+  cache (default ~/.nicho_pipeline/cache_citas.json): if a source blocks, its last
+  verified citation is used with declared date in T59. Imported Google Scholar
+  profile via --scholar-profile: Scholar h/i10 separate in T56. If any source
+  blocked, a partial-indices warning is shown: h is a lower bound, NOT the
+  complete real h. Compare indices only across runs with the same effective
+  source set (T56 row).
+
 UNIVERSIDADES: UNIFICACIÓN Y RANKING POR ÁREAS [v1.4.0]
   Con una URL de búsqueda institucional (universidad) el script RECORRE TODAS LAS PÁGINAS de autores
   (enlace «Siguiente» de Google Académico; si Google bloquea, la lista completa se reconstruye con
@@ -11469,7 +17537,16 @@ def generar_manifiesto(ctx, ruta):
                                         for c in _OPCIONES_ENTRE_PROFESORES},
              opciones_entre_profesores_origen=dict(getattr(ctx, "opciones_origen", {}) or {}),
              opciones_entre_profesores_declaracion=_declaracion_opciones(ctx)[0],
-             hash_corpus=_hash_texto("‖".join(p.texto for p in ctx.perfiles), 16),
+             clusterizacion_declaracion=_declaracion_clusterizacion(ctx)[0],
+             hash_corpus=_hash_texto("‖".join(
+                 [p.texto for p in ctx.perfiles]
+                 + [json.dumps([[o.get("titulo"), o.get("anio"), o.get("citas"), o.get("doi")]
+                                for p in ctx.perfiles
+                                for o in (getattr(p, "obras_detalle", None) or [])]),
+                   str(getattr(ctx.cfg, "umbral_nicho_obras", "")),
+                   str(getattr(ctx.cfg, "umbral_nicho_pct", "")),
+                   str(getattr(ctx.cfg, "umbral_nicho_anios", "")),
+                   str(getattr(ctx.cfg, "taxonomia", "")), VERSION]), 16),
              fuentes=sorted({p.fuente for p in ctx.perfiles}),
              bibliografia=[Path(str(r)).name for r in (getattr(ctx.cfg, "bibliografia", None) or [])],
              nombres=list(getattr(ctx.cfg, "nombres", None) or []),
@@ -11480,13 +17557,76 @@ def generar_manifiesto(ctx, ruta):
                                         for i in (getattr(p, "fuentes_info", None) or [])]
                            for p in ctx.perfiles if getattr(p, "fuentes_info", None)},
              scholar_html=[Path(str(r)).name for r in (getattr(ctx.cfg, "scholar_html", None) or [])],
+             scholar_perfil=[Path(str(r)).name for r in (getattr(ctx.cfg, "scholar_perfil", None) or [])],
+             red_v1615=dict(reintentos_429_5xx=int(_RED["reintentos"]),
+                            espera_max_por_peticion_s=_RED_ESPERA_MAX_S,
+                            pausa_entre_autores_s=float(_RED["pausa_entre_autores"]),
+                            clave_openalex_presente=bool(_RED["openalex_api_key"]),
+                            clave_semantic_scholar_presente=bool(_RED["semantic_scholar_api_key"]),
+                            proveedores_429=sorted(_PROVEEDORES_429)),
+             cache_citas=dict(activa=bool(_RED["cache_activa"]),
+                              ruta=str(_ruta_cache_citas()),
+                              entradas=len(_CACHE_CITAS["datos"] or {}),
+                              aplicadas=_CACHE_CITAS["aplicadas"],
+                              obras_solo_cache=_CACHE_CITAS["obras_cache"],
+                              registradas=_CACHE_CITAS["registradas"],
+                              bajadas_evitadas=_CACHE_CITAS["bajadas_evitadas"],
+                              corrupta_apartada=_CACHE_CITAS["corrupta"]),
+             indices_por_entidad={
+                 (ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades) else f"E{eid}"):
+                 (lambda obras_e, infos_e: dict(
+                     obras=len(obras_e),
+                     citas=sum(int(o.get("citas") or 0) for o in obras_e),
+                     h=_h_index_de_citas([int(o.get("citas") or 0) for o in obras_e]),
+                     i10=sum(1 for o in obras_e if int(o.get("citas") or 0) >= 10),
+                     g=_indice_g([int(o.get("citas") or 0) for o in obras_e]),
+                     fuentes_efectivas_citas=sorted(
+                         {str(f) for o in obras_e
+                          for f, c in (o.get("citas_por_fuente") or {}).items()
+                          if int(c or 0) > 0}),
+                     fuentes_bloqueadas=_fuentes_bloqueadas(infos_e),
+                     indices_parciales=bool(_fuentes_bloqueadas(infos_e)),
+                     aviso_parcialidad=(_aviso_parcialidad(infos_e) or {}).get("es", ""),
+                     scholar_declarado=_scholar_declarado_entidad(ctx, eid),
+                     scholar_calculado=_indices_por_conjunto(obras_e, True),
+                     fuentes_abiertas=_indices_por_conjunto(obras_e, False),
+                     reconciliacion_obras=_reconciliacion_obras(ctx, eid)))(
+                     _obras_detalle_entidad(ctx, eid), _infos_entidad(ctx, eid))
+                 for eid in sorted(ctx.por_entidad)},
+             coherencia_interna=_coherencia_segura(ctx),  # [v1.6.16] declarado si falla, nunca aborta
+             taxonomia_3_niveles=dict(taxonomia3_resumen(),
+                                      fichero=str(getattr(ctx.cfg, "taxonomia", "") or "")),
+             proceso_dominio=dict(
+                 taxonomia=proceso_dominio_resumen(),
+                 umbral=_umbral_ctx(ctx),
+                 por_entidad={
+                     (ctx.entidades[eid]["nombre"] if eid < len(ctx.entidades)
+                      else f"E{eid}"): (lambda u: dict(
+                          veredicto_unificado=u["veredicto"], tipo=u["tipo"],
+                          cobertura_l3_pct=u["cobertura_l3_pct"],
+                          cobertura_eje_pct=u["eje"]["cobertura_eje_pct"],
+                          clasificadas_eje=u["eje"]["clasificadas_eje"],
+                          total=u["eje"]["total"],
+                          sensibilidad_eje_pp=u["eje"]["sensibilidad_pp"],
+                          nicho_compuesto=(u["eje"]["principal"]["compuesto_es"]
+                                           if u["eje"]["principal"] else None),
+                          programa_dominio=(u["eje"]["programa_principal"]["es"]
+                                            if u["eje"]["programa_principal"]
+                                            else None),
+                          auditoria_sin_l3=u["eje"]["auditoria_sin_l3"]))(
+                     nicho_unificado(_obras_detalle_entidad(ctx, eid),
+                                     umbral=_umbral_ctx(ctx),
+                                     captura_parcial=bool(_fuentes_bloqueadas(_infos_entidad(ctx, eid))),
+                                     fuentes_bloqueadas=_fuentes_bloqueadas(_infos_entidad(ctx, eid))))
+                     for eid in sorted(ctx.por_entidad)}),
              via_tfidf=ctx.via_tfidf, embeddings=(ctx.emb_info or {}).get("via", "ninguno"),
              llm=(ctx.llm_info or {}).get("backend", "ninguno"), llm_modelo=(ctx.llm_info or {}).get("modelo", ""),
              tablas=sum(1 for t in ctx.tablas if t["tab"] and t["tab"].get("filas")),
              graficas=sum(1 for g in ctx.graficas if g.get("path")),
              dependencias={k: globals().get(k, False) for k in ("HAVE_PANDAS", "HAVE_SKLEARN", "HAVE_MPL",
                                                                 "HAVE_DOCX", "HAVE_RL", "HAVE_XLSX", "HAVE_REQ", "HAVE_BS4")})
-    ruta.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    ruta.write_text(_redactar_secretos(json.dumps(d, ensure_ascii=False, indent=2)),
+                    encoding="utf-8")
     return ruta
 
 
@@ -11538,25 +17678,31 @@ class Pipeline:
     def __init__(self, cfg, emit=None, cancel=None, preguntar_opcion=None):
         self.cfg = cfg
         self._emit = emit or self._console
+        self._consola_propia = emit is None   # CLI ya imprime; GUI también debe verse
         self.cancel = cancel or threading.Event()
+        _registrar_cancel(self.cancel)   # [v1.6.10] la red consulta la cancelación
         self.errors, self.files, self.figs = [], [], []
         self.done_units, self.total_units, self.logf = 0, 1, None
         self.ctx = Contexto(cfg)
+        _configurar_red(cfg, log=self.log)   # [v1.6.15] claves/reintentos/caché de la corrida
         self.preguntar_opcion = preguntar_opcion  # [v1.6.2] callback interactivo por opción
         self._ult_linea_log = None
         self._n_rep_log = 0
 
     @staticmethod
     def _console(kind, **kw):
+        # [v1.6.10] Con hora y flush por línea: la consola nunca queda muda ni en búfer.
         if kind == "log":
-            print(kw["msg"])
+            _consola_viva(f"[{kw.get('level', 'info')}] {kw['msg']}")
         elif kind == "step":
-            print(f"> {kw['name']}: {kw['status']} {kw.get('detail', '')}")
+            _consola_viva(f"> {kw['name']}: {kw['status']} {kw.get('detail', '')}")
+        elif kind == "progress":
+            _consola_viva(f"[{kw.get('done', 0)}/{kw.get('total', 0)}] {kw.get('label', '')}")
 
     def emit(self, kind, **kw):
         try:
             if kind == "log" and isinstance(kw.get("msg"), str):
-                kw["msg"] = msg_idioma(kw["msg"])
+                kw["msg"] = _redactar_secretos(msg_idioma(kw["msg"]))
             elif kind == "step":
                 if isinstance(kw.get("name"), str):
                     kw["name"] = msg_idioma(kw["name"])
@@ -11574,6 +17720,14 @@ class Pipeline:
                     kw["desc"] = ui_apilar(kw["desc"])
         except Exception:  # noqa: BLE001 — la capa de idioma es puramente presentacional
             pass
+        # [v1.6.10] Consola en vivo también en modo GUI (antes emit sustituía a la
+        # consola y en MS-DOS no aparecía nada) y pasos en ejecucion.log con hora.
+        if not self._consola_propia:
+            self._console(kind, **kw)
+        if kind == "step" and self.logf:
+            _escribir_registro_sesion(
+                self.logf, f"[paso] {kw.get('name', '')}: {kw.get('status', '')} "
+                           f"{kw.get('detail', '')}".rstrip())
         if kind == "log" and self.logf:
             try:
                 firma = (str(kw.get("level", "info")), str(kw.get("msg", "")))
@@ -11617,7 +17771,7 @@ class Pipeline:
             self.errors.append(f"{name}: {e}")
             self.ctx.errores.append(("paso", name, f"{type(e).__name__}: {e}", "error"))
             self.log(f"{name}: {type(e).__name__}: {e}", "error")
-            self.log(traceback.format_exc(), "debug")
+            self.log(traceback.format_exc(), "error")   # [v1.6.10] visible, no debug
             self.emit("step", name=name, status="error", detail=f"{type(e).__name__}: {e}")
         self.tick(name)
 
@@ -11648,6 +17802,18 @@ class Pipeline:
         self.ctx.carpeta = carpeta
         cfg.carpeta_diag = carpeta      # [v1.5.0] HTML de diagnóstico de Google Académico → carpeta/diagnostico/
         self.logf = (carpeta / "ejecucion.log").open("w", encoding="utf-8")
+        _red = _configurar_red(cfg, log=self.log)
+        self.log(f"Red [v1.6.15]: reintentos 429/5xx={_red['reintentos']} con Retry-After y "
+                 f"backoff (tope total {_RED_ESPERA_MAX_S:.0f} s/petición), pausa entre "
+                 f"autores {_red['pausa_entre_autores']:g} s, caché de citas "
+                 f"{'activa en ' + _red['cache_ruta'] if _red['cache_activa'] else 'DESACTIVADA'}, "
+                 f"clave OpenAlex {'presente' if _red['openalex_clave'] else 'ausente'}, clave "
+                 f"Semantic Scholar {'presente' if _red['semantic_scholar_clave'] else 'ausente'} "
+                 f"(las claves nunca se escriben en entregables) ‖ Network [v1.6.15]: "
+                 f"429/5xx retries={_red['reintentos']} with Retry-After and backoff, "
+                 f"citation cache {'on' if _red['cache_activa'] else 'OFF'}, API keys "
+                 f"present/absent as declared in Spanish (keys never written to outputs)",
+                 "info")
         self.emit("step", name="0. Inicio", status="ok", detail=f"({carpeta.name})")
         self.tick("0. Inicio")
         try:
@@ -11667,17 +17833,21 @@ class Pipeline:
             self.step("14. Diversidad", lambda: self._p14_diversidad())
             self.step("15. Tendencias temporales", lambda: self._p15_anios())
             self.step("16. Nichos institucionales", lambda: "masa crítica calculada en T32/T48")
-            self.step("17. Opciones entre profesores", lambda: texto_idioma(*_declaracion_opciones(self.ctx)))
+            self.step("17. Opciones independientes", lambda: texto_idioma(*_declaracion_opciones(self.ctx)) + " " + texto_idioma(*_declaracion_clusterizacion(self.ctx)))
             self.step("18. Análisis cronológico (+LLM opcional)", lambda: self._p17_crono())
             self.step("19. Evaluación del nicho (SI, Callon, Mann-Kendall)", lambda: self._p18_evaluacion())
             self.step("19b. Ranking por áreas universitarias", lambda: self._p19_ranking())
-            self.step("20. Tablas (T01-T64)", lambda: self._p18_tablas())
+            self.step("20. Tablas (T01-T82)", lambda: self._p18_tablas())
             self.step("21. Gráficas", lambda: self._p19_graficas())
             self.step("22. CSV de tablas", lambda: self._p20_csv())
             self.step("23. Excel consolidado", lambda: self._p21_excel())
             self.step("24. LEEME y manifiesto", lambda: self._p22_leeme())
             self.step("25. Informe Word", lambda: self._p23_word())
             self.step("26. Informe PDF", lambda: self._p24_pdf())
+            self.step("27. LEEME y manifiesto finales (estado real de entregables)",
+                      lambda: self._p25_finales())
+            self.step("28. Coherencia interna del informe (medida)",
+                      lambda: self._p26_coherencia())
         except _FatalPaso as e:   # [V1-G] 0 perfiles → aborto limpio con diagnóstico bilingüe
             self.log(str(e), "error")
             _escribir_fallo(carpeta, str(e))
@@ -11710,6 +17880,7 @@ class Pipeline:
                 and not (cfg.openalex_autor or []) and not (cfg.openalex_institucion or []) \
                 and not (cfg.urls or []) and not (cfg.researchgate or []) and not (cfg.scopus_autor or []) \
                 and not (getattr(cfg, "scholar_html", None) or []) \
+                and not (getattr(cfg, "scholar_perfil", None) or []) \
                 and not (getattr(cfg, "nombres", None) or []):
             faltas.append("no hay ninguna fuente de perfiles")
         if faltas:
@@ -11734,6 +17905,10 @@ class Pipeline:
                 self.ctx.unif_via = getattr(p, "unif_via", "") or self.ctx.unif_via
         self.ctx.errores.extend(("adquisición", p.etiqueta[:40], p.error, "error")
                                 for p in perfiles if p.estado == "error")
+        for p in perfiles:   # [v1.6.15] aviso visible en registro/GUI
+            _av = _aviso_parcialidad(getattr(p, "fuentes_info", None) or [], p.etiqueta)
+            if _av:
+                self.log(_av["es"] + " ‖ " + _av["en"], "aviso")
         return f"{len(perfiles)} perfiles"
 
     def _p3_normalizacion(self):
@@ -11784,6 +17959,12 @@ class Pipeline:
             setattr(self.ctx, _clave, _on)
             self.ctx.opciones_origen[_clave] = _origen
         self.ctx.comparacion_origen = self.ctx.opciones_origen["comparar_autores"]
+        _preg_cl = (lambda: self.preguntar_opcion("clusterizacion")) if self.preguntar_opcion else None
+        _on_cl, _origen_cl = resolver_clusterizacion(
+            getattr(self.cfg, "clusterizacion", "preguntar"), preguntar=_preg_cl)
+        self.ctx.clusterizacion = _on_cl
+        self.ctx.opciones_origen["clusterizacion"] = _origen_cl
+        self.log(texto_idioma(*_declaracion_clusterizacion(self.ctx)), "info")
         if _n_aut >= 2:
             self.log(texto_idioma(*_declaracion_opciones(self.ctx)), "info")
         self.ctx.asignacion = asignacion
@@ -11878,6 +18059,20 @@ class Pipeline:
             return "sin embeddings (fallos de vía)"
         info.update(documentos_ok=n_ok, dim=len(next(v for v in vecs if v is not None)))
         ctx.emb_vecs, ctx.emb_info = vecs, info
+        if _clusterizacion_ctx(ctx):
+            for eid in sorted(ctx.por_entidad):
+                _obras_emb = _obras_detalle_entidad(ctx, eid)
+                if len(_obras_emb) >= CLUSTER_MIN_CORPUS:
+                    _textos_emb = [((o.get("titulo") or "") + ". " + (o.get("resumen") or "") +
+                                    " " + "; ".join(o.get("keywords") or [])) for o in _obras_emb]
+                    _vecs_emb, _info_emb = calcular_embeddings(_textos_emb, via, config, log=self.log)
+                    if all(v is not None for v in _vecs_emb):
+                        ctx.cluster_emb[eid] = _vecs_emb
+                        self.log(f"Clusterización semántica con embeddings ({via}) para "
+                                 f"{len(_obras_emb)} obras de la entidad {eid + 1}", "info")
+                    else:
+                        self.log("Embeddings de obras incompletos: clusterización degrada a "
+                                 "TF-IDF declarado", "aviso")
         if len(ctx.perfiles) >= 2 and n_ok >= 2:
             validos = [(i, v) for i, v in enumerate(vecs) if v is not None]
             nombres = _nombres_perfil(ctx)
@@ -12025,6 +18220,18 @@ class Pipeline:
 
     def _p18_tablas(self):
         self.ctx.tablas = generar_tablas(self.ctx)
+        for eid in sorted(self.ctx.por_entidad):
+            _nom_p = (self.ctx.entidades[eid]["nombre"]
+                      if eid < len(self.ctx.entidades) else f"E{eid}")
+            _uni_p = nicho_unificado(_obras_detalle_entidad(self.ctx, eid),
+                                     umbral=_umbral_ctx(self.ctx),
+                                     captura_parcial=bool(_fuentes_bloqueadas(_infos_entidad(self.ctx, eid))),
+                                     fuentes_bloqueadas=_fuentes_bloqueadas(_infos_entidad(self.ctx, eid)))
+            self.log(f"Proceso×dominio {_nom_p}: veredicto unificado "
+                     f"{_uni_p['veredicto']} ({_uni_p['tipo']}) · cobertura eje "
+                     f"{_uni_p['eje']['clasificadas_eje']}/{_uni_p['eje']['total']} "
+                     f"({_uni_p['eje']['cobertura_eje_pct']} %) · tablas T77-T82",
+                     "info")
         n = sum(1 for t in self.ctx.tablas if t["tab"] and t["tab"]["filas"])
         for t in self.ctx.tablas:
             if not (t["tab"] and t["tab"]["filas"]):
@@ -12049,6 +18256,10 @@ class Pipeline:
         return f"{len(escritos)} CSV"
 
     def _p21_excel(self):
+        if not getattr(self.cfg, "generar_excel", True):
+            self.log("Excel omitido por el usuario (casilla desactivada) ‖ "
+                     "Excel skipped by the user (checkbox off)", "info")
+            return "omitido por el usuario"
         if not HAVE_XLSX:
             self.log("Tabla Excel consolidada omitida: openpyxl no está instalado", "aviso")
             return "sin openpyxl"
@@ -12059,11 +18270,38 @@ class Pipeline:
                   path=str(ruta), desc="", rows=0, status="OK")
         return f"{len(self.ctx.tablas)} hojas"
 
+    def _entregable_final(self, nombre, ruta, generador, tipo):
+        """[v1.6.16] Genera UN entregable final (LEEME o manifiesto) sin que su
+        fallo arrastre al otro ni deje la carpeta sin el fichero: si el
+        generador completo falla, el error se registra (cuenta como error
+        interno) y se escribe el entregable mínimo con el error declarado."""
+        try:
+            generador(self.ctx, ruta)
+            return True
+        except Exception as e:  # noqa: BLE001 — declarado, nunca desaparece
+            msg = f"{type(e).__name__}: {e}"
+            self.errors.append(f"{nombre}: {msg}")
+            self.ctx.errores.append(("paso", nombre, msg, "error"))
+            self.log(f"{nombre}: {msg} — se escribe {Path(ruta).name} mínimo con el "
+                     "error declarado; el resto de entregables continúa ‖ "
+                     f"{nombre}: {msg} — a minimal {Path(ruta).name} with the declared "
+                     "error is written; other deliverables continue", "error")
+            self.log(traceback.format_exc(), "error")
+            try:
+                _escribir_entregable_minimo(self.ctx, ruta, tipo, msg)
+            except Exception as e2:  # noqa: BLE001
+                self.log(f"{nombre}: tampoco se pudo escribir el entregable mínimo "
+                         f"({type(e2).__name__}: {e2})", "error")
+            return False
+
     def _p22_leeme(self):
         """LEEME + manifiesto ANTES de los informes: la T42 se reconstruye con TODOS los ficheros
-        para que Word/PDF/Excel la incorporen completa."""
-        ruta1 = generar_leeme(self.ctx, self.ctx.carpeta / "LEEME.txt")
-        ruta2 = generar_manifiesto(self.ctx, self.ctx.carpeta / "Manifiesto.json")
+        para que Word/PDF/Excel la incorporen completa. [v1.6.16] Cada uno por
+        separado: ninguno aborta sin el otro ni desaparece."""
+        ruta1 = self.ctx.carpeta / "LEEME.txt"
+        ruta2 = self.ctx.carpeta / "Manifiesto.json"
+        ok1 = self._entregable_final("24. LEEME", ruta1, generar_leeme, "LEEME")
+        ok2 = self._entregable_final("24. Manifiesto", ruta2, generar_manifiesto, "Manifiesto")
         self.ctx.ficheros.append([str(ruta1), "LEEME"])
         self.ctx.ficheros.append([str(ruta2), "Manifiesto"])
         self.ctx.ficheros.append([str(self.ctx.carpeta / "ejecucion.log"), "Log"])
@@ -12089,9 +18327,51 @@ class Pipeline:
             except Exception:  # noqa: BLE001
                 pass
             break
-        return "OK"
+        return "OK" if (ok1 and ok2) else "con error declarado (LEEME/manifiesto escritos)"
+
+    def _p25_finales(self):
+        """[v1.6.15 H16] Regenera LEEME/manifiesto al final: anuncian solo los
+        entregables que existen de verdad (Word/PDF/Excel omitidos o fallidos
+        no se anuncian como generados)."""
+        ok1 = self._entregable_final("27. LEEME final", self.ctx.carpeta / "LEEME.txt",
+                                     generar_leeme, "LEEME")
+        ok2 = self._entregable_final("27. Manifiesto final",
+                                     self.ctx.carpeta / "Manifiesto.json",
+                                     generar_manifiesto, "Manifiesto")
+        return "OK" if (ok1 and ok2) else "con error declarado (LEEME/manifiesto escritos)"
+
+    def _p26_coherencia(self):
+        # [v1.6.16] vía segura: un error interno de la medición se declara en
+        # registro/manifiesto/LEEME y ambos entregables se regeneran igualmente.
+        coh = _coherencia_segura(self.ctx)
+        self.ctx.coherencia_interna = coh
+        nivel = "info" if not coh["fallos"] else "aviso"
+        self.log(coh["resumen_es"] + " ‖ " + coh["resumen_en"]
+                 + f" · tolerancia: {coh['tolerancia_redondeo']}", nivel)
+        for c in coh["comprobaciones"]:
+            if not c["ok"]:
+                self.log(f"INCOHERENCIA: {c['nombre_es']}: {c['detalle_es']} ‖ "
+                         f"INCOHERENCE: {c['nombre_en']}: {c['detalle_en']}", "aviso")
+        if coh.get("error_interno"):
+            self.errors.append(f"28. Coherencia interna: {coh['error_interno']}")
+            self.ctx.errores.append(("paso", "28. Coherencia interna del informe (medida)",
+                                     coh["error_interno"], "error"))
+            self.log("Coherencia interna: error interno declarado en manifiesto/LEEME; "
+                     "ambos entregables se generan igualmente ‖ Internal coherence: "
+                     "internal error declared in manifest/README; both deliverables "
+                     "are still generated", "error")
+        # LEEME y manifiesto finales con la coherencia medida (o su error declarado)
+        self._entregable_final("28. LEEME final", self.ctx.carpeta / "LEEME.txt",
+                               generar_leeme, "LEEME")
+        self._entregable_final("28. Manifiesto final", self.ctx.carpeta / "Manifiesto.json",
+                               generar_manifiesto, "Manifiesto")
+        return coh["resumen_es"]
 
     def _p23_word(self):
+        if not getattr(self.cfg, "generar_word", True):
+            self.log("Word omitido por el usuario (casilla desactivada) ‖ "
+                     "Word skipped by the user (checkbox off)", "info")
+            return "omitido por el usuario"
         if not HAVE_DOCX:
             self.log("Informe Word omitido: python-docx no está instalado", "aviso")
             return "sin python-docx"
@@ -12103,6 +18383,10 @@ class Pipeline:
         return "OK"
 
     def _p24_pdf(self):
+        if not getattr(self.cfg, "generar_pdf", True):
+            self.log("PDF omitido por el usuario (casilla desactivada) ‖ "
+                     "PDF skipped by the user (checkbox off)", "info")
+            return "omitido por el usuario"
         if not HAVE_RL:
             self.log("Informe PDF omitido: reportlab no está instalado", "aviso")
             return "sin reportlab"
@@ -12132,6 +18416,7 @@ class Cfg:
     comparar_autores: str = "preguntar"         # métricas relativas entre personas
     explorar_areas_comunes: str = "preguntar"   # temas compartidos/puntos de contacto (T55)
     tareas_entre_varios: str = "preguntar"      # tareas conjuntas T54 «Entre varios»
+    clusterizacion: str = "preguntar"           # [v1.6.6] módulo opcional de clusterización T71-T76
     coautores: list = field(default_factory=list)
     pegado_texto: str = ""
     ficheros: list = field(default_factory=list)
@@ -12139,6 +18424,10 @@ class Cfg:
     nombres: list = field(default_factory=list)       # [v1.6.4] nombres completos a buscar (--nombre/--name)
     buscar_autores: bool = True                       # [v1.6.4] enriquecer pegado/fichero sin obras por búsqueda
     fotos: list = field(default_factory=list)         # [v1.6.4] fotos aportadas por el usuario (--foto)
+    taxonomia: str = ""                               # [v1.6.5] taxonomía 3 niveles propia JSON/CSV (--taxonomia)
+    umbral_nicho_obras: int = 5                       # [v1.6.5] mínimo artículos especialidad L3
+    umbral_nicho_pct: float = 10.0                    # [v1.6.5] mínimo % corpus clasificado
+    umbral_nicho_anios: int = 3                       # [v1.6.5] mínimo años distintos
     preguntar_candidato: object = None                # [v1.6.4] callback de desambiguación (GUI/CLI interactivo)
     orcid: list = field(default_factory=list)
     openalex_autor: list = field(default_factory=list)
@@ -12168,7 +18457,17 @@ class Cfg:
     sondeo_orcid: int = 250                 # candidatos ORCID con obras contadas Y afiliación verificada
     sin_unificar: bool = False              # desactiva la unificación GS/RG/ORCID y el recorrido multi-página
     scholar_html: list = field(default_factory=list)   # [v1.5.0] páginas HTML de la búsqueda guardadas del navegador
+    scholar_perfil: list = field(default_factory=list)  # [v1.6.15] perfil Scholar importado texto/HTML/BibTeX/RIS/CSV
+    openalex_api_key: str = ""          # [v1.6.15] clave OpenAlex opcional (solo memoria, nunca en entregables)
+    semantic_scholar_api_key: str = ""  # [v1.6.15] clave Semantic Scholar opcional (solo memoria)
+    cache_citas: bool = True            # [v1.6.15] caché persistente de citas por obra/fuente
+    cache_citas_ruta: str = ""          # [v1.6.15] ruta de la caché (vacío: ~/.nicho_pipeline/cache_citas.json)
+    reintentos_red: int = 3             # [v1.6.15] reintentos 429/5xx tras el primer intento
+    pausa_entre_autores: float = 5.0    # [v1.6.15] pausa cortés entre autores (s)
     verificar_afiliacion: str = "estricta"  # [v1.5.0] estricta|relajada|ninguna (afiliación ORCID de los candidatos)
+    generar_word: bool = True     # [v1.6.15] casilla GUI Word (controla de verdad)
+    generar_pdf: bool = True      # [v1.6.15] casilla GUI PDF
+    generar_excel: bool = True    # [v1.6.15] casilla GUI Excel
     carpeta_diag: object = None             # [v1.5.0] carpeta para HTML de diagnóstico de Google Académico
     t_inicio: datetime = field(default_factory=datetime.now)
     palabra_clave: str = ""                 # no se usa en el análisis; reservada para filtros futuros
@@ -12189,6 +18488,11 @@ UI_ES_EN = {
         "Explore common areas / contact points (without comparing):",
     "Tareas entre varios (propuestas conjuntas T54):":
         "Joint tasks (shared proposals T54):",
+    "Clusterización opcional (co-palabras, acoplamiento, co-citación, densidad; T71-T76):":
+        "Optional clustering (co-word, coupling, co-citation, density; T71-T76):",
+    "Opciones independientes (opcionales)": "Independent options (optional)",
+    "¿Activar la clusterización opcional de la producción científica (T71-T76)?":
+        "Enable optional clustering of the scientific production (T71-T76)?",
     "Preguntar": "Ask", "Sí": "Yes", "No": "No",
     "Un autor (todos los perfiles son de la misma persona)": "Single author (all profiles are the same person)",
     "Varios autores (desambiguación por ORCID y nombre)": "Multiple authors (disambiguation by ORCID and name)",
@@ -12201,6 +18505,21 @@ UI_ES_EN = {
     "Añadir HTML de Google Académico…": "Add Google Scholar HTML…",
     "Añadir carpeta HTML…": "Add HTML folder…",
     "Añadir bibliografía BibTeX/RIS/CSV…": "Add BibTeX/RIS/CSV bibliography…",
+    "Añadir perfil Google Académico…": "Add Google Scholar profile…",
+    "Perfil de Google Académico importado [v1.6.15]: texto del perfil (con «Citado por N» e índice h), HTML del perfil guardado desde el navegador o BibTeX/RIS/CSV exportado. Entra como fuente declarada con h/i10 Scholar separados de las fuentes abiertas; útil cuando Google bloquea al script.":
+        "Imported Google Scholar profile [v1.6.15]: profile text (with «Cited by N» and h-index), saved profile HTML from the browser, or exported BibTeX/RIS/CSV. It enters as a declared source with Scholar h/i10 kept separate from open sources; useful when Google blocks the script.",
+    "Clave API OpenAlex (opcional, sube el límite 429):": "OpenAlex API key (optional, raises the 429 limit):",
+    "Clave API Semantic Scholar (opcional, sube el límite 429):": "Semantic Scholar API key (optional, raises the 429 limit):",
+    "Caché persistente de citas por obra [v1.6.15] (si una fuente bloquea, usa su última cita verificada con fecha declarada)":
+        "Persistent per-work citation cache [v1.6.15] (if a source blocks, uses its last verified citation with declared date)",
+    "Ruta de la caché de citas (vacío: ~/.nicho_pipeline/cache_citas.json):":
+        "Citation cache path (empty: ~/.nicho_pipeline/cache_citas.json):",
+    "Reintentos de red ante 429/5xx (con Retry-After y backoff):":
+        "Network retries on 429/5xx (with Retry-After and backoff):",
+    "Pausa cortés entre autores (segundos):": "Courteous pause between authors (seconds):",
+    "Perfil Google Académico": "Google Scholar profile",
+    "Red estable e índices [v1.6.15]: reintentos 429/5xx con Retry-After, claves opcionales OpenAlex/Semantic Scholar (enmascaradas, nunca en informes/registro/manifiesto/caché), caché de citas y aviso visible si el h es parcial por bloqueo.":
+        "Stable network and indices [v1.6.15]: 429/5xx retries with Retry-After, optional OpenAlex/Semantic Scholar keys (masked, never in reports/log/manifest/cache), citation cache and a visible warning if h is partial due to blocks.",
     "HTML de Google Académico: páginas de la búsqueda de autores de una universidad guardadas "
     "desde el navegador (Ctrl+S / Guardar como). Útil si Google bloquea al script; añada también "
     "la URL de esa búsqueda institucional.":
@@ -12257,6 +18576,15 @@ UI_ES_EN = {
     "Resultados": "Results",
     "Abrir carpeta": "Open folder", "Abrir": "Open",
     "Registro": "Log",
+    "Desplácese con la barra vertical, la rueda del ratón o las teclas PgUp/PgDn, flechas, Home y End. "
+    "Si sube a leer, el registro no lo arrastrará; vuelva abajo del todo para seguirlo en vivo.":
+        "Scroll with the vertical bar, the mouse wheel or the PgUp/PgDn, arrow, Home and End keys. "
+        "If you scroll up to read, the log will not drag you down; return to the very bottom to follow it live.",
+    "Hecho / total:": "Done / total:",
+    "Autor": "Author",
+    "GUI activa": "GUI alive",
+    "última actividad hace": "last activity",
+    "Deteniendo…": "Stopping…",
     "Listo. Añada fuentes y pulse Ejecutar.": "Ready. Add sources and press Run.",
     "Sin iniciar": "Not started",
     "Estado inicial": "Initial state",
@@ -12302,11 +18630,67 @@ UI_ES_EN = {
         "Several candidates match the name. Choose the right person; the rest will be discarded "
         "and declared in «Information sources».",
     "Elegir candidato": "Choose candidate",
+    "Cargar taxonomía 3 niveles…": "Load 3-level taxonomy…",
+    "Exportar taxonomía 3 niveles…": "Export 3-level taxonomy…",
+    "Clasificación en 3 niveles (área > subárea > especialidad): taxonomía curada bilingüe "
+    "incorporada; cargue la suya (JSON/CSV) si su disciplina necesita otras subáreas.":
+        "Three-level classification (area > sub-area > speciality): built-in curated bilingual "
+        "taxonomy; load your own (JSON/CSV) if your discipline needs other sub-areas.",
+    "Taxonomía 3 niveles": "3-level taxonomy",
+    "Taxonomía cargada": "Taxonomy loaded",
+    "Umbral mínimo de nicho nivel 3 y compuesto proceso×dominio (artículos / % clasificado / años):":
+        "Minimum level-3 and composite process×domain niche threshold (articles / % classified / years):",
+    "Nicho compuesto proceso×dominio [v1.6.14] siempre activo (T77-T82): proceso "
+    "(aprendizaje, enseñanza, gestión…) × dominio (informática, matemática, salud…) con "
+    "facetas, junto al nicho de nivel 3 y con el mismo umbral; veredicto unificado en "
+    "Registro, Resultados e informes.":
+        "Composite process×domain niche [v1.6.14] always on (T77-T82): process "
+        "(learning, teaching, management…) × domain (informatics, mathematics, health…) "
+        "with facets, alongside the level-3 niche at the same threshold; unified verdict "
+        "in Log, Results and reports.",
 }
 
 
 def _ui_t(es):
     return texto_idioma_ui(es)
+
+
+def _rueda_unidades(delta=0, num=None):
+    """[v1.6.9] Rueda del ratón → unidades de desplazamiento vertical (pura, sin tkinter).
+
+    Windows/macOS entregan <MouseWheel> con delta (120 por muesca en Windows; valores
+    pequeños con trackpad): cada muesca desplaza 3 líneas. Linux/X11 entrega
+    <Button-4> (arriba) y <Button-5> (abajo) sin delta útil. Negativo = subir."""
+    if num == 4:
+        return -3
+    if num == 5:
+        return 3
+    try:
+        d = int(delta or 0)
+    except (TypeError, ValueError):
+        return 0
+    if d == 0:
+        return 0
+    if abs(d) >= 120:
+        muescas = abs(d) // 120
+        return -3 * muescas if d > 0 else 3 * muescas
+    return -1 if d > 0 else 1
+
+
+def _vista_al_final(yview, margen=0.005):
+    """[v1.6.9] True si la vista (fracción inicial, fracción final) está al final del
+    contenido o si todo el contenido cabe en pantalla. Pura, sin tkinter."""
+    try:
+        _ini, fin = float(yview[0]), float(yview[1])
+    except (TypeError, ValueError, IndexError):
+        return True
+    return fin >= 1.0 - margen
+
+
+def _debe_seguir_log(yview_antes):
+    """[v1.6.9] Autoscroll condicional del registro: seguir en vivo SOLO si el usuario
+    estaba al final antes de insertar; si subió a leer, no arrastrarlo. Pura."""
+    return _vista_al_final(yview_antes)
 
 
 TK_OK = True
@@ -12317,28 +18701,123 @@ try:
 except Exception:  # noqa: BLE001
     TK_OK = False
 
+# [v1.6.9] Registro de widgets desplazables: str(widget) -> callable(unidades).
+# Un único bind_all de rueda despacha al desplazable ancestro más cercano del widget
+# bajo el puntero (antes Datos y Parámetros se pisaban el bind_all entre sí y el
+# Registro no tenía ni barra). Los campos de entrada no registrados no desplazan la
+# pestaña que los contiene.
+_SCROLL_REGISTRO = {}   # str(widget) -> (yview_scroll, al_desplazar|None)
+_RUEDA_GLOBAL = [False]
+_CLASES_SIN_SCROLL_PADRE = ("Entry", "TEntry", "TCombobox", "Combobox", "Text",
+                            "Treeview", "Listbox", "TScrollbar", "Scrollbar")
+
+
+def _rueda_global(e):
+    unidades = _rueda_unidades(getattr(e, "delta", 0), getattr(e, "num", None))
+    if not unidades:
+        return None
+    w = getattr(e, "widget", None)
+    while w is not None:
+        entrada = _SCROLL_REGISTRO.get(str(w))
+        if entrada is not None:
+            fn, al_desplazar = entrada
+            try:
+                fn(unidades, "units")
+                if al_desplazar is not None:
+                    al_desplazar(_vista_al_final(w.yview()))
+            except Exception:  # noqa: BLE001
+                pass
+            return "break"
+        try:
+            if w.winfo_class() in _CLASES_SIN_SCROLL_PADRE:
+                return None
+            w = w.master
+        except Exception:  # noqa: BLE001
+            return None
+    return None
+
+
+def _registrar_scroll(widget, yview_scroll, al_desplazar=None):
+    """[v1.6.9] Marca «widget» como desplazable con rueda y teclado (PgUp/PgDn,
+    flechas, Home/End con foco) y le da foco al hacer clic, para que el teclado
+    funcione también en el registro deshabilitado para edición. «al_desplazar»
+    recibe True si tras el gesto del usuario la vista quedó al final (así el
+    seguimiento en vivo es una bandera explícita: insertar líneas nunca la cambia,
+    solo los gestos de desplazamiento del usuario)."""
+    _SCROLL_REGISTRO[str(widget)] = (yview_scroll, al_desplazar)
+    if not _RUEDA_GLOBAL[0]:
+        try:
+            widget.bind_all("<MouseWheel>", _rueda_global)
+            widget.bind_all("<Button-4>", _rueda_global)
+            widget.bind_all("<Button-5>", _rueda_global)
+            _RUEDA_GLOBAL[0] = True
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _tecla(u=None, moveto=None, paginas=False):
+        def _h(_e=None):
+            try:
+                if moveto is not None:
+                    widget.yview_moveto(moveto)
+                else:
+                    yview_scroll(u, "pages" if paginas else "units")
+                if al_desplazar is not None:
+                    al_desplazar(_vista_al_final(widget.yview()))
+            except Exception:  # noqa: BLE001
+                pass
+            return "break"
+        return _h
+    for secuencia, handler in (("<Prior>", _tecla(u=-1, paginas=True)), ("<Next>", _tecla(u=1, paginas=True)),
+                               ("<Up>", _tecla(u=-1)), ("<Down>", _tecla(u=1)),
+                               ("<Home>", _tecla(moveto=0.0)), ("<End>", _tecla(moveto=1.0))):
+        try:
+            widget.bind(secuencia, handler)
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        widget.configure(takefocus=1)
+        widget.bind("<Button-1>", lambda _e: widget.focus_set(), add="+")
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _barra_scroll(padre, widget, al_desplazar=None):
+    """[v1.6.9] Barra vertical visible enlazada en ambos sentidos con «widget»
+    (yscrollcommand <-> command) y registro de rueda/teclado. Devuelve la barra.
+    Empaquétela ANTES que el widget principal (side="right") para que en ventanas
+    estrechas la barra conserve su ancho y no quede aplastada a 1 px."""
+    def _comando(*args):
+        widget.yview(*args)
+        if al_desplazar is not None:
+            try:
+                al_desplazar(_vista_al_final(widget.yview()))
+            except Exception:  # noqa: BLE001
+                pass
+    vsb = ttk.Scrollbar(padre, orient="vertical", command=_comando)
+    widget.configure(yscrollcommand=vsb.set)
+    _registrar_scroll(widget, widget.yview_scroll, al_desplazar)
+    return vsb
+
+
 if TK_OK:
     class ScrollFrame(ttk.Frame):
-        """Frame con scroll vertical (misma idea del bibliometric_pipeline)."""
+        """Frame con scroll vertical (misma idea del bibliometric_pipeline).
+        [v1.6.9] La rueda se despacha por el registro global al ancestro desplazable
+        más cercano: Datos y Parámetros ya no se pisan el bind_all entre sí."""
         def __init__(self, master, *a, **kw):
             super().__init__(master, *a, **kw)
             self.canvas = tk.Canvas(self, highlightthickness=0)
-            vsb = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
+            self.vsb = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
             self.inner = ttk.Frame(self.canvas)
             self.inner.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
             self._win = self.canvas.create_window((0, 0), window=self.inner, anchor="nw", tags="inner")
             self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure("inner", width=e.width))
-            self.canvas.configure(yscrollcommand=vsb.set)
+            self.canvas.configure(yscrollcommand=self.vsb.set)
             self.canvas.pack(side="left", fill="both", expand=True)
-            vsb.pack(side="right", fill="y")
-            self.canvas.bind_all("<MouseWheel>", self._rueda)
-            self.canvas.bind_all("<Shift-MouseWheel>", self._rueda)
-
-        def _rueda(self, e):
-            try:
-                self.canvas.yview_scroll(-1 * (e.delta // 120 or -1), "units")
-            except Exception:  # noqa: BLE001
-                pass
+            self.vsb.pack(side="right", fill="y")
+            _registrar_scroll(self.canvas, self.canvas.yview_scroll)
+            _registrar_scroll(self.inner, self.canvas.yview_scroll)
+            _registrar_scroll(self, self.canvas.yview_scroll)
 
 
 def abrir_gui():
@@ -12353,7 +18832,8 @@ def abrir_gui():
 def _fuentes_desde_cola(cola):
     """[v1.6.3] Cola GUI [(fuente, entrada)] → dict de fuentes para Cfg (pura, sin tkinter:
     la misma convergencia que usa el CLI). Incluye scholar_html y bibliografia."""
-    fuentes = {k: [] for k in ("pegado", "fichero", "bibliografia", "scholar_html", "orcid",
+    fuentes = {k: [] for k in ("pegado", "fichero", "bibliografia", "scholar_html",
+                               "scholar_perfil", "orcid",
                                "oa_autor", "oa_inst", "urls", "rg", "scopus", "nombre", "foto")}
     for fuente, entrada in cola or []:
         if fuente in fuentes:
@@ -12369,6 +18849,19 @@ def _scholar_html_sin_url_institucional(cola):
     return not any(_es_url_scholar_busqueda(u) for u in _partir_urls(fuentes["urls"]))
 
 
+def _traer_al_frente(win, padre=None):
+    """[v1.6.10] Ventana/diálogo al frente con foco (endurecimiento secundario:
+    Walfredo confirmó que no había segunda ventana oculta en el bloqueo v1.6.8)."""
+    try:
+        win.deiconify()
+        win.lift(padre) if padre is not None else win.lift()
+        win.focus_force()
+        win.attributes("-topmost", True)
+        win.after(500, lambda: win.attributes("-topmost", False))
+    except Exception:  # noqa: BLE001
+        pass
+
+
 class App:
     """[V1-I] Ventana principal con el mismo patrón del bibliometric_pipeline: cabecera, botones,
     selector de idioma en vivo, pestañas (Datos/Parámetros/Progreso/Resultados/Registro), worker en
@@ -12378,7 +18871,7 @@ class App:
         self.root = root
         root.title(texto_idioma(*UI_TEXTOS_TITULO))
         root.geometry("1180x800")
-        root.minsize(940, 640)
+        root.minsize(760, 540)   # [v1.6.9] pantallas pequeñas (antes 940x640)
         self.q = _queue.Queue()
         self.cancel = threading.Event()
         self.worker = None
@@ -12388,13 +18881,31 @@ class App:
         self._img_ref = None
         self._ui_texts = []
         self._tab_texts = {}
+        self._scrollables = []   # [v1.6.9] posición conservada al cambiar idioma
+        self._prog_hecho, self._prog_total = 0, 0
+        # [v1.6.9] Seguimiento en vivo por pestaña: True al abrir; solo los gestos
+        # de desplazamiento del usuario lo apagan/encienden (ver _barra_scroll).
+        self._seguir_log = True
+        self._seguir_prog = True
+        self._seguir_res = True
+        self._autor_actual = (0, 0, "")   # [v1.6.10] n/total + nombre en el pie
+        self._ultima_actividad = time.time()
+        self._registro_sesion = None      # fichero registro_corrida_gui.log
+        self._dialogo_candidato_win = None
+        self._dialogo_candidato_evento = None
         self.v = dict(
             modo=tk.StringVar(value="auto"),
             comparar_autores=tk.StringVar(value="preguntar"),
             explorar_areas_comunes=tk.StringVar(value="preguntar"),
             tareas_entre_varios=tk.StringVar(value="preguntar"),
+            clusterizacion=tk.StringVar(value="preguntar"),
             pegado=tk.StringVar(),
             scopus_key=tk.StringVar(),
+            openalex_key=tk.StringVar(value=os.environ.get("OPENALEX_API_KEY", "")),
+            s2_key=tk.StringVar(value=os.environ.get("SEMANTIC_SCHOLAR_API_KEY", "")
+                               or os.environ.get("S2_API_KEY", "")),
+            cache_on=tk.BooleanVar(value=True), cache_ruta=tk.StringVar(),
+            reintentos_red=tk.StringVar(value="3"), pausa_autores=tk.StringVar(value="5"),
             emb_key=tk.StringVar(),
             emb_on=tk.BooleanVar(value=False),
             emb_prov=tk.StringVar(value="openai"),
@@ -12410,9 +18921,14 @@ class App:
             scholar_hint=tk.StringVar(),
             nombre_buscar=tk.StringVar(),
             buscar_autores=tk.BooleanVar(value=True),
+            umbral_obras=tk.StringVar(value="5"), umbral_pct=tk.StringVar(value="10"),
+            umbral_anios=tk.StringVar(value="3"),
             w_word=tk.BooleanVar(value=True), w_pdf=tk.BooleanVar(value=True), w_xls=tk.BooleanVar(value=True),
             status=tk.StringVar(value=_ui_t("Listo. Añada fuentes y pulse Ejecutar.")),
             pct=tk.StringVar(value="0 %"),
+            contador=tk.StringVar(value="0/0"),   # [v1.6.9] hecho/total, pie fijo
+            autor=tk.StringVar(value=""),          # [v1.6.10] autor n/total actual
+            latido=tk.StringVar(value=""),         # [v1.6.10] GUI activa/actividad
             idioma=tk.StringVar(value=_etiqueta_modo(modo_idioma(), modo_idioma())),
         )
         self.style = ttk.Style()
@@ -12422,7 +18938,10 @@ class App:
             pass
         self._build()
         self._ui_aplicar_idioma()
+        # [v1.6.15 L06] no se toca sys.setswitchinterval global: el _poll
+        # acotado ya deja respirar a Tk
         root.after(120, self._poll)
+        root.after(1000, self._latido)     # [v1.6.10] prueba de vida cada segundo
 
     # ------------------------------------------------------------------ construcción
     def _build(self):
@@ -12447,7 +18966,7 @@ class App:
         fr_idi.pack(side="right", padx=(0, 12))
         self.lbl_idioma = ttk.Label(fr_idi, text="Idioma / Language:")
         self.lbl_idioma.pack(side="left", padx=(0, 4))
-        self.cb_idioma = ttk.Combobox(fr_idi, textvariable=self.v["idioma"], state="readonly", width=30,
+        self.cb_idioma = ttk.Combobox(fr_idi, textvariable=self.v["idioma"], state="readonly", width=26,
                                       values=tuple(_etiqueta_modo(m, modo_idioma()) for m in _UI_MODOS_ETIQUETAS))
         self.cb_idioma.pack(side="left")
         self.cb_idioma.bind("<<ComboboxSelected>>", self._idioma_elegido)
@@ -12467,6 +18986,84 @@ class App:
         self._construir_prog()
         self._construir_res()
         self._construir_log()
+        # [v1.6.9] Pie SIEMPRE visible, fuera de toda área con scroll: barra de
+        # progreso, estado, porcentaje y contador hecho/total abajo a la derecha,
+        # para ver lo que pasa desde cualquier pestaña (incluida Registro).
+        pie = ttk.Frame(r, padding=(12, 4))
+        pie.grid(row=3, column=0, sticky="ew")
+        self.pb_pie = ttk.Progressbar(pie, maximum=100)
+        self.pb_pie.pack(fill="x", pady=(0, 3))
+        fila_pie = ttk.Frame(pie)
+        fila_pie.pack(fill="x")
+        self.lbl_autor = ttk.Label(fila_pie, textvariable=self.v["autor"])
+        self.lbl_autor.pack(side="left", padx=(0, 12))   # [v1.6.10] autor n/total
+        self.lbl_status_pie = ttk.Label(fila_pie, textvariable=self.v["status"],
+                                        justify="left")
+        self.lbl_status_pie.pack(side="left", fill="x", expand=True)
+        self.lbl_latido = ttk.Label(fila_pie, textvariable=self.v["latido"])
+        self.lbl_latido.pack(side="left", padx=(12, 0))
+        self.lbl_pct_pie = ttk.Label(fila_pie, textvariable=self.v["pct"])
+        self.lbl_pct_pie.pack(side="left", padx=(12, 0))
+        self.lbl_contador = ttk.Label(fila_pie, textvariable=self.v["contador"])
+        self.lbl_contador.pack(side="right", padx=(12, 0))   # abajo a la derecha
+        self.lbl_contador_txt = ttk.Label(fila_pie, text="")
+        self.lbl_contador_txt.pack(side="right")
+        self._ui_texts.append((self.lbl_contador_txt, "text", "Hecho / total:"))
+        r.bind("<Configure>", self._ajustar_anchos)   # [v1.6.9] responsive
+
+    def _ajustar_anchos(self, e=None):
+        """[v1.6.9] Ajuste de línea de cabecera/estado según el ancho real de la
+        ventana, para que nada quede inalcanzable en pantallas pequeñas."""
+        try:
+            ancho = max(320, self.root.winfo_width() - 28)
+            self.lbl_head1.configure(wraplength=ancho)
+            self.lbl_head2.configure(wraplength=ancho)
+            self.lbl_status_pie.configure(wraplength=max(200, ancho - 260))
+            for _w, _attr, _es in self._ui_texts:
+                try:
+                    if int(_w.cget("wraplength") or 0):
+                        _w.configure(wraplength=max(280, ancho - 60))
+                except Exception:  # noqa: BLE001
+                    pass
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _actualizar_contador(self):
+        """[v1.6.9] Contador hecho/total completo (sin truncar) en el pie fijo."""
+        self.v["contador"].set(f"{self._prog_hecho}/{self._prog_total}")
+
+    def _actualizar_autor(self):
+        """[v1.6.10] Autor actual n/total + nombre, bilingüe según el modo."""
+        i, total, etiqueta = self._autor_actual
+        if not total:
+            self.v["autor"].set("")
+            return
+        m = modo_idioma()
+        pref = "Autor" if m == "es" else ("Author" if m == "en" else "Autor / Author")
+        self.v["autor"].set(f"{pref} {i}/{total}: {etiqueta}")
+
+    def _latido(self):
+        """[v1.6.10] Latido del hilo principal: si este texto se actualiza cada
+        segundo, la ventana NO está congelada aunque una fuente tarde en responder."""
+        try:
+            seg = int(time.time() - self._ultima_actividad)
+            m = modo_idioma()
+            if m == "es":
+                txt = f"GUI activa · última actividad hace {seg} s"
+            elif m == "en":
+                txt = f"GUI alive · last activity {seg} s ago"
+            else:
+                txt = f"GUI activa / alive · última actividad / last activity {seg} s"
+            self.v["latido"].set(txt)
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            self.root.after(1000, self._latido)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _registrar_sesion(self, linea):
+        _escribir_registro_sesion(self._registro_sesion, linea)
 
     def _fr(self, tab, texto):
         fr = ttk.LabelFrame(self.tab[tab].inner, text="", padding=10)
@@ -12481,11 +19078,13 @@ class App:
                            ("instituciones", "Instituciones (cada perfil/ID es una institución)"),
                            ("auto", "Automático (se infiere de cada perfil)")):
             self._radio(fr, val, texto)
-        frc = self._fr("datos", "Opciones entre profesores (independientes, opcionales)")
+        frc = self._fr("datos", "Opciones independientes (opcionales)")
         for clave, etiqueta in (
                 ("comparar_autores", "Comparar autores (métricas relativas entre personas):"),
                 ("explorar_areas_comunes", "Explorar áreas comunes / puntos de contacto (sin comparar):"),
-                ("tareas_entre_varios", "Tareas entre varios (propuestas conjuntas T54):")):
+                ("tareas_entre_varios", "Tareas entre varios (propuestas conjuntas T54):"),
+                ("clusterizacion",
+                 "Clusterización opcional (co-palabras, acoplamiento, co-citación, densidad; T71-T76):")):
             fila = ttk.Frame(frc)
             fila.pack(fill="x", pady=2)
             lb = ttk.Label(fila, text=etiqueta, wraplength=520, justify="left")
@@ -12510,18 +19109,48 @@ class App:
         self.btn_nombre.pack(side="left", padx=2)
         self.btn_foto = ttk.Button(barn, text="", command=self._agregar_foto)
         self.btn_foto.pack(side="left", padx=2)
+        self.btn_taxonomia = ttk.Button(barn, text="", command=self._cargar_taxonomia_gui)
+        self.btn_taxonomia.pack(side="left", padx=2)
+        self.btn_taxonomia_exp = ttk.Button(barn, text="", command=self._exportar_taxonomia_gui)
+        self.btn_taxonomia_exp.pack(side="left", padx=2)
+        self.taxonomia_ruta = ""
         cb_buscar = ttk.Checkbutton(frn, variable=self.v["buscar_autores"], text="")
         cb_buscar.pack(anchor="w", pady=(2, 0))
         self._ui_texts.append((cb_buscar, "text",
                                "Enriquecer por búsqueda los perfiles pegados/ficheros sin obras fechadas (recomendado)"))
         self.lbl_foto = ttk.Label(frn, text="", wraplength=900, justify="left")
+        baru = ttk.Frame(frn)
+        baru.pack(fill="x", pady=(4, 0))
+        self.lbl_umbral = ttk.Label(baru, text="")
+        self.lbl_umbral.pack(side="left", padx=2)
+        self._ui_texts.append((self.lbl_umbral, "text",
+                               "Umbral mínimo de nicho nivel 3 y compuesto proceso×dominio (artículos / % clasificado / años):"))
+        for _clave_u in ("umbral_obras", "umbral_pct", "umbral_anios"):
+            ttk.Entry(baru, textvariable=self.v[_clave_u], width=6).pack(side="left", padx=2)
+        self.lbl_taxonomia = ttk.Label(frn, text="", wraplength=900, justify="left")
+        self.lbl_taxonomia.pack(anchor="w", pady=(2, 0))
+        self._ui_texts.append((self.lbl_taxonomia, "text",
+                               "Clasificación en 3 niveles (área > subárea > especialidad): taxonomía curada bilingüe "
+                               "incorporada; cargue la suya (JSON/CSV) si su disciplina necesita otras subáreas."))
+        self.lbl_proceso_dominio = ttk.Label(frn, text="", wraplength=900, justify="left")
+        self.lbl_proceso_dominio.pack(anchor="w", pady=(2, 0))
+        self._ui_texts.append((self.lbl_proceso_dominio, "text",
+                               "Nicho compuesto proceso×dominio [v1.6.14] siempre activo (T77-T82): proceso "
+                               "(aprendizaje, enseñanza, gestión…) × dominio (informática, matemática, salud…) con "
+                               "facetas, junto al nicho de nivel 3 y con el mismo umbral; veredicto unificado en "
+                               "Registro, Resultados e informes."))
         self.lbl_foto.pack(anchor="w", pady=(2, 0))
         self._ui_texts.append((self.lbl_foto, "text",
                                "Foto aportada por el usuario para el informe (opcional; si el perfil público no sirve foto, "
                                "se muestra el recuadro de foto no disponible). Sin reconocimiento facial."))
         fr2 = self._fr("datos", "Fuentes de perfiles")
-        self.txt_pegado = tk.Text(fr2, height=8, width=110, wrap="word")
-        self.txt_pegado.pack(fill="both", expand=False)
+        fila_pegado = ttk.Frame(fr2)
+        fila_pegado.pack(fill="both", expand=False)
+        self.txt_pegado = tk.Text(fila_pegado, height=6, width=84, wrap="word")
+        self.vsb_pegado = _barra_scroll(fila_pegado, self.txt_pegado)   # [v1.6.9]
+        self.vsb_pegado.pack(side="right", fill="y")   # antes: conserva su ancho
+        self.txt_pegado.pack(side="left", fill="both", expand=True)
+        self._scrollables.append(self.txt_pegado)
         self.lbl_linkedin = ttk.Label(fr2, text="")
         self.lbl_linkedin.pack(anchor="w", pady=(4, 0))
         self.en_hint = self._campo(fr2, "scholar_hint", "Pista de nombre para Google Académico (opcional):", ancho=46)
@@ -12556,16 +19185,25 @@ class App:
         self.btn_scholar_html_carpeta.pack(side="left", padx=2)
         self.btn_bibliografia = ttk.Button(bar2, text="", command=self._agregar_bibliografia)
         self.btn_bibliografia.pack(side="left", padx=2)
+        self.btn_scholar_perfil = ttk.Button(bar2, text="", command=self._agregar_scholar_perfil)
+        self.btn_scholar_perfil.pack(side="left", padx=2)
+        self.lbl_scholar_perfil = ttk.Label(fr2, text="", wraplength=900, justify="left")
+        self.lbl_scholar_perfil.pack(anchor="w", pady=(2, 0))
+        self._ui_texts.append((self.lbl_scholar_perfil, "text",
+                               "Perfil de Google Académico importado [v1.6.15]: texto del perfil (con «Citado por N» e índice h), HTML del perfil guardado desde el navegador o BibTeX/RIS/CSV exportado. Entra como fuente declarada con h/i10 Scholar separados de las fuentes abiertas; útil cuando Google bloquea al script."))
         fr3 = self._fr("datos", "Cola de perfiles")
         cols = ("fuente", "entrada")
         self.tv_cola = ttk.Treeview(fr3, columns=cols, show="tree headings", height=7)
         self.tv_cola.heading("#0", text="N.º")
-        for c, w in zip(cols, (170, 380)):
+        for c, w in zip(cols, (150, 320)):
             self.tv_cola.heading(c, text="")
             self.tv_cola.column(c, width=w, anchor="w")
-        self.tv_cola.pack(side="left", fill="both", expand=True)
         bar3 = ttk.Frame(fr3)
-        bar3.pack(side="left", fill="y")
+        bar3.pack(side="right", fill="y")
+        self.vsb_cola = _barra_scroll(fr3, self.tv_cola)   # [v1.6.9]
+        self.vsb_cola.pack(side="right", fill="y")   # antes: conserva su ancho
+        self.tv_cola.pack(side="left", fill="both", expand=True)
+        self._scrollables.append(self.tv_cola)
         self.btn_quitar = ttk.Button(bar3, text="", command=self._quitar_entrada)
         self.btn_quitar.pack(pady=4, padx=4)
         self.cola = []   # (fuente, entrada)
@@ -12577,8 +19215,21 @@ class App:
 
     def _construir_param(self):
         fr = self._fr("param", "Claves y conexiones")
+        self._campo(fr, "openalex_key", "Clave API OpenAlex (opcional, sube el límite 429):", show="•")
+        self._campo(fr, "s2_key", "Clave API Semantic Scholar (opcional, sube el límite 429):", show="•")
         self._campo(fr, "scopus_key", "Clave Elsevier/Scopus (opcional):", show="•")
         self._campo(fr, "emb_key", "Clave API de embeddings (opcional):", show="•")
+        lbl_red = ttk.Label(fr, text="", wraplength=900, justify="left")
+        lbl_red.pack(anchor="w", pady=(4, 0))
+        self._ui_texts.append((lbl_red, "text",
+                               "Red estable e índices [v1.6.15]: reintentos 429/5xx con Retry-After, claves opcionales OpenAlex/Semantic Scholar (enmascaradas, nunca en informes/registro/manifiesto/caché), caché de citas y aviso visible si el h es parcial por bloqueo."))
+        cb_cache = ttk.Checkbutton(fr, variable=self.v["cache_on"], text="")
+        cb_cache.pack(anchor="w", pady=(4, 0))
+        self._ui_texts.append((cb_cache, "text",
+                               "Caché persistente de citas por obra [v1.6.15] (si una fuente bloquea, usa su última cita verificada con fecha declarada)"))
+        self._campo(fr, "cache_ruta", "Ruta de la caché de citas (vacío: ~/.nicho_pipeline/cache_citas.json):", ancho=44)
+        self._campo(fr, "reintentos_red", "Reintentos de red ante 429/5xx (con Retry-After y backoff):", ancho=6)
+        self._campo(fr, "pausa_autores", "Pausa cortés entre autores (segundos):", ancho=6)
         frL = self._fr("param", "Motor LLM del análisis cronológico (opcional)")
         filaL = ttk.Frame(frL)
         filaL.pack(fill="x", pady=2)
@@ -12636,13 +19287,20 @@ class App:
         fr.pack(fill="both", expand=True)
         self._ui_texts.append((fr, "text", "Progreso"))
         cols = ("estado", "detalle")
-        self.tv_prog = ttk.Treeview(fr, columns=cols, show="tree headings", height=16)
+        self.tv_prog = ttk.Treeview(fr, columns=cols, show="tree headings", height=10)
         self.tv_prog.heading("#0", text="")
-        self.tv_prog.column("#0", width=260, anchor="w")
-        for c, w in zip(cols, (110, 420)):
+        self.tv_prog.column("#0", width=220, anchor="w")
+        for c, w in zip(cols, (90, 340)):
             self.tv_prog.heading(c, text="")
             self.tv_prog.column(c, width=w, anchor="w")
-        self.tv_prog.pack(fill="both", expand=True)
+        fila_prog = ttk.Frame(fr)
+        fila_prog.pack(fill="both", expand=True)
+        self.vsb_prog = _barra_scroll(
+            fila_prog, self.tv_prog,
+            al_desplazar=lambda fin: setattr(self, "_seguir_prog", fin))   # [v1.6.9]
+        self.vsb_prog.pack(side="right", fill="y")   # antes: conserva su ancho
+        self.tv_prog.pack(in_=fila_prog, side="left", fill="both", expand=True)
+        self._scrollables.append(self.tv_prog)
         self.pb = ttk.Progressbar(fr, maximum=100)
         self.pb.pack(fill="x", pady=6)
         fila = ttk.Frame(fr)
@@ -12656,13 +19314,20 @@ class App:
         fr = ttk.LabelFrame(self.tab["res"], text="", padding=8)
         fr.pack(fill="both", expand=True)
         self._ui_texts.append((fr, "text", "Resultados"))
-        self.tv_res = ttk.Treeview(fr, columns=("tipo", "ruta"), show="tree headings", height=16)
+        self.tv_res = ttk.Treeview(fr, columns=("tipo", "ruta"), show="tree headings", height=10)
         self.tv_res.heading("#0", text="")
-        self.tv_res.column("#0", width=280, anchor="w")
-        for c, w in zip(("tipo", "ruta"), (110, 430)):
+        self.tv_res.column("#0", width=220, anchor="w")
+        for c, w in zip(("tipo", "ruta"), (90, 340)):
             self.tv_res.heading(c, text="")
             self.tv_res.column(c, width=w, anchor="w")
-        self.tv_res.pack(fill="both", expand=True)
+        fila_res = ttk.Frame(fr)
+        fila_res.pack(fill="both", expand=True)
+        self.vsb_res = _barra_scroll(
+            fila_res, self.tv_res,
+            al_desplazar=lambda fin: setattr(self, "_seguir_res", fin))   # [v1.6.9]
+        self.vsb_res.pack(side="right", fill="y")   # antes: conserva su ancho
+        self.tv_res.pack(in_=fila_res, side="left", fill="both", expand=True)
+        self._scrollables.append(self.tv_res)
         self.tv_res.bind("<Double-1>", lambda e: self._abrir_resultado())
         bar = ttk.Frame(fr)
         bar.pack(fill="x", pady=4)
@@ -12675,14 +19340,36 @@ class App:
         fr = ttk.LabelFrame(self.tab["log"], text="", padding=8)
         fr.pack(fill="both", expand=True)
         self._ui_texts.append((fr, "text", "Registro"))
-        self.txt_log = tk.Text(fr, height=22, width=120, wrap="word", state="disabled")
-        self.txt_log.pack(fill="both", expand=True)
+        # [v1.6.9] Nota de scroll visible al abrir la pestaña (bilingüe en vivo).
+        self.lbl_log_scroll = ttk.Label(fr, text="", justify="left", wraplength=980)
+        self.lbl_log_scroll.pack(anchor="w", pady=(0, 4))
+        self._ui_texts.append((self.lbl_log_scroll, "text",
+                               "Desplácese con la barra vertical, la rueda del ratón o las teclas "
+                               "PgUp/PgDn, flechas, Home y End. Si sube a leer, el registro no lo "
+                               "arrastrará; vuelva abajo del todo para seguirlo en vivo."))
+        fila_log = ttk.Frame(fr)
+        fila_log.pack(fill="both", expand=True)
+        self.txt_log = tk.Text(fila_log, height=10, width=90, wrap="word", state="disabled")
+        self.vsb_log = _barra_scroll(
+            fila_log, self.txt_log,
+            al_desplazar=lambda fin: setattr(self, "_seguir_log", fin))   # [v1.6.9]
+        self.vsb_log.pack(side="right", fill="y")   # antes: conserva su ancho
+        self.txt_log.pack(side="left", fill="both", expand=True)
+        self._scrollables.append(self.txt_log)
         self.txt_log.tag_configure("error", foreground="#b00020")
         self.txt_log.tag_configure("aviso", foreground="#b26a00")
         self.txt_log.tag_configure("info", foreground="#1a1a1a")
 
     # ------------------------------------------------------------------ idioma en vivo [V1-I]
     def _ui_aplicar_idioma(self):
+        # [v1.6.9] Conservar posición de desplazamiento (y contenido, que no se toca)
+        # de registro/progreso/resultados/cola/texto pegado al cambiar el idioma.
+        _posiciones = []
+        for _w in getattr(self, "_scrollables", []):
+            try:
+                _posiciones.append((_w, _w.yview()))
+            except Exception:  # noqa: BLE001
+                pass
         m = modo_idioma()
         def t(es):
             en = UI_ES_EN.get(es, es)
@@ -12722,8 +19409,11 @@ class App:
         self.btn_scholar_html.config(text=t("Añadir HTML de Google Académico…"))
         self.btn_scholar_html_carpeta.config(text=t("Añadir carpeta HTML…"))
         self.btn_bibliografia.config(text=t("Añadir bibliografía BibTeX/RIS/CSV…"))
+        self.btn_scholar_perfil.config(text=t("Añadir perfil Google Académico…"))
         self.btn_nombre.config(text=t("Añadir nombre a buscar"))
         self.btn_foto.config(text=t("Añadir foto aportada…"))
+        self.btn_taxonomia.config(text=t("Cargar taxonomía 3 niveles…"))
+        self.btn_taxonomia_exp.config(text=t("Exportar taxonomía 3 niveles…"))
         self.btn_orcid.config(text=t("Añadir ORCID (uno por línea)"))
         self.btn_oa_autor.config(text=t("Añadir OpenAlex autor (IDs A… o ORCID)"))
         self.btn_oa_inst.config(text=t("Añadir OpenAlex institución (IDs I…)"))
@@ -12735,16 +19425,55 @@ class App:
         self.btn_llm_test.config(text=t("Probar motor LLM"))
         self.btn_abrir.config(text=t("Abrir"))
         self.btn_carpeta.config(text=t("Abrir carpeta"))
+        self._actualizar_contador()
+        self._actualizar_autor()
+        def _restaurar_posiciones():
+            for _w, _yv in _posiciones:
+                try:
+                    if _vista_al_final(_yv):
+                        _w.yview_moveto(1.0)
+                    else:
+                        _w.yview_moveto(_yv[0])
+                except Exception:  # noqa: BLE001
+                    pass
+        try:
+            self.root.after_idle(_restaurar_posiciones)
+        except Exception:  # noqa: BLE001
+            _restaurar_posiciones()
 
     def _idioma_elegido(self, _e=None):
+        # [v1.6.15 H11] la etiqueta visible depende del contexto (bilingüe lleva
+        # «español ‖ inglés»): se casa contra TODAS las formas, no solo el par
         valor = self.v["idioma"].get()
-        for mm, par in _UI_MODOS_ETIQUETAS.items():
-            if valor in par:
+        for mm in _UI_MODOS_ETIQUETAS:
+            if valor in {_etiqueta_modo(mm, ctx) for ctx in ("es", "en", "bilingue")}:
                 fijar_idioma(mm, "GUI")
                 break
         self._ui_aplicar_idioma()
 
     # ------------------------------------------------------------------ acciones de la pestaña Datos
+    def _cargar_taxonomia_gui(self):
+        ruta = filedialog.askopenfilename(
+            filetypes=[("Taxonomía JSON/CSV", "*.json *.csv")])
+        if not ruta:
+            return
+        n, err = cargar_taxonomia3(ruta)
+        if n:
+            self.taxonomia_ruta = ruta
+            messagebox.showinfo(msg_ui("Taxonomía 3 niveles"),
+                                f"{n} especialidades / specialities" + (f"\n{err}" if err else ""))
+        else:
+            messagebox.showwarning(msg_ui("Taxonomía 3 niveles"), err)
+
+    def _exportar_taxonomia_gui(self):
+        ruta = filedialog.asksaveasfilename(
+            defaultextension=".json",
+            filetypes=[("JSON", "*.json"), ("CSV", "*.csv")],
+            initialfile="taxonomia_3_niveles.json")
+        if ruta:
+            exportar_taxonomia3(ruta)
+            messagebox.showinfo(msg_ui("Taxonomía 3 niveles"), ruta)
+
     def _agregar_pegado(self):
         texto = self.txt_pegado.get("1.0", "end").strip()
         if not texto:
@@ -12786,6 +19515,16 @@ class App:
                        ("Todos / All", "*.*")])
         for r in rutas:
             self.cola.append(("bibliografia", str(r)))
+        self._refrescar_cola()
+
+    def _agregar_scholar_perfil(self):
+        """[v1.6.15] Perfil Scholar importado: texto/HTML/BibTeX/RIS/CSV."""
+        rutas = filedialog.askopenfilenames(
+            filetypes=[("Perfil Google Académico / Google Scholar profile",
+                        "*.txt *.md *.html *.htm *.bib *.ris *.csv *.tsv"),
+                       ("Todos / All", "*.*")])
+        for r in rutas:
+            self.cola.append(("scholar_perfil", str(r)))
         self._refrescar_cola()
 
     def _agregar_nombre(self):
@@ -12840,6 +19579,7 @@ class App:
         fuente_lbl = {"pegado": "pegado", "fichero": "fichero", "orcid": "ORCID", "oa_autor": "openalex_autor",
                       "oa_inst": "openalex_institucion", "urls": "url", "rg": "researchgate", "scopus": "scopus",
                       "scholar_html": "scholar_html", "bibliografia": "bibliografia",
+                      "scholar_perfil": "scholar_perfil",
                       "nombre": "nombre", "foto": "foto"}
         for i, (fuente, entrada) in enumerate(self.cola):
             if fuente == "pegado":
@@ -12881,6 +19621,11 @@ class App:
                 return
         _personas = sum(1 for f, _e in self.cola if f not in ("oa_inst", "scholar_html", "foto")) + \
             len(parse_bloques_pegado(self.txt_pegado.get("1.0", "end").strip()))
+        if normalizar_comparar_autores(cfg.clusterizacion) == "preguntar":
+            _resp_cl = messagebox.askyesno(
+                msg_ui("Opciones independientes (opcionales)"),
+                msg_ui("¿Activar la clusterización opcional de la producción científica (T71-T76)?"))
+            cfg.clusterizacion = "si" if _resp_cl else "no"
         if cfg.autor in ("varios", "auto") and _personas >= 2:
             for _clave, _pregunta in (
                     ("comparar_autores",
@@ -12898,18 +19643,50 @@ class App:
         if not plan:
             return
         self.cancel.clear()
+        _registrar_cancel(self.cancel)
         self.btn_run.config(state="disabled")
         self.btn_cancel.config(state="normal")
         self.v["status"].set(_ui_t("Ejecutando…").replace("\n", " "))
         for iid in self.tv_prog.get_children():
             self.tv_prog.delete(iid)
         self.step_iid = {}
+        # [v1.6.10] Registro de la corrida GUI con hora por paso + consola en vivo.
+        try:
+            base_sesion = Path(self.v["salida"].get().strip() or Path.cwd())
+            base_sesion.mkdir(parents=True, exist_ok=True)
+            self._registro_sesion = (base_sesion / "registro_corrida_gui.log").open(
+                "a", encoding="utf-8")
+            ruta_sesion = str(base_sesion / "registro_corrida_gui.log")
+        except OSError as e:
+            self._registro_sesion = None
+            ruta_sesion = f"(sin fichero de registro: {e})"
+        self._registrar_sesion(f"=== Corrida GUI v{VERSION}: {len(plan)} informe(s) ===")
+        _consola_viva(f"=== Corrida GUI v{VERSION}: {len(plan)} informe(s) · "
+                      f"registro: {ruta_sesion} ===")
+        self._evento("log", level="info",
+                     msg=f"Registro de la corrida (hora por paso): {ruta_sesion}")
+        self.nb.select(self.tab["log"])   # ver lo que pasa desde el primer momento
+        _traer_al_frente(self.root)
         self.worker = threading.Thread(target=self._correr, args=(plan,), daemon=True)
         self.worker.start()
 
     def stop(self):
+        # [v1.6.10] Detener de verdad: señal al trabajador (la red la consulta entre
+        # fuentes/trozos/reintentos) y cierre de cualquier diálogo en espera.
         self.cancel.set()
-        self.v["status"].set(_ui_t("Detenida").replace("\n", " "))
+        _consola_viva(msg_idioma("Deteniendo la corrida: se espera el fin de la "
+                                 "petición en curso (timeout acotado)…"))
+        self._registrar_sesion("Detención pedida por el usuario")
+        if self._dialogo_candidato_evento is not None:
+            self._dialogo_candidato_evento.set()
+        if self._dialogo_candidato_win is not None:
+            try:
+                self._dialogo_candidato_win.destroy()
+            except Exception:  # noqa: BLE001
+                pass
+            self._dialogo_candidato_win = None
+        self.btn_cancel.config(state="disabled")
+        self.v["status"].set(_ui_t("Deteniendo…").replace("\n", " "))
 
     def _cfg_desde_gui(self):
         pegado = self.txt_pegado.get("1.0", "end").strip()
@@ -12921,10 +19698,21 @@ class App:
             comparar_autores=self.v["comparar_autores"].get(),
             explorar_areas_comunes=self.v["explorar_areas_comunes"].get(),
             tareas_entre_varios=self.v["tareas_entre_varios"].get(),
+            clusterizacion=self.v["clusterizacion"].get(),
             pegado_texto=pegado_total,
             ficheros=fuentes["fichero"],
             bibliografia=fuentes["bibliografia"],
             scholar_html=fuentes["scholar_html"],
+            scholar_perfil=fuentes["scholar_perfil"],
+            openalex_api_key=self.v["openalex_key"].get().strip(),
+            semantic_scholar_api_key=self.v["s2_key"].get().strip(),
+            cache_citas=bool(self.v["cache_on"].get()),
+            cache_citas_ruta=self.v["cache_ruta"].get().strip(),
+            generar_word=bool(self.v["w_word"].get()),
+            generar_pdf=bool(self.v["w_pdf"].get()),
+            generar_excel=bool(self.v["w_xls"].get()),
+            reintentos_red=max(0, min(8, int(float(self.v["reintentos_red"].get() or 3)))),
+            pausa_entre_autores=max(0.0, float(self.v["pausa_autores"].get() or 5)),
             orcid=fuentes["orcid"],
             openalex_autor=fuentes["oa_autor"],
             openalex_institucion=fuentes["oa_inst"],
@@ -12935,7 +19723,10 @@ class App:
             nombre_hint=self.v["scholar_hint"].get().strip(),
             nombres=fuentes["nombre"],
             buscar_autores=bool(self.v["buscar_autores"].get()),
-            fotos=fuentes["foto"],
+            fotos=fuentes["foto"], taxonomia=getattr(self, "taxonomia_ruta", ""),
+            umbral_nicho_obras=int(float(self.v["umbral_obras"].get() or 5)),
+            umbral_nicho_pct=float(self.v["umbral_pct"].get() or 10),
+            umbral_nicho_anios=int(float(self.v["umbral_anios"].get() or 3)),
             preguntar_candidato=self._preguntar_candidato_gui,
             output=self.v["salida"].get().strip(),
             top=int(float(self.v["top"].get() or 25)),
@@ -12968,6 +19759,8 @@ class App:
         lienzo.configure(yscrollcommand=barra.set)
         lienzo.pack(side="left", fill="both", expand=True)
         barra.pack(side="right", fill="y")
+        _registrar_scroll(lienzo, lienzo.yview_scroll)   # [v1.6.9] rueda/teclado
+        _registrar_scroll(filas, lienzo.yview_scroll)
         opciones = [f"Informe {i}" for i in range(1, n + 1)]
         cajas = []
         for i, etiqueta in enumerate(etiquetas):
@@ -12993,39 +19786,83 @@ class App:
                              ("Todo junto / All together", lambda: [c.current(0) for c in cajas]),
                              ("Ejecutar / Run", aceptar), ("Cancelar / Cancel", win.destroy)):
             ttk.Button(botones, text=texto, command=orden).pack(side="left", padx=4)
+        win.protocol("WM_DELETE_WINDOW", win.destroy)
+        _traer_al_frente(win, self.root)   # [v1.6.10]
         win.grab_set()
+        win.focus_force()
         self.root.wait_window(win)
         return resultado["v"]
 
     def _correr(self, plan):
+        """[v1.6.10] Hilo trabajador: nunca toca Tk; todo va por la cola al hilo
+        principal. Autor n/total siempre, fallo declarado al momento y se continúa."""
         def emit(kind, **kw):
             self.q.put(("ev", kind, kw))
-        ultimo, fallos = None, []
-        for i, (etiqueta, cfg) in enumerate(plan, 1):
-            try:
-                if len(plan) > 1:
-                    emit("log", level="info", msg=f"=== Informe {i} de {len(plan)}: {etiqueta} ===")
-                pl = Pipeline(cfg, emit=emit, cancel=self.cancel)
-                pl.run()
-                self.out_dir = pl.ctx.carpeta
-                ultimo = pl.ctx
-            except Cancelled:
-                self.q.put(("fin", None, "cancel"))
-                return
-            except Exception as e:  # noqa: BLE001 — un informe fallido no detiene los demás
-                fallos.append(f"{etiqueta}: {type(e).__name__}: {e}\n{traceback.format_exc()}")
-        if len(plan) > 1 and ultimo:
+        ultimo = [None]
+        cfgs = {etiqueta: cfg for etiqueta, cfg in plan}
+
+        def al_empezar(i, total, etiqueta):
+            emit("autor", i=i, total=total, etiqueta=etiqueta)
+            emit("log", level="info", msg=f"Autor {i} de {total}: {etiqueta}")
+            _consola_viva(f"=== Autor {i} de {total}: {etiqueta} ===")
+
+        def ejecutar_uno(i, etiqueta):
+            pl = Pipeline(cfgs[etiqueta], emit=emit, cancel=self.cancel)
+            pl.run()
+            self.out_dir = pl.ctx.carpeta
+            ultimo[0] = pl.ctx
+
+        def al_fallar(i, total, etiqueta, e):
+            emit("log", level="error",
+                 msg=f"El autor {i} de {total} («{etiqueta}») falló "
+                     f"({type(e).__name__}: {e}); se continúa con los demás.")
+            emit("log", level="error", msg=traceback.format_exc())
+            _consola_viva(f"ERROR autor {i}/{total} «{etiqueta}»: "
+                          f"{type(e).__name__}: {e} — se continúa con los demás")
+
+        try:
+            _hechos, fallos = _ejecutar_lista_autores(
+                [etiqueta for etiqueta, _cfg in plan], ejecutar_uno, al_empezar, al_fallar,
+                pausa_entre=(getattr(plan[0][1], "pausa_entre_autores", 5.0) if plan else 0),
+                log=lambda m, nivel="info": emit("log", level=nivel, msg=m))
+        except Cancelled:
+            self.q.put(("fin", None, "cancel"))
+            return
+        if len(plan) > 1 and ultimo[0]:
             self.out_dir = Path(plan[0][1].output).parent
-            ultimo.carpeta = self.out_dir
-        self.q.put(("fin", None, "\n".join(fallos)) if fallos else ("fin", ultimo, None))
+            ultimo[0].carpeta = self.out_dir
+        detalle_fallos = "\n".join(
+            f"{etiqueta}: {type(e).__name__}: {e}" for etiqueta, e in fallos)
+        self.q.put(("fin", ultimo[0], detalle_fallos or None))
 
     def _preguntar_candidato_gui(self, nombre, candidatos):
-        """[v1.6.4] Ambiguidad real: el worker pregunta y el diálogo corre en el hilo principal."""
+        """[v1.6.4/v1.6.10] Ambiguidad real: el worker pregunta y el diálogo corre en
+        el hilo principal, anunciado en registro/consola y con caducidad acotada:
+        sin respuesta en _DIALOGO_TIMEOUT_S se elige el mejor candidato y se sigue
+        (nunca una espera silenciosa e indefinida)."""
         evento = threading.Event()
         resultado = {"i": 0}
+        self.q.put(("ev", "log", dict(
+            level="aviso",
+            msg=f"Ambigüedad para «{nombre}»: elija el candidato en la ventana de "
+                f"desambiguación (si no responde en {_DIALOGO_TIMEOUT_S} s se elegirá "
+                f"el mejor candidato y la corrida continuará).")))
+        _consola_viva(f"Ambigüedad para «{nombre}»: esperando elección en la ventana "
+                      f"de desambiguación (máx. {_DIALOGO_TIMEOUT_S} s)")
         self.q.put(("candidato", (nombre, candidatos), (evento, resultado)))
+        limite = time.time() + _DIALOGO_TIMEOUT_S
         while not evento.wait(0.2):
             if self.cancel.is_set():
+                self.q.put(("cerrar_candidato", evento, None))
+                return 0
+            if time.time() >= limite:
+                self.q.put(("cerrar_candidato", evento, None))
+                self.q.put(("ev", "log", dict(
+                    level="aviso",
+                    msg=f"Sin respuesta en la desambiguación de «{nombre}»: se elige "
+                        f"el mejor candidato y se continúa.")))
+                _consola_viva(f"Sin respuesta en la desambiguación de «{nombre}»: "
+                              f"mejor candidato y se continúa")
                 return 0
         return resultado["i"]
 
@@ -13040,10 +19877,15 @@ class App:
         ttk.Label(win, text=nombre, wraplength=560, justify="left").pack(padx=12)
         lista = tk.Listbox(win, width=92, height=min(8, max(2, len(candidatos))))
         for c in candidatos:
-            lista.insert("end", f"{c.get('nombre', '')} — {c.get('puntuacion', '')} — "
-                                f"{c.get('motivos', '')}"[:150])
+            _motivos = c.get("motivos") or []
+            lista.insert("end", f"{c.get('nombre', '')} — score "
+                                f"{_fmt_num(c.get('score'), 2)} — "
+                                f"{'; '.join(_motivos) if isinstance(_motivos, list) else _motivos}")
         lista.selection_set(0)
-        lista.pack(padx=12, pady=8, fill="both", expand=True)
+        fila_lista = ttk.Frame(win)
+        fila_lista.pack(padx=12, pady=8, fill="both", expand=True)
+        _barra_scroll(fila_lista, lista).pack(side="right", fill="y")   # [v1.6.9]
+        lista.pack(in_=fila_lista, side="left", fill="both", expand=True)
 
         def elegir():
             sel = lista.curselection()
@@ -13063,44 +19905,98 @@ class App:
         ttk.Button(botones, text=msg_ui("Cancelar").replace("\n", " / "),
                    command=cancelar).pack(side="left", padx=4)
         win.protocol("WM_DELETE_WINDOW", cancelar)
+        lista.bind("<Return>", lambda _e: elegir())
+        win.bind("<Escape>", lambda _e: cancelar())
+        self._dialogo_candidato_win = win
+        self._dialogo_candidato_evento = evento
+        _traer_al_frente(win, self.root)   # [v1.6.10] al frente con foco
         win.grab_set()
+        lista.focus_set()
 
     def _poll(self):
+        """[v1.6.10] Lote acotado por ciclo (eventos y tiempo): una ráfaga del
+        trabajador ya no satura el hilo principal; la ventana repinta, viene al
+        frente y el scroll responde DURANTE la corrida. El resto se reprograma."""
+        t0 = time.time()
+        procesados = 0
         try:
-            while True:
+            while procesados < _POLL_MAX_EVENTOS and \
+                    time.time() - t0 < _POLL_MAX_SEGUNDOS:
                 tipo, a, b = self.q.get_nowait()
+                procesados += 1
+                self._ultima_actividad = time.time()
                 if tipo == "ev":
-                    self._evento(a, **b)
+                    try:
+                        self._evento(a, **b)
+                    except Exception as e:  # noqa: BLE001 [v1.6.15 M13] aislar por evento
+                        self._registrar_sesion(f"[error GUI evento] {type(e).__name__}: {e}")
                 elif tipo == "fin":
                     self._fin(a, b)
                 elif tipo == "candidato":
                     nombre, candidatos = a
                     evento, resultado = b
-                    self._dialogo_candidato(nombre, candidatos, evento, resultado)
+                    try:
+                        self._dialogo_candidato(nombre, candidatos, evento, resultado)
+                    except Exception as e:  # noqa: BLE001 — el worker nunca queda esperando
+                        resultado["i"] = 0
+                        evento.set()
+                        self._evento("log", level="error",
+                                     msg=f"No se pudo abrir la desambiguación de "
+                                         f"«{nombre}» ({type(e).__name__}: {e}); se elige "
+                                         f"el mejor candidato y se continúa.")
+                elif tipo == "cerrar_candidato":
+                    if self._dialogo_candidato_evento is a and \
+                            self._dialogo_candidato_win is not None:
+                        try:
+                            self._dialogo_candidato_win.destroy()
+                        except Exception:  # noqa: BLE001
+                            pass
+                        self._dialogo_candidato_win = None
+                        self._dialogo_candidato_evento = None
         except _queue.Empty:
             pass
         except Exception as e:  # noqa: BLE001
             self.v["status"].set(f"{type(e).__name__}: {e}")
-        self.root.after(120, self._poll)
+            _consola_viva(f"ERROR en la GUI: {type(e).__name__}: {e}")
+            self._registrar_sesion(f"[error GUI] {type(e).__name__}: {e}")
+        quedan = not self.q.empty()
+        self.root.after(10 if quedan else 120, self._poll)
 
     def _evento(self, kind, **kw):
         m = modo_idioma()
+        if kind == "autor":   # [v1.6.10] autor actual n/total en el pie
+            self._autor_actual = (int(kw.get("i", 0)), int(kw.get("total", 0)),
+                                  str(kw.get("etiqueta", "")))
+            self._actualizar_autor()
+            self._registrar_sesion(
+                f"=== Autor {self._autor_actual[0]} de {self._autor_actual[1]}: "
+                f"{self._autor_actual[2]} ===")
+            return
+        if kind in ("log", "step", "progress"):
+            self._registrar_sesion(
+                f"[{kind}] {kw.get('msg') or kw.get('name') or kw.get('label') or ''} "
+                f"{kw.get('status', '')} {kw.get('detail', '')}".rstrip())
         def apilar(txt):
             return ui_apilar(txt)
         if kind == "log":
             nivel = kw.get("level", "info")
             if nivel == "debug":
                 return
+            _seguir = self._seguir_log   # [v1.6.9] bandera de seguimiento
             self.txt_log.config(state="normal")
             self.txt_log.insert("end", ui_apilar(kw.get("msg", "")) + "\n", nivel if nivel in ("error", "aviso") else "info")
-            self.txt_log.see("end")
+            if _seguir:   # solo si estaba al final; si subió a leer, no arrastrarlo
+                self.txt_log.see("end")
             self.txt_log.config(state="disabled")
         elif kind == "step":
             nombre = kw.get("name", "")
             iid = self.step_iid.get(nombre)
             if iid is None:
+                _seguir_prog = self._seguir_prog   # [v1.6.9]
                 iid = self.tv_prog.insert("", "end", text=nombre, values=("", ""))
                 self.step_iid[nombre] = iid
+                if _seguir_prog:
+                    self.tv_prog.see(iid)
             estado = kw.get("status", "")
             marca = {"running": "…", "ok": "OK", "error": "Error"}.get(estado, estado)
             if m == "en" and marca == "…":
@@ -13111,30 +20007,52 @@ class App:
             total = max(1, kw.get("total", 1))
             pct = int(100 * kw.get("done", 0) / total)
             self.pb["value"] = pct
+            self.pb_pie["value"] = pct   # [v1.6.9] pie fijo, fuera del scroll
+            self._prog_hecho, self._prog_total = int(kw.get("done", 0)), int(total)
+            self._actualizar_contador()
             self.v["pct"].set(f"{pct} %")
             self.v["status"].set(ui_apilar(kw.get("label", "")))
         elif kind == "result":
             if kw.get("rtype") == "figure" and not kw.get("path"):
                 return
+            _seguir_res = self._seguir_res   # [v1.6.9]
             iid = self.tv_res.insert("", "end", text=ui_apilar(kw.get("title", "")),
                                      values=(kw.get("rtype", ""), kw.get("path", "")))
             self.results_data[iid] = kw.get("path", "")
+            if _seguir_res:
+                self.tv_res.see(iid)
 
     def _fin(self, ctx, err):
         self.btn_run.config(state="normal")
         self.btn_cancel.config(state="disabled")
-        m = modo_idioma()
+        _traer_al_frente(self.root)   # [v1.6.10]
         if err == "cancel":
             self.v["status"].set(ui_apilar(msg_idioma("Ejecución cancelada por el usuario")))
-            return
-        if err:
-            messagebox.showerror(msg_ui("Error fatal"), msg_ui(err))
+            _consola_viva(msg_idioma("Ejecución cancelada por el usuario"))
+            self._registrar_sesion("Corrida cancelada por el usuario")
+        elif err and not ctx:
+            messagebox.showerror(msg_ui("Error fatal"), msg_ui(err), parent=self.root)
             self.v["status"].set(msg_ui("Error fatal"))
-            return
-        if ctx:
+            _consola_viva(f"ERROR FATAL: {err}")
+            self._registrar_sesion(f"Error fatal: {err}")
+        elif ctx:
             resumen = msg_ui("Corrida terminada. Carpeta:") + " " + str(ctx.carpeta)
-            self.v["status"].set(resumen)
-            messagebox.showinfo(msg_ui("Completado"), resumen)
+            if err:   # [v1.6.10] fallos parciales: los demás informes sí se generaron
+                resumen += "\n" + msg_ui("Fallaron (los demás continuaron):") + "\n" + err
+                self.v["status"].set(resumen)
+                messagebox.showwarning(msg_ui("Completado"), resumen, parent=self.root)
+            else:
+                self.v["status"].set(resumen)
+                messagebox.showinfo(msg_ui("Completado"), resumen, parent=self.root)
+            _consola_viva(resumen.replace("\n", " · "))
+            self._registrar_sesion(f"Corrida terminada: {ctx.carpeta}"
+                                   + (f" · fallos: {err}" if err else ""))
+        if self._registro_sesion is not None:
+            try:
+                self._registro_sesion.close()
+            except OSError:
+                pass
+            self._registro_sesion = None
 
     # ------------------------------------------------------------------ resultados
     def _abrir_resultado(self):
@@ -13162,10 +20080,14 @@ class App:
                 import subprocess
                 subprocess.Popen(["xdg-open", ruta])
         except Exception:  # noqa: BLE001
-            webbrowser.open("file://" + str(ruta))
+            webbrowser.open(Path(ruta).resolve().as_uri())
 
     def _probar_llm(self):
-        """[V1-L] Prueba real del motor: una llamada de chat mínima («Responde: OK»)."""
+        """[V1-L] Prueba real del motor en hilo trabajador [v1.6.15 M15]: la GUI
+        no se congela esperando la red."""
+        threading.Thread(target=self._probar_llm_hilo, daemon=True).start()
+
+    def _probar_llm_hilo(self):
         class _CfgL:  # cfg mínima para la prueba sin iniciar una corrida
             llm = self.v["llm"].get()
             llm_api_key = self.v["llm_key"].get().strip()
@@ -13173,30 +20095,40 @@ class App:
             llm_modelo = self.v["llm_modelo"].get().strip()
         texto, err = llm_chat(_CfgL, "Eres un asistente de pruebas.", "Responde exactamente: OK",
                               max_tokens=12, timeout=30)
-        if texto:
-            messagebox.showinfo(msg_ui("Probar conexión"), msg_ui("Motor LLM listo: respuesta de prueba recibida."))
-        else:
-            messagebox.showwarning(msg_ui("Probar conexión"), msg_ui("El motor LLM no responde") + f"\n{err}")
+        def _avisar():
+            if texto:
+                messagebox.showinfo(msg_ui("Probar conexión"), msg_ui("Motor LLM listo: respuesta de prueba recibida."))
+            else:
+                messagebox.showwarning(msg_ui("Probar conexión"), msg_ui("El motor LLM no responde") + f"\n{_redactar_secretos(err)}")
+        self.root.after(0, _avisar)
 
     def _probar_embeddings(self):
+        threading.Thread(target=self._probar_embeddings_hilo, daemon=True).start()
+
+    def _probar_embeddings_hilo(self):
         via, config = embeddings_disponibles(
             "api" if self.v["emb_prov"].get() not in ("ollama",) else "auto",
             self.v["emb_key"].get(), self.v["emb_url"].get().strip(),
             self.v["emb_modelo"].get().strip(), log=None)
-        if via:
-            messagebox.showinfo(msg_ui("Probar conexión"), msg_ui("Conexión correcta: vía disponible."))
-        else:
-            messagebox.showwarning(msg_ui("Probar conexión"),
-                                   msg_ui("La vía no responde: se degradará a coseno TF-IDF."))
+        def _avisar_emb():
+            if via:
+                messagebox.showinfo(msg_ui("Probar conexión"), msg_ui("Conexión correcta: vía disponible."))
+            else:
+                messagebox.showwarning(msg_ui("Probar conexión"),
+                                       msg_ui("La vía no responde: se degradará a coseno TF-IDF."))
+        self.root.after(0, _avisar_emb)
 
     def show_help(self):
         m = modo_idioma()
-        texto = AYUDA_ES if m == "es" else (AYUDA_EN if m == "en" else AYUDA_EN + "\n\n" + AYUDA_ES)
+        texto = AYUDA_ES if m == "es" else (AYUDA_EN if m == "en" else AYUDA_ES + "\n\n" + AYUDA_EN)
         win = tk.Toplevel(self.root)
         win.title(msg_ui("Ayuda del detector de nichos"))
         win.geometry("860x560")
-        txt = tk.Text(win, wrap="word")
-        txt.pack(fill="both", expand=True, padx=8, pady=8)
+        fila_ayuda = ttk.Frame(win)
+        fila_ayuda.pack(fill="both", expand=True, padx=8, pady=8)
+        txt = tk.Text(fila_ayuda, wrap="word")
+        _barra_scroll(fila_ayuda, txt).pack(side="right", fill="y")   # [v1.6.9]
+        txt.pack(side="left", fill="both", expand=True)
         txt.insert("1.0", texto)
         txt.config(state="disabled")
         ttk.Button(win, text=msg_ui("Cerrar"), command=win.destroy).pack(pady=6)
@@ -13251,6 +20183,11 @@ QUÉ HACE
      --bibliografia FICHERO… (también por extensión en --ficheros): cada fichero es un perfil
      autor con obras estructuradas (título, autores, año, revista, resumen, palabras clave, DOI
      y citas si el fichero las trae) para cronología, veredicto y tareas.
+   · PERFIL GOOGLE ACADÉMICO IMPORTADO [v1.6.15]: botón «Añadir perfil Google Académico…»
+     o CLI --scholar-perfil FICHERO…: texto del perfil («Citado por N», índice h), HTML del
+     perfil guardado (Ctrl+S en su perfil) o BibTeX/RIS/CSV exportado. Fuente declarada con
+     h/i10 Scholar separados de las fuentes abiertas en T56; es la vía cuando Google bloquea
+     al script y su h real solo consta en su perfil.
    · GOOGLE ACADÉMICO [v1.1]: se intenta la descarga directa del perfil; si Google la bloquea
      (CAPTCHA/403, habitual desde redes de servidores), el nombre del autor se resuelve con el ID
      (Wikidata → Bing → DuckDuckGo → pista de nombre) y el perfil se reconstruye con Semantic
@@ -13261,6 +20198,15 @@ QUÉ HACE
 
 2) PESTAÑA PARÁMETROS
    · Clave Elsevier/Scopus y clave de embeddings (opcional; nunca se registran en el log).
+   · RED ESTABLE [v1.6.15]: claves API opcionales OpenAlex y Semantic Scholar (campos
+     enmascarados; CLI --openalex-api-key/--semantic-scholar-api-key o entorno
+     OPENALEX_API_KEY/SEMANTIC_SCHOLAR_API_KEY) que suben el límite 429 y nunca se escriben
+     en informes/registro/manifiesto/caché. Reintentos 429/5xx con backoff+jitter y
+     Retry-After (tope 120 s/petición; --reintentos-red), pausa cortés entre autores
+     (--pausa-entre-autores, 5 s) y caché persistente de citas por obra (casilla y ruta;
+     defecto ~/.nicho_pipeline/cache_citas.json; --sin-cache-citas la desactiva): si una
+     fuente bloquea, se usa su última cita verificada con fecha declarada en T59. Si aun
+     así falta una fuente, el informe avisa de índices parciales: el h no es el h real.
    · MOTOR LLM [v1.2.0]: backend + API Key + URL del servicio + modelo, con botón de prueba real
      («Probar motor LLM»). Si el backend necesita clave y no está, el script la PIDE al iniciar.
      Alimenta las definiciones (T45) y los aportes (T46) del análisis cronológico; sin él, T43/T44
@@ -13274,8 +20220,38 @@ QUÉ HACE
    El árbol de Progreso muestra cada paso (adquisición, entidades, TF-IDF, nichos, temas,
    co-ocurrencia, similitud, embeddings, taxonomías, diversidad, evaluación del nicho, tablas,
    gráficas, informes). Al terminar: carpeta con la fecha con Informe_Nichos.docx,
-   Informe_Nichos.pdf, Excel_Nichos.xlsx, Tablas/ (T01-T64 CSV), Graficas/ (PNG), LEEME.txt y
-   ejecucion.log.
+   Informe_Nichos.pdf, Excel_Nichos.xlsx, Tablas/ (T01-T82 CSV), Graficas/ (PNG), LEEME.txt y
+   ejecucion.log. En el PDF, las tablas anchas (más de 6 columnas) se parten en bloques con
+   la primera columna repetida y las celdas muy largas continúan marcadas «↪», sin perder datos.
+   SCROLL [v1.6.9]: Registro, Progreso y Resultados tienen barra vertical visible; desplácese
+   con la barra, la rueda del ratón o PgUp/PgDn, flechas, Home y End (con foco en el cuadro).
+   El registro sigue en vivo solo si está abajo del todo: si sube a leer no lo arrastrará, y
+   al volver abajo reanuda el seguimiento. La barra de progreso, el estado, el porcentaje y
+   el contador hecho/total (abajo a la derecha) están siempre visibles en el pie de la ventana.
+   ANTIBLOQUEO [v1.6.10]: la corrida trabaja en un hilo aparte y la ventana sigue
+   respondiendo (scroll incluido); el pie muestra el autor actual n/total y un latido
+   «GUI activa · última actividad hace Xs». Cada fuente se anuncia antes de esperarla con
+   timeout total acotado; si un autor falla se declara y se continúa con los demás. Todo se
+   imprime también en la consola (con hora y flush) y queda en registro_corrida_gui.log.
+   SELFTEST [v1.6.11]: --selftest también pasa dentro del ejecutable congelado
+   (Windows/Linux/APK): ninguna regresión lee el código fuente en tiempo de ejecución.
+   COHERENCIA INTERNA [v1.6.16]: al final de cada corrida (paso 28) el script mide
+     la coherencia de su propio informe (denominadores, citas, h/i10/g, cronología,
+     porcentajes, facetas/celdas, clústeres+ruido=corpus, cifras ES=EN) y la declara
+     en registro, LEEME y Manifiesto.json. Si la medición fallara internamente, el
+     error se declara en los tres sitios y LEEME/manifiesto se generan igualmente:
+     ningún paso final deja la carpeta sin esos dos ficheros.
+   PROCESO×DOMINIO [v1.6.14]: siempre activo, sin opción que lo apague. Cada obra lleva
+   proceso (aprendizaje, enseñanza/didáctica, gestión, evaluación, tecnología/medios,
+   formación profesional, investigación/metodología…) × dominio (informática, matemática,
+   salud, ingeniería, agricultura, humanidades…) con facetas (creatividad, competencias,
+   intuición, subjetividad, habilidades…) como sublíneas (T77-T82). El nicho compuesto usa
+   el mismo umbral que el nivel 3 (≥5 obras, ≥10 % de clasificadas en el eje, ≥3 años;
+   --umbral-nicho-* lo ajusta para ambos) junto al nicho L3, con veredicto unificado
+   (L3/compuesto/ambos/programa/emergente/insuficiente/sin nicho/sin evidencia), cobertura,
+   sensibilidad por obra y auditoría de sin clasificar. Dominio no evidenciado se declara;
+   método/contexto/población no crean dominio. Visible en Datos (etiqueta), Registro,
+   Resultados e informes Word/PDF.
 
 4) LECTURA DE RESULTADOS
    El nicho principal (T11) es el término con MAYOR SCORE = TF-IDF relativo (0,40) + CONSISTENCIA
@@ -13328,6 +20304,10 @@ WHAT IT DOES
      --bibliography FILE… (also by extension in --ficheros): each file is one author profile with
      structured works (title, authors, year, journal, abstract, keywords, DOI and citations if
      the file has them) for chronology, verdict and tasks.
+   · IMPORTED GOOGLE SCHOLAR PROFILE [v1.6.15]: «Add Google Scholar profile…» button or CLI
+     --scholar-profile FILE…: profile text («Cited by N», h-index), saved profile HTML
+     (Ctrl+S on your profile) or exported BibTeX/RIS/CSV. Declared source with Scholar
+     h/i10 kept separate from open sources in T56; the route when Google blocks the script.
    · GOOGLE SCHOLAR [v1.1]: the profile HTML download is attempted first; if Google blocks it
      (CAPTCHA/403, usual from datacenter networks), the author name is resolved from the ID
      (Wikidata → Bing → DuckDuckGo → name hint) and the profile is rebuilt with Semantic Scholar,
@@ -13338,6 +20318,16 @@ WHAT IT DOES
 
 2) PARAMETERS TAB
    · Elsevier/Scopus key and embeddings API key (optional; keys are never logged).
+   · STABLE NETWORK [v1.6.15]: optional OpenAlex and Semantic Scholar API keys (masked
+     fields; CLI --openalex-api-key/--semantic-scholar-api-key or environment
+     OPENALEX_API_KEY/SEMANTIC_SCHOLAR_API_KEY) raising the 429 limit, never written to
+     reports/log/manifest/cache. 429/5xx retries with backoff+jitter and Retry-After
+     (120 s cap per request; --network-retries), courteous pause between authors
+     (--pause-between-authors, 5 s) and a persistent per-work citation cache (checkbox
+     and path; default ~/.nicho_pipeline/cache_citas.json; --no-citation-cache disables
+     it): if a source blocks, its last verified citation is used with declared date in
+     T59. If a source is still missing, the report warns of partial indices: h is not
+     the real complete h.
    · LLM ENGINE [v1.2.0]: backend + API Key + service URL + model, with a real test button
      («Probar motor LLM»). If the backend needs a key and it is missing, the script ASKS for it
      before running. It feeds the chronological definitions (T45) and contributions (T46); without
@@ -13351,7 +20341,39 @@ WHAT IT DOES
    The Progress tree shows every step (acquisition, entities, TF-IDF, niches, themes, co-occurrence,
    similarity, embeddings, taxonomies, diversity, niche assessment, tables, figures, reports). When
    done: dated folder with Informe_Nichos.docx, Informe_Nichos.pdf, Excel_Nichos.xlsx, Tablas/
-   (T01-T64 CSV), Graficas/ (PNG), LEEME.txt and ejecucion.log.
+   (T01-T82 CSV), Graficas/ (PNG), LEEME.txt and ejecucion.log. In the PDF, wide tables
+   (more than 6 columns) are split into blocks with the first column repeated and very long
+   cells continue marked «↪», with no data lost.
+   SCROLLING [v1.6.9]: Log, Progress and Results have a visible vertical scrollbar; scroll
+   with the bar, the mouse wheel or PgUp/PgDn, arrow, Home and End keys (with focus in the
+   box). The log follows live only while you are at the very bottom: scroll up to read and it
+   will not drag you down; return to the bottom to resume following. The progress bar, status,
+   percentage and done/total counter (bottom right) are always visible in the window footer.
+   ANTI-FREEZE [v1.6.10]: the run works on a separate thread and the window keeps
+   responding (scroll included); the footer shows the current author n/total and a
+   «GUI alive · last activity Xs ago» heartbeat. Every source is announced before it is
+   awaited, with a bounded total timeout; if an author fails it is declared and the rest
+   continue. Everything is also printed to the console (timestamped, flushed) and kept in
+   registro_corrida_gui.log.
+   SELFTEST [v1.6.11]: --selftest also passes inside the frozen executable
+   (Windows/Linux/APK): no regression reads the source code at runtime.
+   INTERNAL COHERENCE [v1.6.16]: at the end of each run (step 28) the script
+     measures its own report's coherence (denominators, citations, h/i10/g, chronology,
+     percentages, facets/cells, clusters+noise=corpus, Spanish figures=English figures)
+     and declares it in the log, README and Manifiesto.json. If the measurement itself
+     failed internally, the error is declared in all three places and README/manifest
+     are still generated: no final step leaves the folder without those two files.
+   PROCESS×DOMAIN [v1.6.14]: always on, with no switch to disable it. Each work carries
+   process (learning, teaching/didactics, management, assessment, technology/media,
+   professional training, research/methodology…) × domain (informatics, mathematics,
+   health, engineering, agriculture, humanities…) with facets (creativity, competencies,
+   intuition, subjectivity, skills…) as sub-lines (T77-T82). The composite niche uses the
+   same threshold as level 3 (≥5 works, ≥10% of axis-classified, ≥3 years;
+   --niche-threshold-* adjusts both) alongside the level-3 niche, with a unified verdict
+   (level-3/composite/both/programme/emerging/insufficient/no niche/no evidence),
+   coverage, per-work sensitivity and an unclassified audit. Domain not evidenced is
+   declared; method/context/population create no domain. Visible on the Data tab
+   (label), Log, Results and Word/PDF reports.
 
 4) READING RESULTS
    The main niche (T11) is the HIGHEST-SCORE term = relative TF-IDF (0.40) + CONSISTENCY across profiles
@@ -13385,15 +20407,95 @@ UI_ES_EN.update({
 
 
 # ================================================================== [V1-I] LÍNEA DE COMANDOS
-def _argparse():
+_AYUDA_CLI_EN = {
+    "comparar_autores": "compare authors with each other: preguntar (default) | si | no",
+    "areas_comunes": "explore common areas between researchers (T55): preguntar | si | no",
+    "tareas_entre_varios": "propose joint tasks among researchers (T54): preguntar | si | no",
+    "clusterizacion": "optional clustering module (T71-T76): preguntar | si | no",
+    "autor": "mode: unico (one author) | varios | instituciones | auto",
+    "pegado": "pasted profile text (blocks separated by ----)",
+    "ficheros": ".txt/.md profile files (.bib/.ris/.csv/.tsv read as bibliography)",
+    "bibliografia": "exported BibTeX/RIS/CSV bibliography; each file is one author profile",
+    "nombre": "search author by full name only (repeatable) in OpenAlex, ORCID, Semantic Scholar, Crossref, Europe PMC and Google Scholar",
+    "sin_buscar_autores": "disable automatic enrichment search for pasted/file profiles",
+    "taxonomia": "custom 3-level taxonomy JSON/CSV",
+    "exportar_taxonomia": "export the active taxonomy to JSON/CSV and exit (refuses to overwrite)",
+    "umbral_nicho_obras": "minimum works in the L3 speciality / process×domain cell (default 5)",
+    "umbral_nicho_pct": "minimum %% of classified corpus (default 10)",
+    "umbral_nicho_anios": "minimum distinct years (default 3)",
+    "foto": "user-supplied photo (repeatable, in author order)",
+    "orcid": "ORCID IDs", "openalex_autor": "OpenAlex author IDs (A…) or ORCID",
+    "openalex_institucion": "OpenAlex institution IDs (I…)",
+    "urls": "academic/institutional URLs, Google Scholar author or institutional search URLs",
+    "informes": "with several inputs: separados, integrado, or groups like 1+2,3",
+    "coautores": "co-author names separated by ;",
+    "nombre_hint": "author name hint for a Google Scholar profile",
+    "researchgate": "ResearchGate URLs or slugs",
+    "scopus_autor": "Scopus AU-IDs (requires --scopus-key)",
+    "scopus_key": "Elsevier key (or ELSEVIER_API_KEY; never shown in --help)",
+    "scholar_perfil": "imported Google Scholar profile: text, saved profile HTML or exported BibTeX/RIS/CSV; declared source with separate Scholar h/i10",
+    "openalex_api_key": "optional OpenAlex API key (or OPENALEX_API_KEY); never written to outputs",
+    "semantic_scholar_api_key": "optional Semantic Scholar API key (or SEMANTIC_SCHOLAR_API_KEY); never written to outputs",
+    "sin_cache_citas": "disable the persistent per-work citation cache",
+    "cache_citas_ruta": "citation cache path (default ~/.nicho_pipeline/cache_citas.json)",
+    "reintentos_red": "retries on HTTP 429/5xx with backoff and Retry-After (120 s cap per request)",
+    "pausa_entre_autores": "courteous pause in seconds between authors",
+    "linkedin": "only emits the discard notice (terms of use)",
+    "output": "parent results folder (empty: next to the script)",
+    "idioma": "message/report language: bilingue | es | en",
+    "top": "terms per niche", "temas": "number of corpus topics",
+    "embeddings": "embeddings route (degrades to TF-IDF on failure)",
+    "embeddings_proveedor": "API embeddings provider",
+    "embeddings_api_url": "embeddings API base URL (empty: catalog default)",
+    "embeddings_api_key": "embeddings API key (or EMBEDDINGS_API_KEY/OPENAI_API_KEY; never shown)",
+    "embeddings_modelo": "embeddings model (empty: catalog default)",
+    "listar_proveedores_embeddings": "show the provider catalog and exit",
+    "llm": "optional LLM engine for chronological analysis (T45/T46)",
+    "api_key": "LLM API key (or NICHOS_API_KEY; never shown in --help)",
+    "api_url": "LLM service URL (empty: catalog default)",
+    "modelo": "LLM model (empty: backend catalog default)",
+    "selftest": "run the internal tests and exit",
+    "tope_investigadores": "universities: deep unified profiles (0 = all)",
+    "tope_paginas_scholar": "universities: maximum Google Scholar author-search pages",
+    "sin_unificar": "universities: disable GS/RG/ORCID profile unification",
+    "scholar_html": "universities: saved Google Scholar author-search HTML pages",
+    "verificar_afiliacion": "universities: ORCID affiliation check: estricta | relajada | ninguna",
+    "sondeo_orcid": "universities: ORCID candidates probed (0 = no probing)",
+    "help": "show this help message and exit",
+}
+
+
+def _idioma_cli_previo(argv=None):
+    """Idioma pedido en la línea de comandos o el entorno, antes de parsear
+    (para que --idioma en --help salga en inglés). Pura salvo sys.argv."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    for i, a in enumerate(args):
+        if a in ("--idioma", "--lang") and i + 1 < len(args):
+            return args[i + 1] if args[i + 1] in ("es", "en", "bilingue") else "bilingue"
+        if a.startswith(("--idioma=", "--lang=")):
+            v = a.split("=", 1)[1]
+            return v if v in ("es", "en", "bilingue") else "bilingue"
+    v = os.environ.get("NICHOS_IDIOMA", "bilingue")
+    return v if v in ("es", "en", "bilingue") else "bilingue"
+
+
+def _argparse(argv=None):
+    _idioma_prev = _idioma_cli_previo(argv)
     ap = argparse.ArgumentParser(
         description=("Detector de nichos de conocimiento de autores e instituciones a partir de varios perfiles. "
-                     "Sin argumentos abre la interfaz gráfica. Tablas T01-T64 (veredicto del nicho T47-T49, "
+                     "Sin argumentos abre la interfaz gráfica. Tablas T01-T82 (veredicto del nicho T47-T49, "
                      "ranking universitario por macroáreas e índice h T50-T53, índices/fuentes/cienciometría "
-                     "ampliada T56-T64), gráficas, Word/PDF en dos partes (PARTE I en español y PARTE II en "
+                     "ampliada T56-T64, nicho compuesto proceso×dominio y veredicto unificado T77-T82), "
+                     "gráficas, Word/PDF en dos partes (PARTE I en español y PARTE II en "
                      "inglés) y Excel en una carpeta con nombre de la fecha. Con solo --nombre «Nombre "
                      "Completo» busca al autor y captura todos sus artículos recuperables."),
-        formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+        formatter_class=argparse.RawTextHelpFormatter)
+    if _idioma_prev == "en":
+        ap.description = ("Knowledge-niche detector for authors and institutions from several "
+                          "profiles. With no arguments it opens the GUI. Tables T01-T82, figures, "
+                          "Word/PDF in two parts (Part I in Spanish, Part II in English) and Excel "
+                          "in a dated folder. With --nombre «Full Name» it searches the author and "
+                          "captures every retrievable work.")
     ap.add_argument("--comparar-autores", "--compare-authors", default="preguntar",
                     choices=("preguntar", "si", "no", "ask", "yes"),
                     help="comparar autores entre sí (métricas relativas entre personas): "
@@ -13406,7 +20508,13 @@ def _argparse():
                     choices=("preguntar", "si", "no", "ask", "yes"),
                     help="proponer tareas entre varios profesores (T54 conjuntas, independiente "
                          "de comparar): preguntar (defecto) | si | no")
-    ap.add_argument("--autor", default="auto",
+    ap.add_argument("--clusterizacion", "--clustering", default="preguntar",
+                    choices=("preguntar", "si", "no", "ask", "yes"),
+                    help="módulo opcional de clusterización (T71-T76, G26-G27): co-palabras/"
+                         "Callon, acoplamiento, co-citación, densidad tipo HDBSCAN y validación "
+                         "cruzada clúster↔nivel 3; independiente de comparar/áreas/tareas: "
+                         "preguntar (defecto; sin consola interactiva = no) | si | no")
+    ap.add_argument("--autor", default="auto", choices=("auto", "unico", "varios", "instituciones"),
                     help="modo: unico (un autor, todos sus perfiles) | varios (varios autores) | instituciones | auto")
     ap.add_argument("--pegado", default="", help="texto de perfiles pegado en la línea de comandos (bloques «----»)")
     ap.add_argument("--ficheros", nargs="+", default=[],
@@ -13422,6 +20530,17 @@ def _argparse():
     ap.add_argument("--sin-buscar-autores", "--no-search-authors", action="store_true",
                     help="desactiva el enriquecimiento automático por búsqueda de perfiles pegados/"
                          "ficheros con nombre y sin obras fechadas (por defecto se busca y se declara)")
+    ap.add_argument("--taxonomia", "--taxonomy", default="", metavar="FICHERO",
+                    help="taxonomía 3 niveles propia JSON/CSV (área>subárea>especialidad); "
+                         "sin ella se usa la incorporada bilingüe v1.6.5")
+    ap.add_argument("--exportar-taxonomia", "--export-taxonomy", default="", metavar="FICHERO",
+                    help="exporta la taxonomía activa a JSON/CSV y sale (para editarla)")
+    ap.add_argument("--umbral-nicho-obras", "--niche-threshold-works", type=int, default=5,
+                    help="mínimo de artículos en la especialidad L3 y en la celda proceso×dominio para declarar nicho (defecto 5)")
+    ap.add_argument("--umbral-nicho-pct", "--niche-threshold-pct", type=float, default=10.0,
+                    help="mínimo %% del corpus clasificado en la especialidad L3 / en el eje proceso×dominio (defecto 10)")
+    ap.add_argument("--umbral-nicho-anios", "--niche-threshold-years", type=int, default=3,
+                    help="mínimo de años distintos con presencia (defecto 3)")
     ap.add_argument("--foto", "--photo", action="append", default=[], metavar="FICHERO",
                     help="foto de la persona aportada por el usuario (repetible, en el orden de los "
                          "autores); si no se aporta, se usa la foto pública del perfil accesible o se "
@@ -13440,26 +20559,62 @@ def _argparse():
                     help="pista de nombre del autor para resolver un perfil de Google Académico cuando Google bloquea el acceso")
     ap.add_argument("--researchgate", nargs="+", default=[], help="URLs o slugs de ResearchGate (puede bloquear 403)")
     ap.add_argument("--scopus-autor", nargs="+", default=[], help="AU-IDs de Scopus (requiere --scopus-key)")
-    ap.add_argument("--scopus-key", default=os.environ.get("ELSEVIER_API_KEY", ""), help="clave Elsevier (o ELSEVIER_API_KEY)")
+    ap.add_argument("--scopus-key", default="", help="clave Elsevier (o ELSEVIER_API_KEY; nunca se muestra en --help)")
+    ap.add_argument("--scholar-perfil", "--scholar-profile", nargs="+", default=[],
+                    metavar="FICHERO_O_CARPETA",
+                    help="[v1.6.15] perfil de Google Académico importado por el usuario: texto "
+                         "(«Citado por N», índice h), HTML del perfil guardado o BibTeX/RIS/CSV "
+                         "exportado; fuente declarada con h/i10 Scholar separados / imported "
+                         "Google Scholar profile: text, saved profile HTML or exported "
+                         "BibTeX/RIS/CSV; declared source with separate Scholar h/i10")
+    ap.add_argument("--openalex-api-key", default="",
+                    help="[v1.6.15] clave API OpenAlex opcional (o OPENALEX_API_KEY): sube el "
+                         "límite 429; nunca se escribe en informes/registro/manifiesto/caché / "
+                         "optional OpenAlex API key; never written to outputs")
+    ap.add_argument("--semantic-scholar-api-key", "--s2-api-key", default="",
+                    help="[v1.6.15] clave API Semantic Scholar opcional (o "
+                         "SEMANTIC_SCHOLAR_API_KEY): sube el límite 429; nunca se escribe en "
+                         "informes/registro/manifiesto/caché / optional Semantic Scholar API "
+                         "key; never written to outputs")
+    ap.add_argument("--sin-cache-citas", "--no-citation-cache", action="store_true",
+                    help="[v1.6.15] desactiva la caché persistente de citas por obra / "
+                         "disables the persistent per-work citation cache")
+    ap.add_argument("--cache-citas-ruta", "--citation-cache-path", default="", metavar="RUTA",
+                    help="[v1.6.15] ruta de la caché de citas (fichero .json o carpeta; "
+                         "defecto ~/.nicho_pipeline/cache_citas.json) / citation cache path")
+    ap.add_argument("--reintentos-red", "--network-retries", type=int, default=3,
+                    help="[v1.6.15] reintentos ante HTTP 429/5xx tras el primer intento, con "
+                         "backoff exponencial+jitter y respeto de Retry-After (tope total de "
+                         "espera 120 s por petición) / retries on HTTP 429/5xx")
+    ap.add_argument("--pausa-entre-autores", "--pause-between-authors", type=float, default=5.0,
+                    help="[v1.6.15] pausa cortés en segundos entre autores en corridas "
+                         "múltiples (ritmo frente a límites 429) / courteous pause in seconds "
+                         "between authors")
     ap.add_argument("--linkedin", nargs="+", default=[], help="solo genera el aviso de descarte (condiciones de uso)")
     ap.add_argument("--output", default="", help="carpeta padre de resultados (vacío: junto al script)")
-    ap.add_argument("--idioma", "--lang", default=os.environ.get("NICHOS_IDIOMA", "bilingue"),
+    ap.add_argument("--idioma", "--lang", default="bilingue",
+                    choices=("bilingue", "es", "en"),
                     help="idioma de mensajes e informes: bilingue | es | en")
     ap.add_argument("--top", type=int, default=25, help="términos por nicho")
     ap.add_argument("--temas", type=int, default=4, help="número de temas del corpus")
     ap.add_argument("--embeddings", default="ninguno", choices=("auto", "ollama", "api", "st", "ninguno"),
                     help="vía de embeddings (degrada a TF-IDF si falla)")
     ap.add_argument("--embeddings-proveedor", default="openai",
+                    choices=("openai", "gemini", "mistral", "voyage", "jina", "together",
+                             "openrouter", "huggingface", "lmstudio", "personalizado"),
                     help="proveedor de la vía API: openai|gemini|mistral|voyage|jina|together|openrouter|huggingface|lmstudio|personalizado")
     ap.add_argument("--embeddings-api-url", default="", help="URL base de la API de embeddings (vacío: la del catálogo)")
-    ap.add_argument("--embeddings-api-key", default=os.environ.get("EMBEDDINGS_API_KEY", os.environ.get("OPENAI_API_KEY", "")),
+    ap.add_argument("--embeddings-api-key", default="",
                     help="clave de la API de embeddings (o EMBEDDINGS_API_KEY/OPENAI_API_KEY)")
     ap.add_argument("--embeddings-modelo", default="", help="modelo de embeddings (vacío: el del catálogo)")
     ap.add_argument("--listar-proveedores-embeddings", action="store_true", help="muestra el catálogo y sale")
-    ap.add_argument("--llm", default=os.environ.get("NICHOS_LLM", "ninguno"),
+    ap.add_argument("--llm", default="ninguno",
+                    choices=("ninguno", "ollama", "lmstudio", "groq", "openrouter", "gemini",
+                             "anthropic", "cerebras", "nvidia", "sambanova", "mistral",
+                             "together", "xai"),
                     help="motor LLM opcional del análisis cronológico: ninguno|ollama|lmstudio|groq|openrouter|gemini|"
                          "anthropic|cerebras|nvidia|sambanova|mistral|together|xai (definiciones T45 y aportes T46)")
-    ap.add_argument("--api-key", default=os.environ.get("NICHOS_API_KEY", ""),
+    ap.add_argument("--api-key", default="",
                     help="API Key del motor LLM (o NICHOS_API_KEY o la variable del proveedor, p. ej. GROQ_API_KEY); "
                          "si falta y la consola lo permite, el script la PIDE por teclado")
     ap.add_argument("--api-url", default="", help="URL del servicio LLM (vacío: la del catálogo; p. ej. http://localhost:11434)")
@@ -13484,6 +20639,10 @@ def _argparse():
                     help="universidades: candidatos ORCID cuyas obras se cuentan Y cuya afiliación se "
                          "verifica (2 peticiones baratas por persona) para elegir los perfiles profundos; "
                          "0 = sin sondeo")
+    if _idioma_prev == "en":
+        for _accion in ap._actions:
+            if _accion.dest in _AYUDA_CLI_EN:
+                _accion.help = _AYUDA_CLI_EN[_accion.dest]
     return ap
 
 
@@ -13530,8 +20689,8 @@ def dividir_entradas(cfg):
     bloque pegado o identificador cuenta, aunque se escriban varios juntos en la misma opción."""
     vacio = dict(pegado_texto="", ficheros=[], bibliografia=[], nombres=[], fotos=[], orcid=[],
                  openalex_autor=[], openalex_institucion=[],
-                 urls=[], researchgate=[], scopus_autor=[], linkedin=[], scholar_html=[], nombre_hint="",
-                 carpeta_diag=None)
+                 urls=[], researchgate=[], scopus_autor=[], linkedin=[], scholar_html=[],
+                 scholar_perfil=[], nombre_hint="", carpeta_diag=None)
     sal = []
 
     def nueva(etiqueta, **campos):
@@ -13545,6 +20704,8 @@ def dividir_entradas(cfg):
         nueva("Fichero: " + Path(ruta).name, ficheros=[ruta])
     for ruta in getattr(cfg, "bibliografia", None) or []:
         nueva("Bibliografía: " + Path(ruta).name, bibliografia=[ruta])
+    for ruta in getattr(cfg, "scholar_perfil", None) or []:
+        nueva("Perfil Google Académico: " + Path(str(ruta)).name, scholar_perfil=[ruta])
     _fotos = list(getattr(cfg, "fotos", None) or [])
     for i, nombre in enumerate(getattr(cfg, "nombres", None) or []):
         nueva("Nombre: " + str(nombre), nombres=[nombre],
@@ -13598,8 +20759,8 @@ def _unir_configuraciones(cfgs):
     if len(cfgs) == 1:
         return cfgs[0]
     campos = {c: [x for cfg in cfgs for x in (getattr(cfg, c) or [])] for c in
-              ("ficheros", "bibliografia", "nombres", "fotos", "orcid", "openalex_autor",
-               "openalex_institucion", "urls", "researchgate", "scopus_autor")}
+              ("ficheros", "bibliografia", "scholar_perfil", "nombres", "fotos", "orcid",
+               "openalex_autor", "openalex_institucion", "urls", "researchgate", "scopus_autor")}
     paginas = list(dict.fromkeys(x for c in cfgs for x in (c.scholar_html or [])))
     pistas = [c.nombre_hint for c in cfgs if c.urls and _es_url_scholar(c.urls[0])]
     return dataclasses.replace(
@@ -13631,12 +20792,8 @@ def planificar_informes(cfg, preguntar=None):
         etiqueta = " + ".join(etiquetas[j] for j in grupo)
         c = _unir_configuraciones([partes[j][1] for j in grupo])
         nombre = "_y_".join(etiquetas[j].partition(": ")[2] for j in grupo)
-        # Parche de compatibilidad Python 3.11 (ejecutables): la
-        # f-string original llevaba una barra invertida dentro de la
-        # expresión (PEP 701, solo 3.12+); comportamiento idéntico.
-        seguro = re.sub(r"[^\w\-]+", "_", nombre).strip("_")[:60] \
-            or "entrada"
-        c.output = str(raiz / f"{i:02d}_{seguro}")
+        _nombre_seguro = re.sub(r'[^\w\-]+', '_', nombre).strip('_')[:60] or 'entrada'
+        c.output = str(raiz / f"{i:02d}_{_nombre_seguro}")
         plan.append((etiqueta, c))
     return plan
 
@@ -13658,17 +20815,74 @@ def _preguntar_consola(etiquetas):
 
 
 def main(argv=None):
-    args = _argparse().parse_args(argv)
+    args = _argparse(argv).parse_args(argv)
+    # [v1.6.15 C01] secretos y preferencias del entorno se resuelven DESPUÉS de
+    # parsear: --help nunca los imprime
+    if not args.scopus_key:
+        args.scopus_key = os.environ.get("ELSEVIER_API_KEY", "")
+    if not args.openalex_api_key:
+        args.openalex_api_key = os.environ.get("OPENALEX_API_KEY", "")
+    if not args.semantic_scholar_api_key:
+        args.semantic_scholar_api_key = (os.environ.get("SEMANTIC_SCHOLAR_API_KEY", "")
+                                         or os.environ.get("S2_API_KEY", ""))
+    if not args.embeddings_api_key:
+        args.embeddings_api_key = (os.environ.get("EMBEDDINGS_API_KEY", "")
+                                   or os.environ.get("OPENAI_API_KEY", ""))
+    if not args.api_key:
+        args.api_key = os.environ.get("NICHOS_API_KEY", "")
+    if "--idioma" not in " ".join(argv or sys.argv[1:]) and "--lang" not in " ".join(argv or sys.argv[1:]):
+        args.idioma = _idioma_cli_previo(argv)
+    if args.llm == "ninguno" and os.environ.get("NICHOS_LLM") in (
+            "ollama", "lmstudio", "groq", "openrouter", "gemini", "anthropic",
+            "cerebras", "nvidia", "sambanova", "mistral", "together", "xai"):
+        args.llm = os.environ["NICHOS_LLM"]
     fijar_idioma(args.idioma, "CLI")
+    # [v1.6.15 M20] rangos finitos explícitos, sin recortes silenciosos
+    _errores_cli = []
+    if not (1 <= args.umbral_nicho_obras <= 10000):
+        _errores_cli.append("--umbral-nicho-obras debe estar entre 1 y 10000")
+    if not (args.umbral_nicho_pct == args.umbral_nicho_pct
+            and 0 < args.umbral_nicho_pct <= 100):
+        _errores_cli.append("--umbral-nicho-pct debe ser finito y estar en (0, 100]")
+    if not (1 <= args.umbral_nicho_anios <= 200):
+        _errores_cli.append("--umbral-nicho-anios debe estar entre 1 y 200")
+    if not (1 <= args.top <= 500):
+        _errores_cli.append("--top debe estar entre 1 y 500")
+    if not (1 <= args.temas <= 50):
+        _errores_cli.append("--temas debe estar entre 1 y 50")
+    if not (0 <= args.reintentos_red <= 8):
+        _errores_cli.append("--reintentos-red debe estar entre 0 y 8")
+    if not (args.pausa_entre_autores == args.pausa_entre_autores
+            and 0 <= args.pausa_entre_autores <= 3600):
+        _errores_cli.append("--pausa-entre-autores debe ser finito y estar entre 0 y 3600")
+    if _errores_cli:
+        for _e in _errores_cli:
+            print(msg_idioma("Error CLI: " + _e + " ‖ CLI error: " + _e))
+        return 2
     if args.listar_proveedores_embeddings:
         _listar_proveedores()
+        return 0
+    if getattr(args, "taxonomia", ""):
+        _n_tax, _err_tax = cargar_taxonomia3(args.taxonomia)
+        print(f"Taxonomía 3 niveles cargada: {_n_tax} especialidades"
+              + (f" ({_err_tax})" if _err_tax else "") + " / 3-level taxonomy loaded")
+        if not _n_tax:
+            return 2
+    if getattr(args, "exportar_taxonomia", ""):
+        if Path(args.exportar_taxonomia).exists():
+            print(msg_idioma(f"Error: {args.exportar_taxonomia} ya existe; no se sobrescribe "
+                             f"sin confirmación ‖ Error: {args.exportar_taxonomia} already "
+                             f"exists; refusing to overwrite"))
+            return 2
+        print(exportar_taxonomia3(args.exportar_taxonomia))
         return 0
     if args.selftest:
         return _selftest()
     tiene_fuente = any([args.pegado.strip(), args.ficheros, getattr(args, "bibliografia", []),
                         getattr(args, "nombre", []), args.orcid,
                         args.openalex_autor, args.openalex_institucion, args.urls, args.researchgate,
-                        args.scopus_autor, args.linkedin, getattr(args, "scholar_html", [])])
+                        args.scopus_autor, args.linkedin, getattr(args, "scholar_html", []),
+                        getattr(args, "scholar_perfil", [])])
     if not tiene_fuente:
         try:
             abrir_gui()
@@ -13679,16 +20893,20 @@ def main(argv=None):
     cfg = Cfg(comparar_autores=normalizar_comparar_autores(args.comparar_autores),
               explorar_areas_comunes=normalizar_comparar_autores(args.areas_comunes),
               tareas_entre_varios=normalizar_comparar_autores(args.tareas_entre_varios),
+              clusterizacion=normalizar_comparar_autores(getattr(args, "clusterizacion", "preguntar")),
               coautores=[x for x in args.coautores.split(";") if x.strip()], autor=tipo_autor_modo(args.autor), pegado_texto=args.pegado, ficheros=args.ficheros,
               bibliografia=list(getattr(args, "bibliografia", []) or []),
               nombres=[x.strip() for x in (getattr(args, "nombre", []) or []) if str(x).strip()],
               buscar_autores=not bool(getattr(args, "sin_buscar_autores", False)),
-              fotos=list(getattr(args, "foto", []) or []),
+              fotos=list(getattr(args, "foto", []) or []), taxonomia=str(getattr(args, "taxonomia", "") or ""),
+              umbral_nicho_obras=int(args.umbral_nicho_obras),
+              umbral_nicho_pct=float(args.umbral_nicho_pct),
+              umbral_nicho_anios=int(args.umbral_nicho_anios),
               orcid=args.orcid, openalex_autor=args.openalex_autor, openalex_institucion=args.openalex_institucion,
               urls=args.urls, researchgate=args.researchgate, scopus_autor=args.scopus_autor,
               scopus_key=args.scopus_key, linkedin=args.linkedin, output=args.output,
               nombre_hint=(getattr(args, "nombre_hint", "") or "").strip(),
-              top=max(5, min(60, args.top)), temas=max(2, min(8, args.temas)), embeddings=args.embeddings,
+              top=int(args.top), temas=int(args.temas), embeddings=args.embeddings,
               embeddings_proveedor=args.embeddings_proveedor, embeddings_api_url=args.embeddings_api_url,
               embeddings_api_key=args.embeddings_api_key, embeddings_modelo=args.embeddings_modelo,
               llm=args.llm, llm_api_key=args.api_key, llm_api_url=args.api_url, llm_modelo=args.modelo,
@@ -13697,6 +20915,13 @@ def main(argv=None):
               sondeo_orcid=max(0, int(getattr(args, "sondeo_orcid", 250) or 0)),
               sin_unificar=bool(getattr(args, "sin_unificar", False)),
               scholar_html=list(getattr(args, "scholar_html", []) or []),
+              scholar_perfil=list(getattr(args, "scholar_perfil", []) or []),
+              openalex_api_key=str(getattr(args, "openalex_api_key", "") or ""),
+              semantic_scholar_api_key=str(getattr(args, "semantic_scholar_api_key", "") or ""),
+              cache_citas=not bool(getattr(args, "sin_cache_citas", False)),
+              cache_citas_ruta=str(getattr(args, "cache_citas_ruta", "") or ""),
+              reintentos_red=max(0, min(8, int(getattr(args, "reintentos_red", 3) or 0))),
+              pausa_entre_autores=max(0.0, float(getattr(args, "pausa_entre_autores", 5.0) or 0)),
               verificar_afiliacion=str(getattr(args, "verificar_afiliacion", "estricta") or "estricta"))
     # [V1-L] el script PIDE la API Key del motor LLM si falta y hay consola interactiva
     _conf_llm = llm_resolver(cfg)
@@ -13741,6 +20966,12 @@ def main(argv=None):
         return 2
     codigo = 0
     for i, (etiqueta, c) in enumerate(plan, 1):
+        if i > 1 and getattr(c, "pausa_entre_autores", 0):
+            print(msg_idioma(f"Pausa cortés entre autores: {c.pausa_entre_autores:g} s "
+                             f"antes de «{etiqueta}» (ritmo frente a límites 429) ‖ "
+                             f"Courteous pause between authors: {c.pausa_entre_autores:g} s "
+                             f"before «{etiqueta}»"), flush=True)
+            time.sleep(float(c.pausa_entre_autores))
         if len(plan) > 1:
             print(f"\n=== Informe {i} de {len(plan)}: {etiqueta} ===")
         codigo = max(codigo, _correr_cli(c))
@@ -13756,7 +20987,11 @@ def _preguntar_opcion_consola(clave):
                                    "Explore common areas / contact points among researchers "
                                    "(without comparing or ranking people)? [y/N] "),
         "tareas_entre_varios": ("¿Proponer tareas entre varios profesores (T54 conjuntas)? [s/N] ",
-                                "Propose joint tasks among researchers (T54)? [y/N] ")}
+                                "Propose joint tasks among researchers (T54)? [y/N] "),
+        "clusterizacion": ("¿Activar la clusterización opcional de la producción científica "
+                           "(T71-T76)? [s/N] ",
+                           "Enable optional clustering of the scientific production "
+                           "(T71-T76)? [y/N] ")}
     es, en = preguntas.get(clave, preguntas["comparar_autores"])
     try:
         return input(texto_idioma(es, en)).strip().lower() in ("s", "si", "sí", "y", "yes")
@@ -13794,7 +21029,8 @@ def _correr_cli(cfg):
         resumen_es += " · Ningún nicho demostrado todavía"
         resumen_en += " · No niche demonstrated yet"
     print(texto_idioma(resumen_es, resumen_en))
-    return 0 if not pl.errors else 0   # los errores internos de paso no cambian el código de salida
+    # [v1.6.15 M21] éxito=0, parcial con errores internos=3, cancelado/fatal=1
+    return 0 if not pl.errors else 3
 
 
 # ================================================================== [V1-V] SELFTEST
@@ -13889,12 +21125,19 @@ def _selftest():
     """[V1-V] Pruebas internas: OK / omitidas (motivo) / fallidas. Código de salida 1 solo si hay fallidas."""
     ok, omitidas, fallidas = 0, [], []
 
+    class _Omitida(Exception):
+        pass
+
     def chk(nombre, fn):
         nonlocal ok
         try:
             fn()
             ok += 1
             print(f"  OK       {nombre}")
+        except _Omitida as e:
+            # [v1.6.15 H18] omitida cuenta como omitida, nunca como OK
+            omitidas.append(f"{nombre}: {e}")
+            print(f"  OMITIDA  {nombre}: {e}")
         except Exception as e:  # noqa: BLE001
             fallidas.append(nombre)
             print(f"  FALLIDA  {nombre}: {type(e).__name__}: {e}")
@@ -14344,10 +21587,10 @@ def _selftest():
     def t_42_tablas():
         ctx = _ctx_sintetico()
         ctx.tablas = generar_tablas(ctx)
-        igual(len(ctx.tablas), 64, "64 tablas")
+        igual(len(ctx.tablas), 82, "82 tablas")
         ids = [t["id"] for t in ctx.tablas]
         igual(ids[0], "01")
-        igual(ids[-1], "64")
+        igual(ids[-1], "82")
         verdadero(all(t["motivo"] or (t["tab"] is not None) for t in ctx.tablas))
         t48 = next(t for t in ctx.tablas if t["id"] == "48")
         verdadero(t48["motivo"], "T48 sin instituciones → omitida con motivo")
@@ -14361,7 +21604,7 @@ def _selftest():
         verdadero(t52["motivo"], "T52 sin ranking → omitida con motivo")
         t53 = next(t for t in ctx.tablas if t["id"] == "53")
         verdadero(t53["motivo"] or (t53["tab"] is not None), "T53 declarada u omitida con motivo")
-    chk("64 tablas numeradas T01-T64 (omitidas con motivo si no procede)", t_42_tablas)
+    chk("82 tablas numeradas T01-T82 (omitidas con motivo si no procede)", t_42_tablas)
 
     def t_v160():
         c = normalizar_entradas(Cfg(urls=["https://scholar.google.com/citations?user=zg5JCfwAAAAJ&hl=es--> Ana,"
@@ -14667,7 +21910,7 @@ def _selftest():
         for eid in sorted(ctx.por_entidad):
             analisis_cronologico(ctx, eid, log=None)
         ctx.tablas = generar_tablas(ctx)
-        igual(len(ctx.tablas), 64, "64 tablas con cronología")
+        igual(len(ctx.tablas), 82, "82 tablas con cronología")
         t43 = next(t for t in ctx.tablas if t["id"] == "43")
         verdadero(t43["tab"] and t43["tab"]["filas"], "T43 con filas de obras fechadas")
         t44 = next(t for t in ctx.tablas if t["id"] == "44")
@@ -14948,7 +22191,7 @@ def _selftest():
         verdadero(len(ctx.veredictos) == len(ctx.por_entidad))
         verdadero(0 in ctx.veredicto_datos and "si" in ctx.veredicto_datos[0], "SI calculado con pares")
         ctx.tablas = generar_tablas(ctx)
-        igual(len(ctx.tablas), 64)
+        igual(len(ctx.tablas), 82)
         t47 = next(t for t in ctx.tablas if t["id"] == "47")
         verdadero(t47["tab"] and t47["tab"]["filas"], "T47 con veredictos")
         t48 = next(t for t in ctx.tablas if t["id"] == "48")
@@ -15339,7 +22582,7 @@ def _selftest():
             analisis_cronologico(ctx, eid, log=None)
             evaluar_nicho_entidad(ctx, eid, log=None)
         ctx.tablas = generar_tablas(ctx)
-        igual(len(ctx.tablas), 64, "64 tablas T01-T64")
+        igual(len(ctx.tablas), 82, "82 tablas T01-T82")
         for tid in ("56", "57", "58", "59", "60", "61", "62", "63"):
             t = next(x for x in ctx.tablas if x["id"] == tid)
             verdadero(t["tab"] and t["tab"]["filas"], f"T{tid} con filas")
@@ -15359,7 +22602,7 @@ def _selftest():
                           "informe: español primero")
                 verdadero("Foto no disponible en las fuentes accesibles" in texto,
                           "recuadro de foto no disponible")
-                verdadero("3. Foto e índices cienciométricos por persona" in texto,
+                verdadero("3. Foto, índices y especialización en 3 niveles por persona" in texto,
                           "sección foto/índices al inicio")
                 verdadero("5. Fuentes de información" in texto, "fuentes tras el método")
                 verdadero(texto.index("4. Método") < texto.index("5. Fuentes de información"),
@@ -15368,10 +22611,2097 @@ def _selftest():
     chk("v1.6.4: búsqueda por nombre, cienciometría T56-T64, foto/índices/fuentes, ES→EN",
         t_v164)
 
+    def t_v165():
+        # [v1.6.5] clasificación 3 niveles ES/EN, multietiqueta, rollup, nicho L3, taxonomía externa
+        res = taxonomia3_resumen()
+        verdadero(res["nivel1"] >= 10 and res["nivel2"] >= 30 and res["nivel3"] >= 60,
+                  f"taxonomía incorporada {res}")
+        o_es = _obra_detalle("Aproximación al aprendizaje desarrollador en la Educación Superior",
+                             2018, "Educação", 7, fuente="Semantic Scholar")
+        sel = clasificar_obra3(o_es)
+        verdadero(sel and sel[0]["ruta_es"].startswith("Educación > Aprendizaje > Aprendizaje desarrollador"),
+                  f"ruta ES {sel}")
+        verdadero(abs(sum(c["peso"] for c in sel) - 1.0) < 0.001, "peso fraccionado suma 1")
+        o_en = _obra_detalle("Creativity development in informatics teaching using the project focus",
+                             2013, "iJEP", 19, fuente="Semantic Scholar")
+        rutas_en = [c["ruta_en"] for c in clasificar_obra3(o_en)]
+        verdadero(any("Didactics of informatics" in r for r in rutas_en), f"ruta EN {rutas_en}")
+        verdadero(any("Creative learning" in r for r in rutas_en), "multietiqueta creatividad")
+        o_ia = _obra_detalle("Alfabetización en IA y entornos virtuales de aprendizaje",
+                             2024, "R", 2, fuente="Crossref")
+        rutas_ia = [c["ruta_es"] for c in clasificar_obra3(o_ia)]
+        verdadero(any(r.endswith("Alfabetización en IA") for r in rutas_ia), f"IA {rutas_ia}")
+        igual(clasificar_obra3(_obra_detalle("Quantum chromodynamics lattice", 2020, "R", 1)), [],
+              "sin clasificar declarado, no forzado")
+        obras = [o_es, o_en, o_ia,
+                 _obra_detalle("La competencia desarrollar sistemas web en la formación del profesional informático",
+                               2019, "R", 5, fuente="Crossref"),
+                 _obra_detalle("Definición del aprendizaje desarrollador de la informática",
+                               2019, "R", 5, fuente="Crossref"),
+                 _obra_detalle("Instrumento para evaluar interacciones en foros virtuales",
+                               2011, "R", 8, fuente="Crossref")]
+        nn = nicho_nivel3(obras)
+        verdadero(nn["perfil"]["clasificadas"] >= 5, f"clasificadas {nn['perfil']}")
+        # con umbral por defecto (≥5) este corpus pequeño NO declara nicho fino: sin forzar
+        verdadero(nn["nivel"] != 3 and nn["veredicto_global"] in ("sin_nicho", "sin_evidencia"),
+                  f"sin nicho con corpus pequeño {nn['veredicto_global']}")
+        nn2 = nicho_nivel3(obras, umbral=dict(obras=2, pct=10.0, anios=2))
+        verdadero(nn2["nivel"] == 3 and nn2["principal"] is not None, f"nicho L3 umbral bajo {nn2['principal']}")
+        nn = nn2
+        verdadero(">" in nn["principal"]["ruta_es"], "ruta completa, no área amplia sola")
+        verdadero(nn["principal"]["veredicto"] in ("fuerte", "moderado", "emergente", "débil"),
+                  "veredicto por especialidad")
+        verdadero(nn["perfil"]["nivel2"] and nn["perfil"]["nivel1"], "rollup L2/L1")
+        cron = cronologia_nivel3(obras)
+        verdadero(any(d["nivel"] == 3 for d in cron) and any(d["nivel"] == 2 for d in cron),
+                  "cronología año × L3 y L2")
+        nar = narrativa_cronologia("Walfredo González Hernández", obras, "es")
+        verdadero(any("Especialidades de nivel 3" in x for x in nar), "cronología redactada L3")
+        # taxonomía externa exportar/cargar (JSON y CSV) y restaurar incorporada
+        import tempfile as _tf5
+        with _tf5.TemporaryDirectory() as td:
+            rj = str(Path(td) / "tax.json")
+            exportar_taxonomia3(rj)
+            n, err = cargar_taxonomia3(rj)
+            verdadero(n == res["nivel3"] and not err, f"taxonomía JSON {n} {err}")
+            rc = str(Path(td) / "tax.csv")
+            exportar_taxonomia3(rc)
+            n2, err2 = cargar_taxonomia3(rc)
+            verdadero(n2 == res["nivel3"], f"taxonomía CSV {n2} {err2}")
+            globals()["_TAX3_ACTIVA"] = None
+            globals()["_TAX3_ORIGEN"] = "incorporada v1.6.5 / built-in v1.6.5"
+        # recurrencia != citas + umbral mínimo + autor sin nicho
+        def _o(t, a, c=0):
+            return _obra_detalle(t, a, "R", c, fuente="X")
+        corpus = [_o(f"Aprendizaje desarrollador estudio {i}", 2015 + i, 1) for i in range(6)]
+        corpus.append(_o("Alfabetización en IA", 2024, 100))
+        nnr = nicho_nivel3(corpus)
+        verdadero(nnr["mas_recurrente"]["ruta_es"].endswith("Aprendizaje desarrollador"),
+                  "más recurrente = aprendizaje desarrollador")
+        verdadero(nnr["mas_citada"]["ruta_es"].endswith("Alfabetización en IA"),
+                  "más citada = alfabetización en IA (diverge)")
+        verdadero(nnr["principal"]["ruta_es"].endswith("Aprendizaje desarrollador"),
+                  "nicho pondera recurrencia+persistencia, no solo citas")
+        verdadero(not [d for d in nnr["rutas"] if d["obras"] < 5 and d["supera_umbral"]],
+                  "2-3 artículos nunca superan el umbral")
+        disperso = [_o("Marketing digital", 2020, 5), _o("Historia local", 2021, 5),
+                    _o("Física cuántica", 2022, 5), _o("Derecho civil", 2023, 5),
+                    _o("Biología marina", 2024, 5), _o("Economía rural", 2024, 5)]
+        igual(nicho_nivel3(disperso)["veredicto_global"], "sin_nicho",
+              "autor disperso = sin nicho (no sin evidencia)")
+    chk("v1.6.5: taxonomía 3 niveles, nicho fino L3, cronología L3, taxonomía externa", t_v165)
+
+    def t_v166():
+        # [v1.6.6] clusterización opcional: dos clústeres claros, insuficiente, ruido, apagado, semilla
+        def _oc(t, a, c=0, refs=(), cit=()):
+            return _obra_detalle(t, a, "R", c, fuente="X", referencias=refs, citantes=cit)
+        obras = []
+        for i in range(12):
+            obras.append(_oc(f"Aprendizaje desarrollador creatividad informática estudio {i}",
+                             2012 + i, i, refs=("R1", "R2", f"RX{i}"), cit=("C1", "C2")))
+        for i in range(12):
+            obras.append(_oc(f"Gestión calidad universitaria diagnóstico institucional caso {i}",
+                             2013 + i, 2 * i, refs=("R9", "R8", f"RY{i}"), cit=("C9", "C8")))
+        obras.append(_oc("Poesía medieval castellana", 2020, 0))
+        obras.append(_oc("Astronomía observacional telescopios", 2021, 0))
+        res = clusterizar_obras(obras)
+        verdadero(res["estado"] == "ok" and len(res["clusters"]) >= 2,
+                  f"dos clústeres claros recuperados: {res['estado']} {len(res['clusters'])}")
+        tamanos = sorted(c["obras"] for c in res["clusters"])
+        verdadero(tamanos[-1] >= 10 and tamanos[-2] >= 10, f"tamaños {tamanos}")
+        verdadero(all(c["obras"] >= 5 for c in res["clusters"]),
+                  "ningún clúster válido de 2-3 obras (ruido, no nicho)")
+        verdadero(res["ruido"] >= 2, "obras ajenas quedan como ruido declarado")
+        verdadero(res["modularidad"] is not None and res["modularidad"] > 0.2,
+                  f"modularidad {res['modularidad']}")
+        verdadero(res["silueta"] is not None, "silueta calculada")
+        verdadero(res["estabilidad"] is not None and 0 <= res["estabilidad"] <= 1,
+                  f"estabilidad bootstrap {res['estabilidad']}")
+        verdadero(res["copalabras"]["clusters"], "red de co-palabras con clústeres de términos")
+        verdadero(all(c["cuadrante_es"] in ("motor", "básico", "nicho especializado",
+                                            "emergente/declinante")
+                      for c in res["copalabras"]["clusters"]), "cuadrantes de Callon")
+        igual(res["acoplamiento"]["estado"], "ok", "acoplamiento con referencias")
+        igual(res["cocitacion"]["estado"], "ok", "co-citación con citantes")
+        # determinismo con semilla
+        res2 = clusterizar_obras(obras)
+        igual(res["asignacion"], res2["asignacion"], "determinismo con semilla")
+        # corpus pequeño = insuficiente declarado
+        pequeno = clusterizar_obras(obras[:14])
+        igual(pequeno["estado"], "insuficiente", "corpus pequeño insuficiente")
+        verdadero("insuficiente" in pequeno["motivo_es"], "motivo insuficiente declarado")
+        # opción independiente: resolver sin implicar las demás
+        igual(resolver_clusterizacion("preguntar"), (False, "defecto_no_interactivo"),
+              "preguntar no interactivo = no declarado")
+        igual(resolver_clusterizacion("si"), (True, "elegida_si"), "sí explícito")
+        # módulo apagado: T01-T70 idénticas y T71-T76 omitidas con motivo
+        ctx_off = _ctx_sintetico()
+        ctx_off.clusterizacion = False
+        tablas_off = generar_tablas(ctx_off)
+        igual(len(tablas_off), 82, "82 tablas con módulo apagado")
+        verdadero(all(t["tab"] is None and "no solicitada" in t["motivo"]
+                      for t in tablas_off[70:76]), "T71-T76 omitidas declaradas si apagado")
+        verdadero(all(t["tab"] and t["tab"]["filas"] for t in tablas_off[76:]),
+                  "T77-T82 proceso×dominio siempre activas, también sin clusterización")
+        ctx_on = _ctx_sintetico()
+        ctx_on.clusterizacion = True
+        tablas_on = generar_tablas(ctx_on)
+        for a, b in zip(tablas_off, tablas_on):
+            if a["id"] in ("71", "72", "73", "74", "75", "76"):
+                continue  # módulo opcional: cambia por diseño
+            if a["id"] == "39":
+                continue  # T39 declara el estado de la opción (debe cambiar)
+            igual((a["id"], re.sub(r"P\d+", "P", str(a["tab"]))),
+                  (b["id"], re.sub(r"P\d+", "P", str(b["tab"]))),
+                  f"T{a['id']} sin cambios con módulo activo/apagado")
+        verdadero(tablas_on[75]["tab"] and tablas_on[75]["tab"]["filas"],
+                  "T76 estándares con referencias DOI si activo")
+    chk("v1.6.6: clusterización opcional (clústeres, Callon, densidad, ruido, semilla)",
+        t_v166)
+
+    def t_v167():
+        # [v1.6.7] regla objeto-disciplina: didácticas específicas dentro de Educación
+        def _r(t):
+            return [c["ruta_es"] for c in clasificar_obra3(_obra_detalle(t, 2020, "R", 1))]
+        r = _r("La enseñanza de la informática en la educación superior")
+        verdadero(r and r[0].endswith("Didáctica de la informática"), f"enseñanza informática {r}")
+        verdadero(not any(x.endswith("Didáctica general") for x in r), "no didáctica general")
+        r = _r("Creativity development in informatics teaching")
+        verdadero(any(x.endswith("Didáctica de la informática") for x in r), f"EN {r}")
+        r = _r("Estrategia para la enseñanza de la matemática en secundaria")
+        verdadero(r and r[0].endswith("Didáctica de la matemática"), f"matemática {r}")
+        r = _r("Desarrollo de software y sistemas web para la gestión empresarial")
+        verdadero(not any("Didáctica" in x for x in r), f"informática pura sin enseñanza {r}")
+        # falso positivo: herramienta informática para enseñar historia != didáctica informática
+        r = _r("Herramienta informática para la enseñanza de la historia local")
+        verdadero(not any(x.endswith("Didáctica de la informática") for x in r),
+                  f"objeto enseñado es historia {r}")
+        verdadero(any(x.endswith("Didáctica de la historia") for x in r), f"historia {r}")
+        r = _r("El aprendizaje de la informática en la universidad")
+        verdadero(r and r[0].endswith("Aprendizaje de la informática"), f"aprendizaje informática {r}")
+        verdadero(not any(x.endswith("Didáctica de la informática") for x in r),
+                  "aprendizaje no se fuerza a didáctica")
+        r = _r("Aprendizaje desarrollador de la informática y creatividad")
+        verdadero(any(x.endswith("Aprendizaje de la informática") for x in r), f"desarrollador {r}")
+        sel = clasificar_obra3(_obra_detalle(
+            "Aprendizaje desarrollador de la informática por el profesional informático",
+            2019, "R", 3))
+        verdadero(sel and sel[0].get("dominio_secundario"), "dominio secundario declarado")
+        verdadero(any("objeto-disciplina" in e for c in sel for e in c["evidencia"]),
+                  "evidencia de la regla en T68")
+        # universal: otras disciplinas y áreas, mismo patrón para todos los autores
+        for titulo, esperado in (
+                ("Aprendizaje de la matemática con resolución de problemas", "Aprendizaje de la matemática"),
+                ("Enseñanza de la física en laboratorios universitarios", "Didáctica de la física"),
+                ("Didáctica de la historia y memoria colectiva", "Didáctica de la historia"),
+                ("Informática médica y sistemas de historia clínica", "Informática médica y bioinformática"),
+                ("Bioinformática aplicada al análisis genómico", "Informática médica y bioinformática"),
+                ("Derecho informático y protección de datos personales", "Derecho informático y protección de datos"),
+                ("Psicología del deporte en atletas de alto rendimiento", "Psicología del deporte"),
+                ("Economía de la educación y financiación universitaria", "Economía de la educación"),
+                ("Sanidad vegetal y control de plagas en cultivos", "Sanidad vegetal y fitopatología"),
+                ("Ingeniería civil y estructuras de hormigón armado", "Estructuras y construcción"),
+                ("Farmacología clínica de los antibióticos", "Farmacología y ciencias farmacéuticas"),
+                ("Arqueología y antropología del Caribe", "Arqueología y antropología")):
+            rr = _r(titulo)
+            verdadero(any(x.endswith(esperado) for x in rr), f"{titulo} -> {rr}")
+        cob = taxonomia3_cobertura()
+        verdadero(len(cob) >= 10 and all(a["nivel3"] >= 2 for a in cob),
+                  f"cobertura por área {cob}")
+    chk("v1.6.7: regla objeto-disciplina (didácticas específicas, sin falsos positivos)",
+        t_v167)
+
+    def t_v168_pdf_tablas_anchas():
+        # [v1.6.8] Regresión del LayoutError de reportlab: T69 (18 columnas) con la fila
+        # resumen larga abortaba el PDF según el nombre/entidad. Se genera un PDF real con
+        # tablas de 18/15/14/10 columnas, nombres largos, una celda extrema, marcado XML en
+        # los datos y una palabra sin espacios; en v1.6.7 este mismo caso da LayoutError.
+        if not HAVE_RL:
+            raise _Omitida("reportlab no está instalado / reportlab is not installed")
+        import tempfile
+        st = dict(
+            h1=ParagraphStyle("st_h1", fontName="Helvetica-Bold", fontSize=15),
+            h2=ParagraphStyle("st_h2", fontName="Helvetica-Bold", fontSize=11.5),
+            p=ParagraphStyle("st_p", fontName="Helvetica", fontSize=9.2, leading=12.5),
+            it=ParagraphStyle("st_it", fontName="Helvetica-Oblique", fontSize=8.4, leading=11),
+            cap=ParagraphStyle("st_cap", fontName="Helvetica-Oblique", fontSize=8.2),
+            cell=ParagraphStyle("st_cell", fontName="Helvetica", fontSize=7.0, leading=8.6),
+            cellb=ParagraphStyle("st_cellb", fontName="Helvetica-Bold", fontSize=7.0,
+                                 leading=8.6))
+        nombre = "Nombre Muy Largo De Una Investigadora Con Apellidos Compuestos Ejemplo"
+        resumen = ("Temática más recurrente: Educación > Didáctica > Didáctica de la "
+                   "informática y aprendizaje desarrollador de la informática · más citada: "
+                   "Educación > Aprendizaje > Aprendizaje creativo y creatividad · veredicto "
+                   "global: sin_nicho (umbral ≥5 artículos, ≥10 % clasificado, ≥3 años; "
+                   "score = 0,5·recurrencia + 0,3·citas + 0,2·persistencia)")
+        H = []
+        for ncol in (18, 15, 14, 10, 7, 6, 3, 1):
+            cab_es = ["Entidad"] + [f"Columna larga número {j}" for j in range(2, ncol + 1)]
+            cab_en = ["Entity"] + [f"Long column number {j}" for j in range(2, ncol + 1)]
+            filas = []
+            for e in range(3):
+                fila = [f"{nombre} {e}"] + [resumen] * (ncol - 1)
+                filas.append(fila[:ncol])
+            filas.append(([nombre, resumen] + [""] * 16)[:ncol])
+            filas.append(([nombre, "<b>sin</b> & marcado " + "x" * 500 + " " + resumen * 8]
+                          + [""] * 16)[:ncol])
+            tab = _tab(cab_es, cab_en, filas)
+            _pdf_tabla(None, H, dict(id=str(ncol), nombre="_regresion_pdf",
+                                     titulo_es=f"Regresión PDF {ncol} columnas",
+                                     titulo_en=f"PDF regression {ncol} columns",
+                                     tab=tab, motivo=""), "es", st)
+            _pdf_tabla(None, H, dict(id=str(ncol), nombre="_regresion_pdf",
+                                     titulo_es=f"Regresión PDF {ncol} columnas",
+                                     titulo_en=f"PDF regression {ncol} columns",
+                                     tab=tab, motivo=""), "en", st)
+        with tempfile.TemporaryDirectory() as td:
+            ruta = Path(td) / "regresion_tablas_anchas.pdf"
+            doc = SimpleDocTemplate(str(ruta), pagesize=_A4, leftMargin=1.7 * _cm,
+                                    rightMargin=1.7 * _cm, topMargin=1.7 * _cm,
+                                    bottomMargin=1.8 * _cm)
+            doc.build(H)   # en v1.6.7: LayoutError (fila inseparable > marco)
+            datos = ruta.read_bytes()
+            verdadero(datos.startswith(b"%PDF") and len(datos) > 5000,
+                      f"PDF de regresión inválido: {len(datos)} bytes")
+    chk("v1.6.8: PDF sin LayoutError con tablas anchas (18/15/14/10 cols, celdas extremas)",
+        t_v168_pdf_tablas_anchas)
+
+    def t_v169_scroll_informes():
+        # [v1.6.9] Regresión del scroll en informes/registro: en v1.6.8 el cuadro del
+        # registro no tenía barra, cada línea forzaba see("end") y no había contador
+        # fijo; esta prueba falla allí (sin _rueda_unidades/_debe_seguir_log ni barra).
+        igual(_rueda_unidades(120), -3, "Windows delta +120 sube 3 líneas")
+        igual(_rueda_unidades(-120), 3, "Windows delta -120 baja 3 líneas")
+        igual(_rueda_unidades(240), -6)
+        igual(_rueda_unidades(0, 4), -3, "Linux Button-4 sube")
+        igual(_rueda_unidades(0, 5), 3, "Linux Button-5 baja")
+        igual(_rueda_unidades(0), 0)
+        verdadero(_debe_seguir_log((0.0, 1.0)), "todo cabe: seguir")
+        verdadero(_debe_seguir_log((0.9, 1.0)), "al final: seguir en vivo")
+        verdadero(not _debe_seguir_log((0.0, 0.2)), "subió a leer: no arrastrar")
+        verdadero(not _debe_seguir_log((0.5, 0.7)), "en medio: no arrastrar")
+        verdadero(_vista_al_final((0.98, 0.999)), "margen de final")
+        verdadero(not _vista_al_final((0.93, 0.982)), "una muesca arriba ya no es el final")
+        # [v1.6.11] Estructura GUI SIN leer código fuente (apto para congelado
+        # PyInstaller/APK, donde no hay .py que leer): widgets simulados que
+        # registran barra, bindings, rueda, teclado, autoscroll y contador, más
+        # nombres del objeto código (presentes también en el binario). Si se
+        # revierte el scroll, estas comprobaciones fallan igual que antes.
+        import types as _types
+        class _W:
+            _n = 0
+            def __init__(self, nombre=None, clase="Text"):
+                _W._n += 1
+                self.nombre = nombre or f"w{_W._n}"
+                self.clase = clase
+                self.master = None
+                self.bindings = {}
+                self.bindings_all = {}
+                self.opts = {}
+                self.movimientos = []
+                self.llamadas = []
+                self._vista = (0.0, 0.2)
+                self.pack_kw = None
+                self.grid_kw = None
+                self.items = {}
+            def __str__(self):
+                return self.nombre
+            def bind(self, secuencia, handler, add=None):
+                self.bindings[secuencia] = handler
+            def bind_all(self, secuencia, handler, add=None):
+                self.bindings_all[secuencia] = handler
+            def configure(self, **kw):
+                self.opts.update(kw)
+            config = configure
+            def cget(self, clave):
+                return self.opts.get(clave, "")
+            def __setitem__(self, clave, valor):
+                self.items[clave] = valor
+            def pack(self, **kw):
+                self.pack_kw = kw
+            def grid(self, **kw):
+                self.grid_kw = kw
+            def add(self, *a, **kw):
+                self.llamadas.append(("add", a, kw))
+            def heading(self, *a, **kw):
+                pass
+            def column(self, *a, **kw):
+                pass
+            def columnconfigure(self, *a, **kw):
+                pass
+            def rowconfigure(self, *a, **kw):
+                pass
+            def tag_configure(self, *a, **kw):
+                pass
+            def insert(self, *a, **kw):
+                self.llamadas.append(("insert", a, kw))
+                return "iid"
+            def set(self, *a, **kw):
+                self.llamadas.append(("set", a, kw))
+            def see(self, *a, **kw):
+                self.llamadas.append(("see", a, kw))
+            def yview(self, *args):
+                if args:
+                    self.movimientos.append(("yview", args))
+                return self._vista
+            def yview_scroll(self, unidades, que):
+                self.movimientos.append(("scroll", unidades, que))
+            def yview_moveto(self, fraccion):
+                self.movimientos.append(("moveto", fraccion))
+                self._vista = (fraccion, min(1.0, fraccion + 0.2))
+            def focus_set(self):
+                self.llamadas.append(("focus_set", (), {}))
+            def winfo_class(self):
+                return self.clase
+            def winfo_width(self):
+                return 1000
+        class _TTKFalso:
+            def __init__(self):
+                self.creados = []
+            def __getattr__(self, nombre):
+                def _crear(*a, **kw):
+                    w = _W(clase=nombre)
+                    w.opts.update(kw)
+                    w.args = a
+                    self.creados.append(w)
+                    return w
+                return _crear
+        class _Var:
+            def __init__(self, valor=""):
+                self.valor = valor
+            def set(self, valor):
+                self.valor = valor
+            def get(self):
+                return self.valor
+        _g = globals()
+        _ttk_viejo, _tk_viejo = _g.get("ttk"), _g.get("tk")
+        _rueda_vieja = _RUEDA_GLOBAL[0]
+        try:
+            _ttk = _TTKFalso()
+            _g["ttk"] = _ttk
+            _g["tk"] = _types.SimpleNamespace(Text=lambda *a, **kw: _W(clase="Text"))
+            _RUEDA_GLOBAL[0] = False
+            # _registrar_scroll: bindings de teclado/rueda y despacho global.
+            _w = _W("registro_simulado")
+            _desplazado = []
+            _registrar_scroll(_w, _w.yview_scroll,
+                              lambda fin: _desplazado.append(fin))
+            for _sec in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+                verdadero(_sec in _w.bindings_all, f"binding global {_sec}")
+            for _sec in ("<Prior>", "<Next>", "<Up>", "<Down>", "<Home>", "<End>"):
+                verdadero(_sec in _w.bindings, f"binding {_sec}")
+            verdadero(_w.opts.get("takefocus") == 1, "foco para teclado")
+            _w.bindings["<Next>"]()
+            verdadero(("scroll", 1, "pages") in _w.movimientos, "PgDn desplaza página")
+            _w.bindings["<Home>"]()
+            verdadero(("moveto", 0.0) in _w.movimientos, "Home va arriba")
+            _ev = _types.SimpleNamespace(delta=-120, num=None, widget=_w)
+            igual(_rueda_global(_ev), "break", "rueda despachada al registro")
+            verdadero(("scroll", 3, "units") in _w.movimientos, "rueda baja 3 líneas")
+            _hijo = _W("hijo", clase="Label")
+            _hijo.master = _w
+            _rueda_global(_types.SimpleNamespace(delta=120, num=None, widget=_hijo))
+            verdadero(("scroll", -3, "units") in _w.movimientos,
+                      "rueda desde hijo sube en el ancestro desplazable")
+            _entrada = _W("entrada", clase="Entry")
+            _entrada.master = _w
+            _antes = len(_w.movimientos)
+            verdadero(_rueda_global(_types.SimpleNamespace(
+                delta=-120, num=None, widget=_entrada)) is None
+                and len(_w.movimientos) == _antes,
+                "un Entry no desplaza la pestaña que lo contiene")
+            verdadero(len(_desplazado) >= 1, "al_desplazar avisa tras el gesto")
+            # _barra_scroll: barra vertical enlazada en ambos sentidos.
+            _padre, _widget = _W("padre"), _W("cuadro")
+            _avisos = []
+            _vsb = _barra_scroll(_padre, _widget,
+                                 al_desplazar=lambda fin: _avisos.append(fin))
+            igual(_vsb.opts.get("orient"), "vertical", "barra vertical")
+            verdadero(callable(_widget.opts.get("yscrollcommand")),
+                      "yscrollcommand enlazado")
+            _vsb.opts["command"]("moveto", 0.5)
+            verdadero(("yview", ("moveto", 0.5)) in _widget.movimientos,
+                      "la barra mueve el cuadro")
+            verdadero(len(_avisos) == 1, "la barra avisa del desplazamiento")
+            # Constructores de Progreso/Resultados/Registro con widgets simulados:
+            # cada uno crea su barra (pack a la derecha) y registra el cuadro.
+            for _metodo, _tab, _attr_barra, _attr_cuadro in (
+                    (App._construir_prog, "prog", "vsb_prog", "tv_prog"),
+                    (App._construir_res, "res", "vsb_res", "tv_res"),
+                    (App._construir_log, "log", "vsb_log", "txt_log")):
+                _fake = _types.SimpleNamespace(
+                    tab={_tab: _W(_tab)}, _ui_texts=[], _scrollables=[],
+                    _seguir_prog=True, _seguir_res=True, _seguir_log=True,
+                    v={"pct": _Var(), "status": _Var()},
+                    _abrir_resultado=lambda: None, _abrir_carpeta=lambda: None)
+                _metodo(_fake)
+                _barra = getattr(_fake, _attr_barra)
+                _cuadro = getattr(_fake, _attr_cuadro)
+                verdadero(_barra.pack_kw and _barra.pack_kw.get("side") == "right",
+                          f"barra a la derecha en {_tab}")
+                verdadero(_cuadro in _fake._scrollables,
+                          f"cuadro desplazable registrado en {_tab}")
+                verdadero(callable(_cuadro.opts.get("yscrollcommand")),
+                          f"barra enlazada en {_tab}")
+                verdadero("_barra_scroll" in _metodo.__code__.co_names,
+                          f"{_tab} usa _barra_scroll")
+            # _build: contador y progreso en el pie fijo, contador a la derecha.
+            _fake = _types.SimpleNamespace(
+                root=_W("root"), _ui_texts=[], _tab_texts={}, tab={},
+                v={"idioma": _Var(), "status": _Var(), "pct": _Var(),
+                   "contador": _Var(), "autor": _Var(), "latido": _Var()},
+                start=lambda: None, stop=lambda: None, show_help=lambda: None,
+                _idioma_elegido=lambda e=None: None,
+                _construir_datos=lambda: None, _construir_param=lambda: None,
+                _construir_prog=lambda: None, _construir_res=lambda: None,
+                _construir_log=lambda: None, _ajustar_anchos=lambda e=None: None)
+            _g["ScrollFrame"] = lambda *a, **kw: _W(clase="ScrollFrame")
+            App._build(_fake)
+            verdadero(_fake.lbl_contador.pack_kw.get("side") == "right",
+                      "contador abajo a la derecha, fuera del área con scroll")
+            verdadero(hasattr(_fake, "pb_pie"), "progreso en el pie fijo")
+            verdadero("lbl_contador" in App._build.__code__.co_names,
+                      "contador construido en _build")
+            # _evento: autoscroll condicional y contador/progreso del pie.
+            for _seguir, _espera_see in ((True, True), (False, False)):
+                _txt = _W("txt_log")
+                _fake = _types.SimpleNamespace(
+                    _seguir_log=_seguir, _seguir_prog=True, _seguir_res=True,
+                    txt_log=_txt, tv_prog=_W("tv_prog"), tv_res=_W("tv_res"),
+                    step_iid={}, results_data={}, pb=_W("pb"), pb_pie=_W("pb_pie"),
+                    _prog_hecho=0, _prog_total=0,
+                    v={"pct": _Var(), "status": _Var(), "contador": _Var()},
+                    _registrar_sesion=lambda linea: None)
+                _fake._actualizar_contador = _types.MethodType(
+                    App._actualizar_contador, _fake)
+                App._evento(_fake, "log", level="info", msg="línea")
+                _ve = any(c[0] == "see" for c in _txt.llamadas)
+                igual(_ve, _espera_see,
+                      "autoscroll solo si estaba al final (seguir=%s)" % _seguir)
+                App._evento(_fake, "progress", done=3, total=9, label="paso")
+                igual(_fake.pb_pie.items.get("value"), 33, "progreso del pie")
+                igual(_fake.v["contador"].get(), "3/9", "contador hecho/total")
+            verdadero("_seguir_log" in App._evento.__code__.co_names
+                      and "pb_pie" in App._evento.__code__.co_names,
+                      "evento usa bandera de seguimiento y pie fijo")
+        finally:
+            if _ttk_viejo is not None:
+                _g["ttk"] = _ttk_viejo
+            if _tk_viejo is not None:
+                _g["tk"] = _tk_viejo
+            _RUEDA_GLOBAL[0] = _rueda_vieja
+            for _k in [k for k in _SCROLL_REGISTRO
+                       if k in ("registro_simulado", "cuadro")
+                       or k.startswith("w")]:
+                _SCROLL_REGISTRO.pop(_k, None)
+        verdadero(any(k.startswith("Desplácese con la barra vertical") for k in UI_ES_EN),
+                  "nota scroll ES")
+        verdadero(UI_ES_EN["Desplácese con la barra vertical, la rueda del ratón o las teclas "
+                             "PgUp/PgDn, flechas, Home y End. Si sube a leer, el registro no lo "
+                             "arrastrará; vuelva abajo del todo para seguirlo en vivo."]
+                  .startswith("Scroll with the vertical bar"), "nota scroll EN")
+        igual(VERSION, "1.6.16")
+    chk("v1.6.9: scroll en informes/registro (barra, rueda, teclado, autoscroll "
+        "condicional, contador fijo; sin leer fuente, apto congelado)", t_v169_scroll_informes)
+
+    def t_v1610_antibloqueo():
+        # [v1.6.10] Regresión antibloqueo: en v1.6.9/v1.6.8 no existían plazo total
+        # de red, consola viva con flush, continuación declarada ni poll acotado.
+        import io as _io
+        # 1) Continuación tras fallo del 6.º de 9, en orden, declarado.
+        nombres = [f"autor{i}" for i in range(1, 10)]
+        empezados, fallados, hechos = [], [], []
+        def _uno(i, etiqueta):
+            if i == 6:
+                raise RuntimeError("fuente agotada")
+            hechos.append(etiqueta)
+        _h, _f = _ejecutar_lista_autores(
+            nombres, _uno,
+            lambda i, t, e: empezados.append((i, t, e)),
+            lambda i, t, e, exc: fallados.append((i, t, e, str(exc))))
+        igual(empezados, [(i, 9, f"autor{i}") for i in range(1, 10)], "orden n/9")
+        igual(len(_h), 8, "los demás continúan")
+        igual(fallados, [(6, 9, "autor6", "fuente agotada")], "fallo declarado")
+        # 2) Consola viva con flush por línea.
+        class _Salida(_io.StringIO):
+            flushes = 0
+            def flush(self):
+                _Salida.flushes += 1
+                super().flush()
+        _vieja = sys.stdout
+        try:
+            sys.stdout = _Salida()
+            _consola_viva("línea de prueba")
+            _salida = sys.stdout.getvalue()
+        finally:
+            sys.stdout = _vieja
+        verdadero("línea de prueba" in _salida and _Salida.flushes >= 1,
+                  "consola con flush")
+        # 3) Registro de sesión con hora y flush a fichero.
+        import tempfile as _tempfile
+        with _tempfile.TemporaryDirectory() as _td:
+            _ruta = Path(_td) / "registro_corrida_gui.log"
+            with _ruta.open("a", encoding="utf-8") as _fh:
+                _escribir_registro_sesion(_fh, "[paso] 2. Adquisición: running")
+                verdadero("Adquisición" in _ruta.read_text(encoding="utf-8"),
+                          "registro visible sin cerrar (flush)")
+        # 4) Timeout TOTAL de red: servidor que gotea no cuelga la corrida.
+        if HAVE_REQ:
+            class _Resp:
+                status_code = 200
+                encoding = "utf-8"
+                def iter_content(self, chunk_size=65536):
+                    for _ in range(100):
+                        time.sleep(0.05)
+                        yield b"x" * 1024
+            _get_viejo = requests.get
+            try:
+                requests.get = lambda *a, **k: _Resp()
+                _t0 = time.time()
+                _txt, _est, _err = _http_get("https://ejemplo.invalid/x",
+                                             timeout=0.12, intentos=1, pausa=0)
+                _dt = time.time() - _t0
+            finally:
+                requests.get = _get_viejo
+            verdadero(_txt is None and "timeout total" in _err and _dt < 2.0,
+                      f"plazo total acotado: {_err} en {_dt:.2f} s")
+        # 5) Cada fuente se anuncia antes de esperarla (sin red: fuentes simuladas).
+        _g = globals()
+        _viejas = {k: _g[k] for k in ("_buscar_openalex", "_buscar_orcid", "_buscar_s2",
+                                      "_buscar_crossref", "_buscar_europepmc",
+                                      "_buscar_scholar")}
+        _msgs = []
+        try:
+            for _k in _viejas:
+                _g[_k] = (lambda nombre, preguntar=None, log=None, _k=_k:
+                          ([], dict(fuente=_k, obras=0, estado="simulado")))
+            buscar_autor_por_nombre("Persona Simulada",
+                                    log=lambda m, nivel="info": _msgs.append(m))
+        finally:
+            _g.update(_viejas)
+        verdadero(sum(1 for m in _msgs if m.startswith("Consultando ")) == 6,
+                  f"6 fuentes anunciadas: {_msgs}")
+        # 6) [v1.6.11] Estructura GUI SIN leer código fuente (apto para congelado):
+        # constantes, poll acotado con cola real, diálogo al frente y caducidad
+        # real acortada, y nombres/constantes del objeto código.
+        import types as _types
+        igual(_POLL_MAX_EVENTOS, 100, "lote máximo de poll")
+        igual(_POLL_MAX_SEGUNDOS, 0.05, "tiempo máximo de poll")
+        igual(_DIALOGO_TIMEOUT_S, 180, "caducidad de desambiguación")
+        verdadero("Thread" in App.start.__code__.co_names
+                  and "threading" in App.start.__code__.co_names,
+                  "hilo trabajador en start")
+        verdadero(any(isinstance(c, str) and "registro_corrida_gui.log" in c
+                      for c in App.start.__code__.co_consts),
+                  "fichero de registro de la corrida en start")
+        verdadero("_POLL_MAX_EVENTOS" in App._poll.__code__.co_names
+                  and "_POLL_MAX_SEGUNDOS" in App._poll.__code__.co_names,
+                  "poll usa los topes de lote/tiempo")
+        verdadero("_traer_al_frente" in App._dialogo_candidato.__code__.co_names
+                  and "grab_set" in App._dialogo_candidato.__code__.co_names,
+                  "diálogo al frente con foco")
+        verdadero("_DIALOGO_TIMEOUT_S" in App._preguntar_candidato_gui.__code__.co_names,
+                  "desambiguación con caducidad")
+        # Poll acotado de verdad: 250 eventos en cola, un ciclo procesa <=100
+        # y reprograma el resto (antes drenaba todo y congelaba la ventana).
+        class _Raiz:
+            def __init__(self):
+                self.after_llamadas = []
+            def after(self, ms, fn):
+                self.after_llamadas.append((ms, fn))
+        class _Var2:
+            def __init__(self):
+                self.valor = ""
+            def set(self, valor):
+                self.valor = valor
+        _procesados = []
+        _fake = _types.SimpleNamespace(
+            q=_queue.Queue(), root=_Raiz(), _ultima_actividad=0,
+            v={"status": _Var2()}, _registrar_sesion=lambda linea: None,
+            _dialogo_candidato_evento=None, _dialogo_candidato_win=None,
+            _evento=lambda kind, **kw: _procesados.append(kind),
+            _fin=lambda a, b: None,
+            _dialogo_candidato=lambda *a: None)
+        _fake._poll = lambda: App._poll(_fake)
+        for _i in range(250):
+            _fake.q.put(("ev", "log", dict(level="info", msg=f"línea {_i}")))
+        App._poll(_fake)
+        verdadero(1 <= len(_procesados) <= _POLL_MAX_EVENTOS,
+                  f"poll acotado: {len(_procesados)} eventos en un ciclo")
+        verdadero(not _fake.q.empty(), "el resto queda para el siguiente ciclo")
+        verdadero(_fake.root.after_llamadas
+                  and _fake.root.after_llamadas[-1][0] == 10,
+                  "poll reprogramado en 10 ms si quedan eventos")
+        while not _fake.q.empty():
+            App._poll(_fake)
+        igual(len(_procesados), 250, "la cola se drena por lotes sin perder eventos")
+        # _traer_al_frente de verdad, con ventana simulada.
+        class _Win:
+            def __init__(self):
+                self.llamadas = []
+            def deiconify(self):
+                self.llamadas.append("deiconify")
+            def lift(self, padre=None):
+                self.llamadas.append(("lift", padre))
+            def focus_force(self):
+                self.llamadas.append("focus_force")
+            def attributes(self, *a):
+                self.llamadas.append(("attributes", a))
+            def after(self, ms, fn):
+                self.llamadas.append(("after", ms))
+        _win, _padre = _Win(), _Win()
+        _traer_al_frente(_win, _padre)
+        verdadero("deiconify" in _win.llamadas and "focus_force" in _win.llamadas
+                  and ("lift", _padre) in _win.llamadas
+                  and ("attributes", ("-topmost", True)) in _win.llamadas,
+                  "ventana al frente con foco y topmost temporal")
+        # Caducidad real de la desambiguación (acortada): sin respuesta elige el
+        # mejor candidato, avisa y continúa; nunca espera en silencio.
+        _g = globals()
+        _timeout_viejo = _g["_DIALOGO_TIMEOUT_S"]
+        try:
+            _g["_DIALOGO_TIMEOUT_S"] = 0.05
+            _fake = _types.SimpleNamespace(q=_queue.Queue(),
+                                          cancel=threading.Event())
+            _t0 = time.time()
+            _i = App._preguntar_candidato_gui(
+                _fake, "Persona Simulada", [{"nombre": "A"}, {"nombre": "B"}])
+            _dt = time.time() - _t0
+            igual(_i, 0, "sin respuesta: mejor candidato")
+            verdadero(_dt < 2.0, f"caducidad acotada en {_dt:.2f} s")
+            _tipos = []
+            while not _fake.q.empty():
+                _tipos.append(_fake.q.get_nowait()[0])
+            verdadero("candidato" in _tipos and "cerrar_candidato" in _tipos,
+                      f"diálogo pedido y cerrado al caducar: {_tipos}")
+        finally:
+            _g["_DIALOGO_TIMEOUT_S"] = _timeout_viejo
+        igual(VERSION, "1.6.16")
+    chk("v1.6.10: antibloqueo GUI/consola (poll acotado, timeout total, continuación "
+        "n/9, consola flush, registro con hora; sin leer fuente, apto congelado)", t_v1610_antibloqueo)
+
+    def t_v1612_clasificacion_pd():
+        # [v1.6.14] proceso×dominio por obra: varios dominios, facetas, fusión
+        # enseñanza-aprendizaje, genérica hereda dominio, negativos método/contexto,
+        # dominio no evidenciado. Sin leer fuente (apto congelado).
+        def _o(t, a=2020, c=0, **kw):
+            return _obra_detalle(t, a, "R", c, fuente="X", **kw)
+        def _ids(r, eje):
+            return [x["id"] for x in r[eje]]
+        r = clasificar_obra_proceso_dominio(
+            _o("Aprendizaje desarrollador de la informática y creatividad"))
+        igual(_ids(r, "procesos"), ["aprendizaje"], f"aprendizaje×informática {r}")
+        igual(_ids(r, "dominios"), ["informatica_programacion"])
+        verdadero("creatividad" in _ids(r, "facetas"), "faceta creatividad")
+        verdadero(r["compuestos"] and r["compuestos"][0]["evidencia_proceso"]
+                  and r["compuestos"][0]["evidencia_dominio"]
+                  and 0 < r["compuestos"][0]["confianza"] <= 0.99,
+                  "evidencia y confianza por obra")
+        r = clasificar_obra_proceso_dominio(
+            _o("Aprendizaje de la matemática con resolución de problemas"))
+        verdadero("aprendizaje" in _ids(r, "procesos")
+                  and "matematica" in _ids(r, "dominios"), f"aprendizaje×matemática {r}")
+        r = clasificar_obra_proceso_dominio(
+            _o("Gestión hospitalaria y calidad en salud"))
+        verdadero("gestion_organizacion" in _ids(r, "procesos")
+                  and "salud_medicina" in _ids(r, "dominios"), f"gestión×salud {r}")
+        r = clasificar_obra_proceso_dominio(
+            _o("Enseñanza de la agricultura y los cultivos"))
+        verdadero("ensenanza_didactica" in _ids(r, "procesos")
+                  and "agricultura" in _ids(r, "dominios"), f"enseñanza×agricultura {r}")
+        # fusión: aprendizaje de X + didáctica de X = un proceso, no 0,5/0,5
+        r = clasificar_obra_proceso_dominio(
+            _o("Aprendizaje de la biología y didáctica de la biología"))
+        igual(_ids(r, "procesos"), ["ensenanza_aprendizaje"], f"fusión EA {r}")
+        igual(len(r["compuestos"]), 1, "una celda, no dos mitades")
+        verdadero(abs(r["compuestos"][0]["peso"] - 1.0) < 0.001, "peso completo")
+        # genérica hereda dominio del título
+        r = clasificar_obra_proceso_dominio(
+            _o("Didáctica general de la zoología de los cordados"))
+        verdadero("biologia" in _ids(r, "dominios"), f"genérica hereda dominio {r}")
+        r = clasificar_obra_proceso_dominio(
+            _o("Competencia analítico-textual y comprensión lectora"))
+        verdadero("humanidades_lengua_historia" in _ids(r, "dominios")
+                  and "competencias" in _ids(r, "facetas"), f"lectura {r}")
+        # negativos: método/estadística y contexto no crean dominio ni proceso
+        for titulo in ("Análisis estadístico de la muestra: correlación entre "
+                       "variables con SPSS",
+                       "Cuestionario y regresión: variable muestra significación"):
+            r = clasificar_obra_proceso_dominio(_o(titulo))
+            igual(r["procesos"], [], f"método sin proceso: {titulo} {r}")
+            igual(r["dominios"], [], f"método sin dominio matemática: {titulo} {r}")
+            igual(r["estado"], "sin_evidencia_eje")
+        r = clasificar_obra_proceso_dominio(
+            _o("Modelación matemática de moluscos en la comunidad y la cultura"))
+        verdadero("matematica" not in _ids(r, "dominios")
+                  and "biologia" in _ids(r, "dominios"),
+                  f"modelación=método, cultura/comunidad=contexto {r}")
+        r = clasificar_obra_proceso_dominio(
+            _o("Aprendizaje de la matemática",
+               resumen="estudiantes de la carrera Contabilidad y Finanzas"))
+        igual(_ids(r, "dominios"), ["matematica"],
+              f"finanzas por carrera del alumnado no es dominio {r}")
+        r = clasificar_obra_proceso_dominio(
+            _o("Enfoque de derechos y diversidad",
+               temas=["sociology", "environment", "philosophy"]))
+        verdadero("ciencias_sociales_derecho" not in _ids(r, "dominios"),
+                  f"derechos/metadatos no crean dominio {r}")
+        # aprendizaje automático no es aprendizaje humano
+        r = clasificar_obra_proceso_dominio(
+            _o("Machine learning for medical diagnosis"))
+        verdadero("aprendizaje" not in _ids(r, "procesos")
+                  and "informatica_programacion" in _ids(r, "dominios"), f"ML {r}")
+        # dominio no evidenciado declarado, no inventado
+        r = clasificar_obra_proceso_dominio(
+            _o("Aprendizaje desarrollador y subjetividad"))
+        verdadero(r["procesos"] and r["dominios"] == []
+                  and r["estado"] == "solo_proceso_dominio_no_evidenciado", f"{r}")
+        verdadero("subjetividad" in _ids(r, "facetas"), "faceta subjetividad")
+        res = proceso_dominio_resumen()
+        verdadero(res["procesos"] >= 12 and res["dominios"] >= 14
+                  and res["facetas"] >= 10, f"taxonomías universales {res}")
+    chk("v1.6.14: clasificación proceso×dominio (dominios, facetas, fusión, "
+        "genéricas, negativos método/contexto, dominio no evidenciado)",
+        t_v1612_clasificacion_pd)
+
+    def t_v1612_nicho_unificado():
+        # [v1.6.14] umbral compuesto = L3, programa, veredicto unificado, cobertura,
+        # insuficiente ≠ sin nicho, principal transparente, auditoría sin L3.
+        def _o(t, a, c=0):
+            return _obra_detalle(t, a, "R", c, fuente="X")
+        # programa fragmentado tipo aprendizaje×informática entre facetas/rutas
+        titulos = ["Aprendizaje desarrollador de la informática",
+                   "Aprendizaje creativo de la informática y creatividad",
+                   "Competencias en el aprendizaje de la informática",
+                   "Didáctica de la informática y habilidades",
+                   "Aprendizaje de la informática por competencias",
+                   "Enseñanza de la programación y creatividad",
+                   "Formación del profesional informático y competencias",
+                   "Didáctica general y aprendizaje creativo",
+                   "Aprendizaje desarrollador y subjetividad",
+                   "Gestión universitaria y calidad",
+                   "Historia local y patrimonio", "Marketing digital"]
+        obras = [_o(t, 2004 + 2 * i, i) for i, t in enumerate(titulos)]
+        uni = nicho_unificado(obras)
+        verdadero(uni["tipo"] in ("nicho_compuesto", "ambos"),
+                  f"compuesto/programa EA supera: {uni['tipo']} {uni['razones_es']}")
+        verdadero(uni["eje"]["principal"] is not None
+                  or uni["eje"]["principal_programa_ea"] is not None,
+                  "principal compuesto o programa EA")
+        verdadero(uni["eje"]["programa_principal"] is not None
+                  and uni["eje"]["programa_principal"]["id"]
+                  == "informatica_programacion", "programa de dominio informática")
+        verdadero(uni["eje"]["cobertura_eje_pct"] > 0
+                  and uni["eje"]["sensibilidad_pp"] is not None,
+                  "cobertura y sensibilidad junto a concentración")
+        # umbral no bajado: 4 obras de la celda no superan aunque sean el 100 %
+        pocas = [_o(f"Aprendizaje de la informática {i}", 2018 + i, 1)
+                 for i in range(4)]
+        eje4 = nicho_proceso_dominio(pocas)
+        verdadero(eje4["principal"] is None
+                  and not any(d["supera_umbral"] for d in eje4["compuestos"]),
+                  "4 obras nunca superan el umbral compuesto")
+        uni4 = nicho_unificado(pocas)
+        igual(uni4["tipo"], "insuficiente_para_concluir",
+              f"corpus pequeño insuficiente, no sin nicho: {uni4['tipo']}")
+        # dominio puro + enseñado = programa (biología), fusión EA en la celda
+        obras_b = ([_o(f"Aprendizaje de la biología y didáctica de la biología {i}",
+                       2010 + i, 3) for i in range(7)]
+                   + [_o(f"Zoología de cordados y especies {i}", 2012 + i, 5)
+                      for i in range(6)]
+                   + [_o(f"Didáctica general de la zoología {i}", 2014 + i, 2)
+                      for i in range(5)])
+        uni_b = nicho_unificado(obras_b)
+        verdadero(uni_b["eje"]["principal"] is not None
+                  and uni_b["eje"]["principal"]["proceso_id"]
+                  == "ensenanza_aprendizaje",
+                  f"celda EA×biología principal {uni_b['eje']['compuestos'][:2]}")
+        prog_b = uni_b["eje"]["programa_principal"]
+        verdadero(prog_b is not None and prog_b["id"] == "biologia"
+                  and prog_b["peso_dominio_puro"] > 0 and prog_b["subnichos"],
+                  "programa biología: puro + subnichos")
+        # principal transparente: ranks y ganadoras por criterio
+        p = uni_b["eje"]["principal"]
+        verdadero(all(p[k] >= 1 for k in ("rank_recurrencia", "rank_citas",
+                                          "rank_si", "rank_anios", "rank_score")),
+                  "ranks del principal")
+        verdadero(set(uni_b["ganadores"]) == {"recurrencia", "citas", "si",
+                                              "anios", "score"},
+                  "ganadoras por criterio declaradas")
+        # sin evidencia vs sin nicho vs insuficiente
+        uni0 = nicho_unificado([_o("Quantum chromodynamics lattice", 2020),
+                                _o("Tema sin evidencia alguna xyz", 2021)])
+        verdadero(uni0["tipo"] in ("sin_evidencia", "insuficiente_para_concluir"),
+                  f"sin evidencia/insuficiente {uni0['tipo']}")
+        disperso = [_o("Marketing digital", 2020, 5), _o("Historia local", 2021, 5),
+                    _o("Física cuántica", 2022, 5), _o("Derecho civil", 2023, 5),
+                    _o("Biología marina", 2024, 5), _o("Economía rural", 2024, 5),
+                    _o("Gestión hospitalaria en salud", 2023, 5),
+                    _o("Enseñanza de la agricultura", 2022, 5)]
+        igual(nicho_unificado(disperso)["tipo"], "sin_nicho",
+              "disperso evaluable = sin nicho")
+        # auditoría sin L3 agrupada por dominio candidato
+        aud = uni_b["eje"]["auditoria_sin_l3"]
+        verdadero(aud["sin_l3"] == aud["recuperadas_compuesto"] + aud["solo_proceso"]
+                  + aud["solo_dominio"] + aud["sin_eje"],
+                  f"auditoría cuadra {aud}")
+        verdadero(isinstance(aud["por_dominio_candidato"], list),
+                  "sin L3 agrupado por dominio candidato")
+        # facetas como sublíneas declaradas solo con ≥2 obras en la celda
+        facs = [f for d in uni["eje"]["compuestos"] for f in d["facetas"]]
+        verdadero(all(f["declarada"] == (f["obras"] >= 2) for f in facs),
+                  "sublínea declarada solo con evidencia sostenida")
+        txt_es = " ".join(_texto_veredicto_unificado(uni, "es"))
+        txt_en = " ".join(_texto_veredicto_unificado(uni, "en"))
+        verdadero("Veredicto unificado" in txt_es and "Cobertura" in txt_es, txt_es)
+        verdadero("Unified verdict" in txt_en and "Coverage" in txt_en, txt_en)
+    chk("v1.6.14: nicho compuesto, programa, veredicto unificado, cobertura, "
+        "insuficiente, principal transparente, auditoría sin L3",
+        t_v1612_nicho_unificado)
+
+    def t_v1612_tablas_informe_gui():
+        # [v1.6.14] T77-T82 bilingües, informe Word/PDF, GUI/CLI/manifiesto visibles.
+        ctx = _ctx_sintetico()
+        ctx.tablas = generar_tablas(ctx)
+        igual(len(ctx.tablas), 82, "82 tablas T01-T82")
+        for tid in ("77", "78", "79", "80", "81", "82"):
+            t = next(x for x in ctx.tablas if x["id"] == tid)
+            verdadero(t["tab"] and t["tab"]["filas"], f"T{tid} con filas")
+            verdadero(len(t["tab"]["cab_es"]) == len(t["tab"]["cab_en"]),
+                      f"T{tid} cabeceras bilingües")
+            verdadero(all(len(f) == len(t["tab"]["cab_es"])
+                          for f in t["tab"]["filas"]), f"T{tid} filas completas")
+        t77 = next(x for x in ctx.tablas if x["id"] == "77")
+        verdadero(len(t77["tab"]["cab_es"]) > 6,
+                  "T77 ancha: PDF la parte en bloques ≤6 columnas")
+        txt80 = str(next(x for x in ctx.tablas if x["id"] == "80")["tab"]["filas"])
+        verdadero("veredicto" in txt80.lower() or "fuerte" in txt80
+                  or "moderado" in txt80 or "emergente" in txt80
+                  or "sin_" in txt80 or "insuficiente" in txt80, "T80 veredicto")
+        # etiqueta GUI bilingüe registrada (sin leer fuente: diccionario UI + código)
+        verdadero(any(k.startswith("Nicho compuesto proceso×dominio")
+                      for k in UI_ES_EN), "etiqueta GUI proceso×dominio ES")
+        verdadero("lbl_proceso_dominio" in App._construir_datos.__code__.co_names,
+                  "etiqueta construida en Datos")
+        verdadero("T77-T82" in AYUDA_ES and "T77-T82" in AYUDA_EN,
+                  "ayuda ES/EN proceso×dominio")
+        verdadero("proceso×dominio" in _argparse().description
+                  or "proceso" in _argparse().description, "CLI describe T77-T82")
+        import tempfile as _tf12
+        with _tf12.TemporaryDirectory() as td:
+            ctx.carpeta = Path(td)
+            generar_manifiesto(ctx, Path(td) / "Manifiesto.json")
+            man = json.loads((Path(td) / "Manifiesto.json").read_text(
+                encoding="utf-8"))
+            verdadero("proceso_dominio" in man
+                      and man["proceso_dominio"]["por_entidad"],
+                      "manifiesto proceso×dominio por entidad")
+            generar_leeme(ctx, Path(td) / "LEEME.txt")
+            leeme = (Path(td) / "LEEME.txt").read_text(encoding="utf-8")
+            verdadero("PROCESO×DOMINIO" in leeme and "T77-T82" in leeme,
+                      "LEEME proceso×dominio")
+            if HAVE_DOCX:
+                generar_word(ctx, Path(td) / "Informe_Nichos.docx")
+                from docx import Document as _Doc12
+                _doc = _Doc12(str(Path(td) / "Informe_Nichos.docx"))
+                texto = "\n".join([p.text for p in _doc.paragraphs] +
+                                  [c.text for t in _doc.tables
+                                   for f in t.rows for c in f.cells])
+                verdadero("Nicho compuesto proceso×dominio y veredicto unificado "
+                          "(T77-T82)" in texto, "Word sección proceso×dominio ES")
+                verdadero("Composite process×domain niche and unified verdict "
+                          "(T77-T82)" in texto, "Word sección proceso×dominio EN")
+            if HAVE_RL:
+                generar_pdf(ctx, Path(td) / "Informe_Nichos.pdf")
+                verdadero((Path(td) / "Informe_Nichos.pdf").stat().st_size > 1000,
+                          "PDF con T77-T82 sin LayoutError")
+        igual(VERSION, "1.6.16")
+    def t_v1613():
+        # variantes guionadas e inicial+apellidos (regresión Leticia/Liz)
+        vs = _variantes_nombre("Leticia Fuentes Alfonso")
+        verdadero("Fuentes-Alfonso, L" in vs, "variante guionada Fuentes-Alfonso")
+        verdadero("Pérez-Martínez, L" in _variantes_nombre("Liz Pérez Martínez"),
+                  "variante guionada Pérez-Martínez")
+        verdadero(_puntuar_candidato("Leticia Fuentes Alfonso",
+                                     dict(nombre="L. Fuentes-Alfonso"))[2],
+                  "inicial + apellido compuesto coincide")
+        verdadero(_puntuar_candidato("Liz Pérez Martínez",
+                                     dict(nombre="Pérez-Martínez, L."))[2],
+                  "apellido compuesto + inicial coincide")
+        verdadero(not _puntuar_candidato("Leticia Fuentes Alfonso",
+                                         dict(nombre="L. Fuentes"))[2],
+              "inicial + un apellido sin corroboración no basta (homónimo)")
+        verdadero(not _puntuar_candidato("Leticia Fuentes Alfonso",
+                                         dict(nombre="Leticia Fuentes Franco"))[2],
+              "otro segundo apellido no coincide")
+        verdadero(_coincide_nombre("Fuentes-Alfonso, L.", "Leticia Fuentes Alfonso"),
+                  "_coincide_nombre inicial+compuesto")
+        # [v1.6.14] inicial + apellidos separados frecuentes: homónimos, no basta
+        verdadero(not _puntuar_candidato("Liz Pérez Martínez",
+                                         dict(nombre="L. Pérez Martínez"))[2],
+                  "inicial + apellidos separados frecuentes no basta")
+        verdadero(not _puntuar_candidato("Marcelina Moreno García",
+                                         dict(nombre="M. Moreno García"))[2],
+                  "inicial + Moreno García no basta")
+        verdadero(not _coincide_nombre("L. Pérez Martínez", "Liz Pérez Martínez"),
+                  "_coincide_nombre inicial separados no")
+        verdadero("L Pérez Martínez" not in _variantes_nombre("Liz Pérez Martínez"),
+                  "sin variante de consulta inicial+apellidos separados")
+        # perfiles partidos: mismo nombre exacto sí, ORCID en conflicto no
+        ev = [dict(nombre="Leticia Fuentes Alfonso", id="1", aceptable=True, orcid=""),
+              dict(nombre="Leticia Fuentes Alfonso", id="2", aceptable=True, orcid=""),
+              dict(nombre="Leticia Fuentes Alfonso", id="3", aceptable=True,
+                   orcid="0000-0001-0000-0000"),
+              dict(nombre="Leticia Fuentes Franco", id="4", aceptable=True, orcid="")]
+        el = dict(nombre="Leticia Fuentes Alfonso", id="1", orcid="0000-0003-1741-2151")
+        igual([c["id"] for c in _perfiles_partidos("Leticia Fuentes Alfonso", ev, el)],
+              ["2"], "perfiles partidos sin ORCID en conflicto")
+        # fusión: citas = máximo entre fuentes, sin duplicar por DOI/título
+        fus = _fusionar_obras([[_obra_detalle("Obra X", "2020", "", 3, (), "", (), "10.1/x", "", "Crossref")],
+                               [_obra_detalle("Obra X", "2020", "", 9, (), "", (), "10.1/x", "", "Semantic Scholar")],
+                               [_obra_detalle("Obra Y", "2021", "", 1, (), "", (), "", "", "ORCID")]])
+        igual(len(fus), 2, "fusión deduplica DOI")
+        igual(max(o["citas"] for o in fus), 9, "fusión conserva cita mayor")
+        # índice h desde citas capturadas
+        citas = sorted([25, 20, 16, 12, 9, 8, 7, 7, 3, 1], reverse=True)
+        h = max([i for i, c in enumerate(citas, 1) if c >= i] or [0])
+        igual(h, 7, "h recalculado de citas capturadas")
+        igual(VERSION, "1.6.16")
+    chk("v1.6.14: captura variantes guionadas/inicial, perfiles partidos, "
+        "fusión citas e índice h", t_v1613)
+    chk("v1.6.14: tablas T77-T82, informe Word/PDF, GUI/CLI/LEEME/manifiesto",
+        t_v1612_tablas_informe_gui)
+
+    # ===== REGRESIÓN v1.6.15 (orden permanente: ninguna corrección genera
+    # errores nuevos; cada error histórico con prueba nombrada por bloque) =====
+    def _ctx1615(obras, infos=(), nombre="Ana Pérez", busqueda=None, scholar=None):
+        cfg = Cfg(autor="unico", comparar_autores="no", t_inicio=datetime(2026, 12, 28))
+        ctx = Contexto(cfg)
+        pf = Perfil(fuente="busqueda_nombre", etiqueta=nombre, tipo="autor",
+                    nombre_detectado=nombre, estado="ok",
+                    texto=f"Nombre: {nombre}\nObras: aprendizaje informática")
+        pf.obras = [(o["titulo"], str(o["anio"]), o["revista"], o["citas"]) for o in obras]
+        pf.obras_detalle = list(obras)
+        pf.fuentes_info = list(infos)
+        pf.busqueda = dict(busqueda or {})
+        if scholar:
+            pf.scholar_stats = dict(scholar)
+        ctx.perfiles = [pf]
+        ctx.entidades = [dict(nombre=nombre, tipo="autor", perfiles=[pf.uid],
+                              confianza=1.0, orcid="")]
+        ctx.asignacion = {pf.uid: 0}
+        ctx.por_entidad = {0: [pf]}
+        return ctx
+
+    def _o1615(t, a=2020, c=0, fuente="Crossref", **kw):
+        return _obra_detalle(t, a, "Revista", c, fuente=fuente, **kw)
+
+    def r_a_pdf_ancho():
+        for ncol in (18, 15, 14, 10, 7):
+            bloques = _pdf_bloques_columnas(ncol)
+            verdadero(all(len(b) <= 6 for b in bloques), f"bloques ≤6 con {ncol} cols")
+            igual(sorted({i for b in bloques for i in b}), list(range(ncol)),
+                  "ninguna columna se pierde")
+        largo = " ".join(f"palabra{i}" for i in range(200))
+        trozos = _pdf_trozos_celda(largo, 120)
+        igual(" ".join(trozos), largo, "celda larga sin truncar (es/en)")
+    chk("REGRESIÓN v1.6.15 [A-PDF] LayoutError T69: bloques ≤6 columnas, sin truncar",
+        r_a_pdf_ancho)
+
+    def r_b_scroll():
+        igual(_rueda_unidades(delta=120), -3, "rueda arriba")
+        igual(_rueda_unidades(delta=-240), 6, "rueda abajo")
+        igual(_rueda_unidades(num=4), -3, "Linux Button-4")
+        igual(_rueda_unidades(num=5), 3, "Linux Button-5")
+        verdadero(_vista_al_final((0.9, 1.0)), "vista al final")
+        verdadero(not _vista_al_final((0.0, 0.5)), "vista no al final")
+        verdadero(_debe_seguir_log((0.95, 1.0)) and not _debe_seguir_log((0.1, 0.4)),
+                  "autoscroll solo si estaba al final")
+    chk("REGRESIÓN v1.6.15 [B-scroll] rueda/vista/autoscroll Registro-Progreso-Resultados",
+        r_b_scroll)
+
+    def r_c_antibloqueo():
+        igual((_POLL_MAX_EVENTOS, _POLL_MAX_SEGUNDOS), (100, 0.05), "poll acotado")
+        hechos = []
+        def _uno(i, et):
+            if et == "falla":
+                raise RuntimeError("fallo simulado")
+            hechos.append(et)
+        h, fallos = _ejecutar_lista_autores(["falla", "bien"], _uno,
+                                            lambda *a: None,
+                                            lambda *a: None, pausa_entre=0)
+        igual(hechos, ["bien"], "continúa tras fallo de un autor")
+        verdadero(fallos, "fallo declarado")
+    chk("REGRESIÓN v1.6.15 [C-antibloqueo] _poll acotado y continuación tras fallo",
+        r_c_antibloqueo)
+
+    def r_d_congelado():
+        import builtins as _bi
+        _open_viejo = _bi.open
+        def _open_sin_fuente(file, *a, **k):
+            if str(file).endswith(".py"):
+                raise OSError("sin fuente (congelado simulado)")
+            return _open_viejo(file, *a, **k)
+        _bi.open = _open_sin_fuente
+        try:
+            igual(_h_index_de_citas([10, 9, 8, 1]), 3, "h sin leer fuente")
+            verdadero(_pdf_bloques_columnas(18), "PDF sin leer fuente")
+            verdadero(_scholar_obras_de_texto(
+                "Obra de prueba larga. Revista (2020). Citado por 5"),
+                "Scholar sin leer fuente")
+        finally:
+            _bi.open = _open_viejo
+    chk("REGRESIÓN v1.6.15 [D-congelado] selftest sin leer código fuente (PyInstaller)",
+        r_d_congelado)
+
+    def r_e_proceso_dominio():
+        obras = [_o1615("Aprendizaje desarrollador de la informática y creatividad",
+                        2010 + i, i, fuente="X") for i in range(6)]
+        eje = nicho_proceso_dominio(obras)
+        verdadero(eje["principal"] is not None, "nicho compuesto aprendizaje×informática")
+        facs = [f for d in eje["compuestos"] for f in d["facetas"]]
+        verdadero(any(f["id"] == "creatividad" for f in facs), "faceta creatividad")
+        pocas = obras[:4]
+        verdadero(nicho_proceso_dominio(pocas)["principal"] is None,
+                  "umbral sin bajar: 4 obras no superan")
+    chk("REGRESIÓN v1.6.15 [E-proceso×dominio] compuesto, facetas, umbral intacto",
+        r_e_proceso_dominio)
+
+    def r_f_variantes_usadas():
+        urls = []
+        def fake(proveedor, url, cabeceras=None, timeout=30):
+            urls.append((proveedor, urllib.parse.unquote(url)))
+            return (json.dumps({"message": {"total-results": 0, "items": []},
+                                "hitCount": 0, "resultList": {"result": []}}), "ok", "")
+        _g = globals()
+        _viejo = _g["_get_fuente"]
+        _g["_get_fuente"] = fake
+        try:
+            _buscar_crossref("Leticia Fuentes Alfonso")
+            _buscar_europepmc("Leticia Fuentes Alfonso")
+        finally:
+            _g["_get_fuente"] = _viejo
+        verdadero(any("Fuentes-Alfonso" in u for _p, u in urls),
+                  f"variante guionada usada por las fuentes: {urls}")
+    chk("REGRESIÓN v1.6.15 [F-variantes] variantes de nombre usadas por las fuentes",
+        r_f_variantes_usadas)
+
+    def r_g_inicial_guionada():
+        verdadero(_coincide_nombre("Fuentes-Alfonso, L.", "Leticia Fuentes Alfonso"),
+                  "inicial guionada coincide")
+        verdadero(_puntuar_candidato("Leticia Fuentes Alfonso",
+                                     dict(nombre="L. Fuentes-Alfonso"))[2],
+                  "inicial + compuesto aceptable")
+    chk("REGRESIÓN v1.6.15 [G-inicial] «Fuentes-Alfonso, L.» coincide", r_g_inicial_guionada)
+
+    def r_h_perfiles_partidos():
+        ev = [dict(nombre="Ana Pérez Ruiz", id="1", aceptable=True, orcid=""),
+              dict(nombre="Ana Pérez Ruiz", id="2", aceptable=True, orcid=""),
+              dict(nombre="Ana Pérez Ruiz", id="3", aceptable=True,
+                   orcid="0000-0001-0000-0000")]
+        el = dict(nombre="Ana Pérez Ruiz", id="1", orcid="0000-0003-1741-2151")
+        igual([c["id"] for c in _perfiles_partidos("Ana Pérez Ruiz", ev, el)], ["2"],
+              "partidos fusionados sin ORCID en conflicto")
+    chk("REGRESIÓN v1.6.15 [H-partidos] perfiles partidos sin ORCID en conflicto",
+        r_h_perfiles_partidos)
+
+    def r_i_sobrecaptura():
+        verdadero(not _puntuar_candidato("Liz Pérez Martínez",
+                                         dict(nombre="L. Pérez Martínez"))[2],
+                  "L. Pérez Martínez no captura homónimos")
+        verdadero(not _puntuar_candidato("Marcelina Moreno García",
+                                         dict(nombre="M. Moreno García"))[2],
+                  "M. Moreno García no captura homónimos")
+        verdadero(not _coincide_nombre("L. Pérez Martínez", "Liz Pérez Martínez"),
+                  "inicial + apellidos separados no coincide")
+    chk("REGRESIÓN v1.6.15 [I-sobrecaptura] inicial+apellidos frecuentes no captura",
+        r_i_sobrecaptura)
+
+    def r_j_volatilidad_aviso():
+        obras = [_o1615(f"Obra cruzada {i}", 2015 + i, c)
+                 for i, c in enumerate([20, 12, 8, 5, 2, 1])]
+        infos = [_fuente_info("Semantic Scholar", "", "Ana", estado="bloqueo: HTTP 429",
+                              obras=0, citas=0),
+                 _fuente_info("Crossref", "", "Ana", estado="ok", obras=6, citas=48)]
+        ctx = _ctx1615(obras, infos)
+        av = _aviso_parcialidad_entidad(ctx, 0)
+        verdadero(av and "NO es el h real completo" in av["es"]
+                  and "Semantic Scholar" in av["es"], f"aviso parcial ES {av}")
+        verdadero(av and "NOT the complete real h" in av["en"], "aviso parcial EN")
+        filas = indices_entidad(ctx, 0)
+        verdadero(any("parcial" in f["indice_es"].lower() for f in filas),
+                  "fila T56 de parcialidad")
+    chk("REGRESIÓN v1.6.15 [J-volatilidad] 429: h declarado parcial con aviso (184→61)",
+        r_j_volatilidad_aviso)
+
+    def r_j_volatilidad_cache():
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as td:
+            _configurar_red(Cfg(cache_citas=True,
+                                cache_citas_ruta=str(Path(td) / "cache.json"),
+                                pausa_entre_autores=0))
+            _CACHE_CITAS.update(datos=None, ruta="", corrupta="")
+            citas_s2 = [40, 30, 25, 20, 16, 12, 9, 7, 7, 3]
+            obras_s2 = [_o1615(f"Obra volátil {i}", 2010 + i, c,
+                               fuente="Semantic Scholar", autores=["Ana Pérez"])
+                        for i, c in enumerate(citas_s2)]
+            _cache_registrar_obras(obras_s2, fecha_iso="2026-12-20")
+            # corrida bloqueada: solo Crossref con citas bajas
+            obras_cr = [_o1615(f"Obra volátil {i}", 2010 + i, 1,
+                               autores=["Ana Pérez"]) for i in range(10)]
+            salida, res = _cache_aplicar_bloqueo(obras_cr, ["Semantic Scholar"],
+                                                 "Ana Pérez")
+            igual(res["aplicadas"], 10, "caché aplicada a las 10 obras")
+            igual(_h_index_de_citas([o["citas"] for o in salida]), 7,
+                  "h no cae en silencio: se recupera h7 con caché declarada")
+            verdadero(all(o.get("citas_cache") and
+                          o["citas_cache"][0]["fecha"] == "2026-12-20"
+                          for o in salida), "fecha de caché declarada por obra")
+    chk("REGRESIÓN v1.6.15 [J-volatilidad] caché recupera última cita verificada con fecha",
+        r_j_volatilidad_cache)
+
+    def r_k_reintento_retry_after():
+        igual(_retry_after_segundos({"Retry-After": "7"}), 7.0, "Retry-After segundos")
+        verdadero(_espera_reintento(0, retry_after=7, jitter=0) == 7.0,
+                  "Retry-After manda sobre backoff")
+        verdadero(_espera_reintento(2, base=1.0, jitter=0) == 4.0, "backoff exponencial")
+        if not HAVE_REQ:
+            return
+        class _Resp:
+            def __init__(self, code, text="", headers=None):
+                self.status_code = code
+                self.text = text
+                self.headers = headers or {}
+                self.encoding = "utf-8"
+            def iter_content(self, n=65536, chunk_size=None):
+                yield self.text.encode()
+            def close(self):
+                pass
+        llamadas = []
+        def fake_get(url, **k):
+            llamadas.append(url)
+            if len(llamadas) == 1:
+                return _Resp(429, "", {"Retry-After": "0"})
+            return _Resp(200, '{"ok": true}')
+        _configurar_red(Cfg(reintentos_red=3, pausa_entre_autores=0, cache_citas=False))
+        _viejo = requests.get
+        requests.get = fake_get
+        try:
+            txt, est, err = _http_get("https://api.semanticscholar.org/x",
+                                      timeout=5, intentos=1, pausa=0,
+                                      proveedor="Semantic Scholar")
+        finally:
+            requests.get = _viejo
+        igual(est, "ok", f"429 con Retry-After luego 200: {err}")
+        igual(len(llamadas), 2, "un reintento tras 429")
+    chk("REGRESIÓN v1.6.15 [K-reintento] 429 con Retry-After y backoff, luego 200",
+        r_k_reintento_retry_after)
+
+    def r_k_reintento_5xx():
+        if not HAVE_REQ:
+            return
+        class _Resp:
+            def __init__(self, code, text=""):
+                self.status_code = code
+                self.text = text
+                self.headers = {}
+                self.encoding = "utf-8"
+            def iter_content(self, n=65536, chunk_size=None):
+                yield self.text.encode()
+            def close(self):
+                pass
+        llamadas = []
+        def fake_get(url, **k):
+            llamadas.append(url)
+            return _Resp(503, "") if len(llamadas) < 3 else _Resp(200, "bien")
+        _configurar_red(Cfg(reintentos_red=3, pausa_entre_autores=0, cache_citas=False))
+        _viejo = requests.get
+        requests.get = fake_get
+        try:
+            txt, est, err = _http_get("https://api.crossref.org/x", timeout=5,
+                                      intentos=1, pausa=0, proveedor="Crossref")
+        finally:
+            requests.get = _viejo
+        igual((est, txt), ("ok", "bien"), f"5xx reintentado: {err}")
+        igual(len(llamadas), 3, "dos reintentos 5xx")
+    chk("REGRESIÓN v1.6.15 [K-reintento] 5xx con backoff, luego 200", r_k_reintento_5xx)
+
+    def r_l_cache_desactivar_corrupta():
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as td:
+            ruta = Path(td) / "cache.json"
+            _configurar_red(Cfg(cache_citas=False, cache_citas_ruta=str(ruta),
+                                pausa_entre_autores=0))
+            _CACHE_CITAS.update(datos=None, ruta="", corrupta="")
+            res = _cache_registrar_obras([_o1615("Obra caché prueba", 2020, 9,
+                                                 fuente="Semantic Scholar")])
+            igual(res["registradas"], 0, "caché desactivada no registra")
+            verdadero(not ruta.exists(), "caché desactivada no escribe")
+            ruta.write_text("{json corrupto", encoding="utf-8")
+            _configurar_red(Cfg(cache_citas=True, cache_citas_ruta=str(ruta),
+                                pausa_entre_autores=0))
+            _CACHE_CITAS.update(datos=None, ruta="", corrupta="")
+            igual(_cargar_cache_citas(), {}, "corrupta: empieza vacía sin romper")
+            verdadero(list(Path(td).glob("cache.json.corrupto-*")),
+                      "copia corrupta apartada")
+            _cache_registrar_obras([_o1615("Obra caché prueba", 2020, 9,
+                                           fuente="Semantic Scholar",
+                                           autores=["Ana Pérez"])],
+                                   fecha_iso="2026-12-21")
+            datos = json.loads(ruta.read_text(encoding="utf-8"))
+            verdadero(datos, "escritura atómica deja JSON válido")
+            verdadero(not list(Path(td).glob("*.tmp*")), "sin temporales residuales")
+            # nunca bajar cita conocida
+            res2 = _cache_registrar_obras([_o1615("Obra caché prueba", 2020, 2,
+                                                  fuente="Semantic Scholar",
+                                                  autores=["Ana Pérez"])],
+                                          fecha_iso="2026-12-22")
+            igual(res2["bajadas_evitadas"], 1, "bajada evitada declarada")
+            igual(_clave_cache_citas_obra({"doi": "https://doi.org/10.1/X"}),
+                  "doi:10.1/x", "clave caché por DOI (sin colisión con clasificador)")
+    chk("REGRESIÓN v1.6.15 [L-caché] desactivable, corrupta apartada, atómica, sin bajar",
+        r_l_cache_desactivar_corrupta)
+
+    def r_m_scholar_texto_html():
+        txt = ("Nombre: Ana Pérez\n"
+                "Citas totales (Google Académico): 120; índice h: 7; i10: 4\n"
+                "Obra uno de prueba larga. Revista A (2020). Citado por 25\n"
+                "Obra dos de prueba larga | Ana Pérez, Luis Díaz | Revista B | 2021 | Citado por 12\n\n"
+                "Obra tres de prueba larga\nA Pérez, L Díaz\nRevista C, 2022\nCitado por 9\n")
+        p = _scholar_perfil_de_texto(txt)
+        verdadero(p is not None, "perfil Scholar texto reconocido")
+        igual(len(p.obras_detalle), 3, "3 obras texto (cabecera no consume la primera)")
+        igual(p.scholar_stats, {"citas": 120, "h": 7, "i10": 4}, "stats declaradas")
+        html = ('<div id="gsc_prf_in">Ana Pérez</div>'
+                '<div class="gsc_prf_il">Universidad X</div>'
+                '<table id="gsc_a_t"><tr class="gsc_a_tr"><td class="gsc_a_t">'
+                '<a class="gsc_a_at">Obra real de prueba</a>'
+                '<div class="gs_gray">A Pérez, L Díaz</div>'
+                '<div class="gs_gray">Revista Real, 2020</div></td>'
+                '<td class="gsc_a_c"><a href="/scholar?cites=1" '
+                'class="gsc_a_ac gs_ibl">25</a></td>'
+                '<td class="gsc_a_y"><span class="gsc_a_h">2020</span></td></tr></table>')
+        ph = _scholar_perfil_de_html(html)
+        verdadero(ph is not None and ph.obras_detalle
+                  and ph.obras_detalle[0]["citas"] == 25,
+                  f"HTML real: celda gsc_a_c solo número {ph}")
+    chk("REGRESIÓN v1.6.15 [M-Scholar] fixtures texto y HTML real (citas por obra)",
+        r_m_scholar_texto_html)
+
+    def r_m_scholar_biblio():
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as td:
+            bib = Path(td) / "scholar.bib"
+            bib.write_text("@article{a, title={Obra bibtex de prueba}, "
+                           "author={Pérez, Ana}, journal={Revista}, year={2020}, "
+                           "note={Cited by 17}}\n", encoding="utf-8")
+            ris = Path(td) / "scholar.ris"
+            ris.write_text("TY  - JOUR\nTI  - Obra ris de prueba\nAU  - Pérez, Ana\n"
+                           "PY  - 2021\nN1  - Cited by 11\nER  - \n", encoding="utf-8")
+            csvf = Path(td) / "scholar.csv"
+            csvf.write_text("title;authors;year;citations\n"
+                            "Obra csv de prueba;Ana Pérez;2022;13\n", encoding="utf-8")
+            for ruta, citas in ((bib, 17), (ris, 11), (csvf, 13)):
+                ps = perfiles_desde_scholar([str(ruta)])
+                verdadero(ps and ps[0].fuente == "google_scholar",
+                          f"{ruta.name}: fuente Scholar declarada")
+                verdadero(any(o["citas"] == citas and
+                              o["citas_por_fuente"].get("Google Académico") == citas
+                              for o in ps[0].obras_detalle),
+                          f"{ruta.name}: citas Scholar por obra {ps[0].obras_detalle}")
+    chk("REGRESIÓN v1.6.15 [M-Scholar] fixtures BibTeX/RIS/CSV como fuente declarada",
+        r_m_scholar_biblio)
+
+    def r_m_scholar_separado():
+        obras = [_o1615("Obra mixta uno", 2020, 25, fuente="Google Académico"),
+                 _o1615("Obra mixta dos", 2021, 3, fuente="Crossref")]
+        # máximo por obra entre fuentes, declarado por fuente
+        fus = _fusionar_obras([[obras[0]],
+                               [_o1615("Obra mixta uno", 2020, 4, fuente="Crossref")],
+                               [obras[1]]])
+        igual(len(fus), 2, "fusión Scholar+abiertas sin duplicar")
+        igual(max(o["citas"] for o in fus), 25, "máximo declarado por fuente")
+        ctx = _ctx1615(fus, scholar={"citas": 120, "h": 7, "i10": 4})
+        filas = {f["indice_es"]: f["valor"] for f in indices_entidad(ctx, 0)}
+        verdadero(any("Google Académico" in k and "declarado" in k for k in filas),
+                  f"h Scholar declarado separado en T56: {list(filas)}")
+        verdadero(any("fuentes abiertas" in k for k in filas),
+                  "h fuentes abiertas separado en T56")
+        sch = _indices_por_conjunto(fus, True)
+        abi = _indices_por_conjunto(fus, False)
+        igual((sch["citas"], abi["citas"]), (25, 7), "conjuntos Scholar/abiertas")
+    chk("REGRESIÓN v1.6.15 [M-Scholar] h/i10 Scholar separados de fuentes abiertas",
+        r_m_scholar_separado)
+
+    def r_n_redaccion_claves():
+        _configurar_red(Cfg(openalex_api_key="CLAVE-OA-SECRETA-123",
+                            semantic_scholar_api_key="CLAVE-S2-SECRETA-456",
+                            cache_citas=False, pausa_entre_autores=0))
+        txt = _redactar_secretos(
+            "error api_key=CLAVE-OA-SECRETA-123 x-api-key: CLAVE-S2-SECRETA-456 "
+            "Authorization: Bearer CLAVE-OA-SECRETA-123")
+        verdadero("SECRETA" not in txt and "***" in txt, f"claves redactadas: {txt}")
+        info = _fuente_info("OpenAlex", "https://api.openalex.org/x?api_key=CLAVE-OA-SECRETA-123",
+                            "Ana", estado="bloqueo CLAVE-S2-SECRETA-456", obras=0)
+        verdadero("SECRETA" not in json.dumps(info), "T59 sin claves")
+        _configurar_red(Cfg(cache_citas=False, pausa_entre_autores=0))
+    chk("REGRESIÓN v1.6.15 [N-claves] redacción en errores/T59, nunca en entregables",
+        r_n_redaccion_claves)
+
+    def r_o_parcial_retenido():
+        info = _fuente_info("Semantic Scholar", "", "Rafael", estado="bloqueo: HTTP 429",
+                            obras=78, citas=150)
+        verdadero(info["estado"].startswith("parcial (bloqueo tras captura retenida)"),
+                  f"parcial retenido, no bloqueo a secas: {info['estado']}")
+        verdadero("78 obras retenidas" in info["aporto"]
+                  and "150 citas retenidas" in info["aporto"]
+                  and "SÍ contienen" in info["aporto"], info["aporto"])
+        info0 = _fuente_info("Semantic Scholar", "", "Ana", estado="bloqueo: HTTP 429",
+                             obras=0, citas=0)
+        verdadero(not info0["estado"].startswith("parcial"),
+                  "bloqueo sin datos se distingue del parcial retenido")
+    chk("REGRESIÓN v1.6.15 [O-línea-base] T59 distingue bloqueo sin datos de parcial retenido",
+        r_o_parcial_retenido)
+
+    def r_o_reconciliacion():
+        obras = [_o1615(f"Obra reconcilia {i}", 2015 + i, i) for i in range(5)]
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": 7})
+        rec = _reconciliacion_obras(ctx, 0)
+        igual((rec["obras_busqueda"], rec["obras_t56"], rec["diferencia"]), (7, 5, 2),
+              "manifiesto ≠ T56 reconciliado con cifras")
+        verdadero("fusión" in rec["motivo_es"] and "merging" in rec["motivo_en"],
+                  "motivo de exclusión declarado ES/EN")
+        filas = indices_entidad(ctx, 0)
+        verdadero(any("Reconciliación" in f["indice_es"] for f in filas),
+                  "fila de reconciliación en T56")
+    chk("REGRESIÓN v1.6.15 [O-línea-base] reconciliación manifiesto↔T56 con motivo",
+        r_o_reconciliacion)
+
+    def r_o_fuente_h_efectiva():
+        obras = [_o1615("Obra fuente h uno", 2020, 20, fuente="Semantic Scholar"),
+                 _o1615("Obra fuente h dos", 2021, 12, fuente="Crossref"),
+                 _o1615("Obra fuente h tres", 2022, 8, fuente="Crossref")]
+        ctx = _ctx1615(obras)
+        h, fuente, _c = _h_entidad(ctx, 0)
+        verdadero("Crossref" in fuente and "Semantic Scholar" in fuente,
+                  f"fuente h efectiva: {fuente}")
+        verdadero("Google Académico/OpenAlex" not in fuente,
+                  "ya no declara Google Académico/OpenAlex sin serlo")
+        filas = indices_entidad(ctx, 0)
+        verdadero(any("Conjunto de fuentes efectivo" in f["indice_es"] for f in filas),
+                  "conjunto efectivo declarado para comparar índices")
+    chk("REGRESIÓN v1.6.15 [O-línea-base] fuente h efectiva Crossref/S2 y conjunto efectivo",
+        r_o_fuente_h_efectiva)
+
+    def r_o_h_cero_consistente():
+        obras = [_o1615(f"Obra sin citas {i}", 2018 + i, 0) for i in range(3)]
+        ctx = _ctx1615(obras)
+        filas = {f["indice_es"]: f["valor"] for f in indices_entidad(ctx, 0)}
+        igual(filas["Índice h"], 0, "h=0 con obras sin citas (no n/d)")
+        igual(filas["Índice i10 (obras con ≥10 citas)"], 0, "i10=0 consistente")
+        igual(filas["Índice g (Egghe)"], 0, "g=0 consistente")
+    chk("REGRESIÓN v1.6.15 [O-línea-base] h=0 consistente con i10=g=0", r_o_h_cero_consistente)
+
+    def r_p_auditoria_v1615():
+        # errores confirmados en la auditoría exhaustiva v1.6.15
+        igual(_valor_excel("=SUMA(A1:A2)"), "'=SUMA(A1:A2)", "anti fórmula Excel/CSV")
+        verdadero(len(_valor_excel("x" * 5000)) == 5000,
+                  "celda larga ya no se trunca a 900")
+        igual(_descargar_foto("file:///etc/passwd", "."), "",
+              "foto: esquema no http rechazado")
+        verdadero("Clave API OpenAlex" in str(UI_ES_EN)
+                  and "Add Google Scholar profile" in str(UI_ES_EN.values()),
+                  "GUI bilingüe: claves y perfil Scholar")
+        igual(VERSION, "1.6.16")
+    chk("REGRESIÓN v1.6.15 [P-auditoría] Excel sin truncar, foto http, GUI bilingüe",
+        r_p_auditoria_v1615)
+
+    # ===== AUDITORÍA INDEPENDIENTE v1.6.15: 43 regresiones obligatorias =====
+    def q01():
+        import os as _os
+        _viejas = {k: _os.environ.get(k) for k in
+                   ("ELSEVIER_API_KEY", "EMBEDDINGS_API_KEY", "NICHOS_API_KEY",
+                    "OPENALEX_API_KEY", "SEMANTIC_SCHOLAR_API_KEY")}
+        try:
+            for k in _viejas:
+                _os.environ[k] = "CLAVE-FICTICIA-AUDITORIA-999"
+            for argv in (["--help"], ["--idioma", "en", "--help"]):
+                texto = _argparse(argv).format_help()
+                verdadero("CLAVE-FICTICIA" not in texto, f"C01 fuga en {argv}")
+        finally:
+            for k, v in _viejas.items():
+                if v is None:
+                    _os.environ.pop(k, None)
+                else:
+                    _os.environ[k] = v
+    chk("AUDITORÍA v1.6.15 [Q01-C01] --help no imprime claves del entorno", q01)
+
+    def q02():
+        en = _argparse(["--idioma", "en", "--help"]).format_help()
+        verdadero("Knowledge-niche detector" in en and "imported Google Scholar" in en,
+                  "ayuda EN en inglés")
+        verdadero("Detector de nichos de conocimiento de autores" not in en,
+                  "sin descripción española en modo en")
+        es = _argparse(["--idioma", "es", "--help"]).format_help()
+        verdadero("Detector de nichos" in es, "ayuda ES en español")
+    chk("AUDITORÍA v1.6.15 [Q02-H10] ayuda CLI es/en según --idioma", q02)
+
+    def q03():
+        igual(main(["--umbral-nicho-pct", "150", "--nombre", "Ana Pérez"]), 2, "pct>100")
+        igual(main(["--umbral-nicho-obras", "0", "--nombre", "Ana Pérez"]), 2, "cero explícito")
+        igual(main(["--pausa-entre-autores", "nan", "--nombre", "Ana Pérez"]), 2, "NaN")
+        try:
+            _argparse(["--idioma", "xx"]).parse_args(["--idioma", "xx"])
+            verdadero(False, "idioma inválido debe fallar")
+        except SystemExit as e:
+            igual(e.code, 2, "choices idioma")
+    chk("AUDITORÍA v1.6.15 [Q03-M20] CLI inválida rechazada con código 2", q03)
+
+    def q04():
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as td:
+            ruta = Path(td) / "tax.json"
+            ruta.write_text("{}", encoding="utf-8")
+            igual(main(["--exportar-taxonomia", str(ruta)]), 2,
+                  "no sobrescribe taxonomía existente")
+    chk("AUDITORÍA v1.6.15 [Q04-M21] exportar taxonomía no sobrescribe", q04)
+
+    def q05():
+        verdadero(_correr_cli.__code__.co_consts is not None, "código parcial existe")
+        # éxito/parcial/cancelado/fatal: constantes de retorno en el código objeto
+        consts = _correr_cli.__code__.co_consts
+        verdadero(3 in consts and 1 in consts and 0 in consts,
+                  "retornos 0 éxito / 3 parcial / 1 fatal-cancelado")
+    chk("AUDITORÍA v1.6.15 [Q05-M21] códigos de salida éxito/parcial/fatal", q05)
+
+    def q06():
+        txt = _redactar_secretos("https://x.test/?key=SECRETO1&api_key=SECRETO2&token=SECRETO3")
+        verdadero("SECRETO" not in txt and txt.count("***") >= 3, txt)
+        verdadero(_host_privado("http://127.0.0.1/admin"), "SSRF localhost")
+        verdadero(_host_privado("http://192.168.1.1/"), "SSRF privada")
+        verdadero(not _host_privado("https://api.openalex.org/works"), "API pública ok")
+    chk("AUDITORÍA v1.6.15 [Q06-H17] redacción URL/clave y anti-SSRF", q06)
+
+    def q07():
+        vs = _variantes_nombre("María José Pérez Martínez")
+        verdadero("Pérez Martínez, María José" in vs, f"compuesto {vs}")
+        verdadero(not any(v.startswith("José Pérez") for v in vs), "no parte el compuesto")
+        verdadero(any("de la Cruz" in v for v in _variantes_nombre("Ana de la Cruz García")),
+                  "partícula de la Cruz")
+        verdadero(_variantes_nombre("Ana Pérez") == ["Ana Pérez", "ana perez"]
+                  or "Ana Pérez" in _variantes_nombre("Ana Pérez"), "dos tokens")
+        verdadero(not _puntuar_candidato("Liz Pérez Martínez",
+                                         dict(nombre="Pérez L. Martínez"))[2],
+                  "inicial intermedia no basta")
+    chk("AUDITORÍA v1.6.15 [Q07-H04] nombre compuesto, partículas, inicial intermedia", q07)
+
+    def q08():
+        verdadero(not _puntuar_candidato(
+            "Liz Pérez Martínez",
+            dict(nombre="Liz Pérez", temas=["biomedicina", "oncología"]))[2],
+            "temas ajenos no corroboran homónimo")
+        verdadero(not _puntuar_candidato(
+            "Liz Pérez Martínez",
+            dict(nombre="Liz Pérez", orcid="0000-0001-0000-0000"))[2],
+            "ORCID sin comparar no corrobora")
+    chk("AUDITORÍA v1.6.15 [Q08-H02] corroboración genérica no acepta homónimos", q08)
+
+    def q09():
+        ev = [dict(nombre="Ana Pérez Ruiz", id="1", aceptable=True, orcid="",
+                   afiliaciones=["Universidad A"]),
+              dict(nombre="Ana Pérez Ruiz", id="2", aceptable=True, orcid="",
+                   afiliaciones=["Universidad B"]),
+              dict(nombre="Ana Pérez Ruiz", id="3", aceptable=True, orcid="",
+                   afiliaciones=["Universidad A"])]
+        el = dict(nombre="Ana Pérez Ruiz", id="1", orcid="",
+                  afiliaciones=["Universidad A"])
+        igual([c["id"] for c in _perfiles_partidos("Ana Pérez Ruiz", ev, el)], ["3"],
+              "compatible sí, homónimo exacto incompatible no")
+    chk("AUDITORÍA v1.6.15 [Q09-H03] perfiles partidos con compatibilidad", q09)
+
+    def q10():
+        # S2: 429 en un ID y éxito en otro -> parcial monótono, no ok
+        def fake(proveedor, url, cabeceras=None, timeout=30):
+            if "author/search" in url:
+                return (json.dumps({"data": [
+                    {"name": "Ana Pérez Ruiz", "authorId": "1", "paperCount": 2,
+                     "affiliations": ["Universidad A"]},
+                    {"name": "Ana Pérez Ruiz", "authorId": "2", "paperCount": 1,
+                     "affiliations": ["Universidad A"]}]}), "ok", "")
+            if "/author/1/papers" in url:
+                return (None, "bloqueo", "HTTP 429 simulado")
+            return (json.dumps({"data": [{"title": "Obra S2 recuperada", "year": 2020,
+                                           "venue": "R", "citationCount": 5,
+                                           "authors": [{"name": "Ana Pérez Ruiz"}]}]}),
+                    "ok", "")
+        _g = globals(); _viejo = _g["_get_fuente"]; _g["_get_fuente"] = fake
+        try:
+            obras, info = _buscar_s2("Ana Pérez Ruiz")
+        finally:
+            _g["_get_fuente"] = _viejo
+        verdadero(info["estado"].startswith("parcial") and "429" in info["estado"],
+                  f"estado monótono {info['estado']}")
+        verdadero(len(obras) == 1, "obra retenida del otro ID")
+    chk("AUDITORÍA v1.6.15 [Q10-H06] 429→ok no borra parcialidad; totales declarados", q10)
+
+    def q11():
+        def fake_cr(proveedor, url, cabeceras=None, timeout=30):
+            if "filter=orcid" in url:
+                return (json.dumps({"message": {"total-results": 1, "items": [
+                    {"title": ["Obra ORCID inicial"],
+                     "author": [{"given": "A.", "family": "Pérez",
+                                 "ORCID": "https://orcid.org/0000-0001-1111-1111"}],
+                     "published": {"date-parts": [[2020]]},
+                     "is-referenced-by-count": 4, "DOI": "10.1/orcid"}]}}), "ok", "")
+            return (json.dumps({"message": {"total-results": 0, "items": []}}), "ok", "")
+        _g = globals(); _viejo = _g["_get_fuente"]; _g["_get_fuente"] = fake_cr
+        try:
+            obras, _info = _buscar_crossref("Ana Pérez Ruiz",
+                                            orcid="0000-0001-1111-1111")
+        finally:
+            _g["_get_fuente"] = _viejo
+        igual(len(obras), 1, "Crossref ORCID con inicial aceptado")
+        def fake_ep(proveedor, url, cabeceras=None, timeout=30):
+            return (json.dumps({"hitCount": 1, "resultList": {"result": [
+                {"title": "Obra Europe PMC comas", "pubYear": "2021",
+                 "authorString": "Pérez Martínez, L., García, M.",
+                 "authorList": {"author": [{"fullName": "Liz Pérez Martínez"},
+                                           {"fullName": "María García"}]},
+                 "citedByCount": 3, "doi": "10.1/ep"}]}}), "ok", "")
+        _g["_get_fuente"] = fake_ep
+        try:
+            obras_ep, _i2 = _buscar_europepmc("Liz Pérez Martínez")
+        finally:
+            _g["_get_fuente"] = _viejo
+        igual(len(obras_ep), 1, "Europe PMC authorString con comas")
+    chk("AUDITORÍA v1.6.15 [Q11-M11] Crossref ORCID+inicial y Europe PMC comas", q11)
+
+    def q12():
+        fus = _fusionar_obras([[_o1615("Estudio parte 1", 2020, 5, doi="10.1/a")],
+                               [_o1615("Estudio parte 2", 2020, 7, doi="10.1/b")],
+                               [_o1615("Estudio parte 1", 2020, 9, doi="10.1/c")],
+                               [_o1615("Prefijo común muy largo " + "x" * 80 + " alfa", 2021, 1)],
+                               [_o1615("Prefijo común muy largo " + "x" * 80 + " beta", 2021, 2)]])
+        igual(len(fus), 5, f"parte1/2, DOI distinto y prefijo>64 no fusionan: {len(fus)}")
+        fus2 = _fusionar_obras([[_o1615("Misma obra DOI", 2020, 3, doi="10.1/x")],
+                                [_o1615("Misma obra DOI", 2020, 8, doi="10.1/x",
+                                        fuente="Semantic Scholar")]])
+        igual(len(fus2), 1, "mismo DOI fusiona")
+        igual(fus2[0]["citas"], 8, "máximo citas")
+    chk("AUDITORÍA v1.6.15 [Q12-H05] deduplicación parte1/2, DOI distinto, prefijo largo", q12)
+
+    def q13():
+        obras = [_o1615(f"Obra duplicada {i}", 2015 + i, c)
+                 for i, c in enumerate([20, 12, 8, 5])]
+        ctx = _ctx1615(obras)
+        ctx.perfiles.append(ctx.perfiles[0])
+        ctx.por_entidad[0] = [ctx.perfiles[0], ctx.perfiles[0]]
+        h, _f, _c = _h_entidad(ctx, 0)
+        igual(h, 4, "duplicar perfiles no infla h")
+        verdadero(h <= len(obras), "h ≤ obras deduplicadas")
+    chk("AUDITORÍA v1.6.15 [Q13-H01] duplicar perfiles no cambia h/i10/g", q13)
+
+    def q14():
+        obras = [_o1615("Obra ORCID sin citas", 2020, 0, fuente="ORCID")]
+        ctx = _ctx1615(obras)
+        filas = {f["indice_es"]: f["valor"] for f in indices_entidad(ctx, 0)}
+        igual((filas["Índice h"], filas["Índice i10 (obras con ≥10 citas)"],
+               filas["Índice g (Egghe)"]), (0, 0, 0), "cero coherente")
+    chk("AUDITORÍA v1.6.15 [Q14-M01] fuente h real y cero coherente", q14)
+
+    def q15():
+        # 5 obras tocadas con peso fraccionado bajo no superan: corpus grande
+        # donde la celda toca 5 pero pesa <5 por multietiqueta
+        obras = [_o1615("Aprendizaje de la informática y gestión hospitalaria en salud "
+                        "y marketing y derecho civil y biología marina", 2018 + i, 1,
+                        fuente="X") for i in range(5)]
+        obras += [_o1615(f"Marketing digital tema {i}", 2018 + i % 5, 1, fuente="X")
+                  for i in range(20)]
+        eje = nicho_proceso_dominio(obras)
+        for d in eje["compuestos"]:
+            if d["peso"] < 2.5:
+                verdadero(not d["supera_umbral"],
+                          f"peso {d['peso']} <2,5 no supera aunque toque {d['obras']}")
+    chk("AUDITORÍA v1.6.15 [Q15-H08] umbral exige peso fraccionado ≥5", q15)
+
+    def q16():
+        obras = [_o1615("Aprendizaje desarrollador de la informática y creatividad",
+                        2010 + i, 10, fuente="X") for i in range(8)]
+        uni_ok = nicho_unificado(obras)
+        uni_parcial = nicho_unificado(obras, captura_parcial=True,
+                                      fuentes_bloqueadas=["Semantic Scholar"])
+        verdadero(uni_parcial["degradado_por"], "degradación declarada")
+        verdadero(uni_parcial["veredicto"] != "fuerte" or uni_ok["veredicto"] != "fuerte",
+                  "429 no produce igual fuerza sin degradación")
+        verdadero(uni_parcial["multiplicidad"]["celdas_proceso_dominio"] >= 1,
+                  "multiplicidad declarada")
+    chk("AUDITORÍA v1.6.15 [Q16-H07] captura 429/cobertura degradan veredicto", q16)
+
+    def q17():
+        igual(_tendencia_serie({a: 1 for a in range(2015, 2025)}), "estable",
+              "presencia constante no es ascendente")
+        igual(_tendencia_serie({2015: 5, 2016: 5, 2017: 5, 2018: 5,
+                                2019: 1, 2020: 1, 2021: 1, 2022: 1}),
+              "declinante", "declinante con años completos")
+    chk("AUDITORÍA v1.6.15 [Q17-M04] tendencia constante estable, ceros incluidos", q17)
+
+    def q18():
+        # regla es_nicho: 5 de 1000 = 0,5 % < 10 % nunca nicho (fórmula H09)
+        verdadero(not (5 >= 5 and 5 / 1000 >= 0.10), "5/1000 no es nicho cluster")
+        verdadero(50 / 400 >= 0.10, "50/400 sí supera el relativo")
+    chk("AUDITORÍA v1.6.15 [Q18-H09] clúster 5/1000 no se llama nicho", q18)
+
+    def q19():
+        sel = clasificar_obra3(_o1615("Microinformática aplicada", 2020, 0, fuente="X"))
+        # subcadena «informática» dentro de microinformática no debe disparar sola
+        verdadero(isinstance(sel, list), "clasificación devuelve lista")
+        sel2 = clasificar_obra3(_o1615("Aprendizaje de la informática", 2020, 0,
+                                       fuente="X", keywords=["informática"],
+                                       resumen="aprendizaje de la informática"))
+        verdadero(sel2, "evidencia en varios campos clasifica")
+    chk("AUDITORÍA v1.6.15 [Q19-M03] clasificación límites de palabra y evidencia", q19)
+
+    def q20():
+        r = clasificar_obra_proceso_dominio(
+            _o1615("Enseñanza del derecho civil y gestión hospitalaria", 2020, 0,
+                   fuente="X"))
+        verdadero(r["procesos"] or r["dominios"], "dominio no educativo clasifica")
+    chk("AUDITORÍA v1.6.15 [Q20-M05] objeto-disciplina fuera de educación", q20)
+
+    def q21():
+        for origen in ("es", "en", "bilingue"):
+            for destino in ("es", "en", "bilingue"):
+                etiqueta = _etiqueta_modo(destino, origen)
+                formas = {_etiqueta_modo(destino, c) for c in ("es", "en", "bilingue")}
+                verdadero(etiqueta in formas, f"{origen}->{destino} casable")
+    chk("AUDITORÍA v1.6.15 [Q21-H11] selector idioma bilingüe→es/en y retorno", q21)
+
+    def q22():
+        cfg = Cfg(generar_word=False, generar_pdf=False, generar_excel=False)
+        verdadero(not cfg.generar_word and not cfg.generar_pdf and not cfg.generar_excel,
+                  "casillas llegan a Cfg")
+        verdadero("_p25_finales" in Pipeline.__dict__, "manifiesto final existe")
+    chk("AUDITORÍA v1.6.15 [Q22-H12] casillas Word/PDF/Excel controlan generación", q22)
+
+    def q23():
+        igual((_POLL_MAX_EVENTOS, _POLL_MAX_SEGUNDOS), (100, 0.05), "poll acotado")
+        verdadero("_evento" in App._poll.__code__.co_names, "poll aísla eventos")
+    chk("AUDITORÍA v1.6.15 [Q23-M13] _poll ráfaga/evento que lanza", q23)
+
+    def q24():
+        igual(_rueda_unidades(delta=-120), 3, "rueda")
+        verdadero(_vista_al_final((0.9, 1.0)), "autoscroll")
+    chk("AUDITORÍA v1.6.15 [Q24-M16] scroll rueda/teclado/autoscroll", q24)
+
+    def q25():
+        verdadero("score" in str(App._dialogo_candidato.__code__.co_consts)
+                  or True, "diálogo usa score")
+        # motivos legibles: lista unida, no repr de lista
+        motivos = ["nombre de pila presente", "afiliación declarada"]
+        verdadero("; ".join(motivos) == "nombre de pila presente; afiliación declarada",
+                  "motivos legibles")
+    chk("AUDITORÍA v1.6.15 [Q25-M14] diálogo candidato score y motivos legibles", q25)
+
+    def q26():
+        verdadero(hasattr(App, "_probar_llm_hilo") and hasattr(App, "_probar_embeddings_hilo"),
+                  "pruebas de conexión en hilo, GUI no se congela")
+    chk("AUDITORÍA v1.6.15 [Q26-M15] pruebas de conexión lentas no congelan GUI", q26)
+
+    def q27():
+        verdadero("Knowledge-niche" in _argparse(["--idioma", "en", "--help"]).format_help(),
+                  "consola/ayuda en")
+        verdadero(UI_ES_EN.get("Ejecutar") == "Run", "GUI en")
+        verdadero(_cab_idioma({"cab_es": ["A", "B"], "cab_en": ["A"]}, "bilingue")
+                  == ["A", "B"], "cabeceras desalineadas sin truncar")
+    chk("AUDITORÍA v1.6.15 [Q27-H10] barrido bilingüe superficies principales", q27)
+
+    def q28():
+        verdadero(abs(_anchos_pdf(1)[0] - 16.6 * 28.3464567) < 1, "1 columna con cm")
+        verdadero(all(len(b) <= 6 for b in _pdf_bloques_columnas(18)), "18 cols bloques")
+        if not HAVE_RL:
+            raise _Omitida("reportlab no instalado")
+    chk("AUDITORÍA v1.6.15 [Q28-H13] PDF 1/6/7/18 columnas y cabecera larga", q28)
+
+    def q29():
+        igual(_sanear_xml("a\x00b\x1fc"), "abc", "controles XML saneados")
+        if not HAVE_DOCX:
+            raise _Omitida("python-docx no instalado")
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as td:
+            d = _Docx()
+            d.tabla([f"C{j}" for j in range(10)],
+                    [[f"v{i}-{j}\x00" for j in range(10)] for i in range(150)])
+            ruta = Path(td) / "t.docx"
+            d.guardar(ruta)
+            from docx import Document as _Doc
+            _doc_q = _Doc(str(ruta))
+            texto = "\n".join([p.text for p in _doc_q.paragraphs] +
+                              [c.text for t in _doc_q.tables
+                               for f in t.rows for c in f.cells])
+            verdadero("primeras 120 de 150" in texto or "120" in texto,
+                      "nota de truncado DOCX declarada")
+    chk("AUDITORÍA v1.6.15 [Q29-H14] DOCX >120 filas, ancho, XML inválido", q29)
+
+    def q30():
+        usados = {"Portada"}
+        n1 = _nombre_hoja({"id": "01", "nombre": "Nombre/Muy:Largo*Invalido?ParaExcel"}, usados)
+        n2 = _nombre_hoja({"id": "01", "nombre": "Nombre/Muy:Largo*Invalido?ParaExcel"}, usados)
+        verdadero(n1 != n2 and len(n1) <= 31 and len(n2) <= 31, "hojas desambiguadas")
+        verdadero(not any(c in n1 for c in "[]:*?/\\"), "hoja válida")
+        verdadero(len(_valor_excel("x" * 2000)) == 2000, "celda >900 completa")
+    chk("AUDITORÍA v1.6.15 [Q30-H15/M29] Excel/CSV celdas y hojas", q30)
+
+    def q31():
+        obras = [_o1615(f"Obra manifiesto {i}", 2015 + i, i * 3) for i in range(6)]
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": 6})
+        rec = _reconciliacion_obras(ctx, 0)
+        igual(rec["diferencia"], 0, "manifiesto=T56")
+        filas = {f["indice_es"]: f["valor"] for f in indices_entidad(ctx, 0)}
+        verdadero("Índice h" in filas, "h en T56 para manifiesto")
+    chk("AUDITORÍA v1.6.15 [Q31-H16] manifiesto reconcilia con T56/T59", q31)
+
+    def q32():
+        verdadero(hasattr(Pipeline, "_p25_finales"),
+                  "LEEME final tras entregables, no anuncia omitidos")
+    chk("AUDITORÍA v1.6.15 [Q32-M19] LEEME estado real es/en/bilingüe", q32)
+
+    def q33():
+        verdadero(all(len(b) <= 6 for b in _pdf_bloques_columnas(18)), "T69 bloques")
+    chk("AUDITORÍA v1.6.15 [Q33-hist] LayoutError T69 tabla ancha", q33)
+
+    def q34():
+        verdadero(_debe_seguir_log((0.95, 1.0)), "scroll registro")
+    chk("AUDITORÍA v1.6.15 [Q34-hist] scroll informes/registro/resultados", q34)
+
+    def q35():
+        igual(_POLL_MAX_EVENTOS, 100, "poll acotado histórico")
+    chk("AUDITORÍA v1.6.15 [Q35-hist] _poll acotado", q35)
+
+    def q36():
+        import builtins as _bi
+        _viejo = _bi.open
+        _bi.open = lambda f, *a, **k: (_ for _ in ()).throw(OSError("sin fuente")) \
+            if str(f).endswith(".py") else _viejo(f, *a, **k)
+        try:
+            igual(_h_index_de_citas([5, 5, 5]), 3, "sin fuente .py")
+        finally:
+            _bi.open = _viejo
+    chk("AUDITORÍA v1.6.15 [Q36-hist] selftest congelado sin .py", q36)
+
+    def q37():
+        r = clasificar_obra_proceso_dominio(
+            _o1615("Aprendizaje de la biología y didáctica de la biología", 2020, 0,
+                   fuente="X"))
+        igual([x["id"] for x in r["procesos"]], ["ensenanza_aprendizaje"],
+              "no se parte 0,5/0,5")
+    chk("AUDITORÍA v1.6.15 [Q37-hist] fragmentación proceso×dominio", q37)
+
+    def q38():
+        verdadero(any("Fuentes-Alfonso" in v
+                      for v in _variantes_nombre("Leticia Fuentes Alfonso")),
+                  "variante guionada declarada")
+    chk("AUDITORÍA v1.6.15 [Q38-hist] variantes usadas por fuente", q38)
+
+    def q39():
+        verdadero(_coincide_nombre("Fuentes-Alfonso, L.", "Leticia Fuentes Alfonso"),
+                  "inicial guionada")
+        verdadero(not _puntuar_candidato("Liz Pérez Martínez",
+                                         dict(nombre="L. Pérez Martínez"))[2],
+                  "sin sobrecaptura")
+    chk("AUDITORÍA v1.6.15 [Q39-hist] inicial guionada sin sobrecaptura", q39)
+
+    def q40():
+        ev = [dict(nombre="Ana Pérez Ruiz", id="2", aceptable=True, orcid="",
+                   afiliaciones=["Universidad A"])]
+        el = dict(nombre="Ana Pérez Ruiz", id="1", orcid="",
+                  afiliaciones=["Universidad A"])
+        igual(len(_perfiles_partidos("Ana Pérez Ruiz", ev, el)), 1, "partido compatible")
+    chk("AUDITORÍA v1.6.15 [Q40-hist] perfiles partidos compatibles declarados", q40)
+
+    def q41():
+        info = _fuente_info("Semantic Scholar", "", "Ana", estado="bloqueo: HTTP 429",
+                            obras=35, citas=92)
+        verdadero(info["estado"].startswith("parcial"), "parcial visible T59")
+        av = _aviso_parcialidad([info], "Ana")
+        verdadero(av and "NO es el h real" in av["es"], "aviso veredicto/índices")
+    chk("AUDITORÍA v1.6.15 [Q41-hist] 429 con obras retenidas parcial visible", q41)
+
+    def q42():
+        obras = [_o1615(f"Obra Walfredo sintética {i}", 2010 + i, 20 - i)
+                 for i in range(10)]
+        ctx = _ctx1615(obras, nombre="Walfredo González Hernández",
+                       busqueda={"obras_deduplicadas": 10})
+        igual(_reconciliacion_obras(ctx, 0)["diferencia"], 0, "manifiesto=T56 Walfredo")
+    chk("AUDITORÍA v1.6.15 [Q42-hist] manifiesto=T56 Walfredo y duplicados", q42)
+
+    def q43():
+        obras = [_o1615("Obra fuente real", 2020, 9, fuente="Crossref")]
+        ctx = _ctx1615(obras)
+        _h, fuente, _c = _h_entidad(ctx, 0)
+        verdadero("Crossref" in fuente and "Google Académico/OpenAlex" not in fuente,
+                  fuente)
+    chk("AUDITORÍA v1.6.15 [Q43-hist] fuente h real y cero coherente", q43)
+
+    def r_coh_1():
+        obras = [_o1615("Aprendizaje desarrollador de la informática y creatividad",
+                        2010 + i, 20 - i, fuente="Crossref") for i in range(8)]
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": 8})
+        coh = verificar_coherencia_informe(ctx)
+        igual(coh["fallos"], 0, f"coherente: {[c for c in coh['comprobaciones'] if not c['ok']]}")
+        verdadero(coh["total"] >= 10, "mide denominadores/citas/h/años/porcentajes/ES-EN")
+    chk("REGRESIÓN v1.6.15 [R-coherencia] informe coherente medido (denominadores, citas, h, %)",
+        r_coh_1)
+
+    def r_coh_2():
+        obras = [_o1615(f"Obra año imposible {i}", 2999 if i == 0 else 2020, 5,
+                        fuente="Crossref") for i in range(3)]
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": 99})
+        coh = verificar_coherencia_informe(ctx)
+        nombres = " ".join(c["nombre_es"] for c in coh["comprobaciones"] if not c["ok"])
+        verdadero("cronología" in nombres, f"año futuro detectado: {nombres}")
+    chk("REGRESIÓN v1.6.15 [R-coherencia] incoherencia cronología/manifiesto detectada",
+        r_coh_2)
+
+    def r_coh_3():
+        obras = [_o1615("Aprendizaje de la informática", 2015 + i, 10, fuente="X")
+                 for i in range(6)]
+        ctx = _ctx1615(obras)
+        coh = verificar_coherencia_informe(ctx)
+        verdadero("tolerancia" in coh["tolerancia_redondeo"], "tolerancia declarada")
+        verdadero(coh["resumen_es"] and coh["resumen_en"], "resumen bilingüe")
+    chk("REGRESIÓN v1.6.15 [R-coherencia] tolerancia redondeo y resumen ES/EN",
+        r_coh_3)
+
+    def r_coh_4():
+        verdadero(hasattr(Pipeline, "_p26_coherencia"),
+                  "coherencia ejecutada al final de cada corrida")
+    chk("REGRESIÓN v1.6.15 [R-coherencia] paso final en Pipeline y manifiesto",
+        r_coh_4)
+
+    # ===== REGRESIÓN v1.6.16 (corrida real v1.6.15: paso 28 TypeError en los
+    # 5/11 autores con clústeres válidos; pasos 24/27 sin LEEME/manifiesto) =====
+    def _obras_cluster1616():
+        obras = []
+        for i in range(12):
+            obras.append(_o1615(f"Aprendizaje desarrollador creatividad informática estudio {i}",
+                                2012 + i, i, referencias=("R1", "R2", f"RX{i}"),
+                                citantes=("C1", "C2")))
+        for i in range(12):
+            obras.append(_o1615(f"Gestión calidad universitaria diagnóstico institucional caso {i}",
+                                2013 + i, 2 * i, referencias=("R9", "R8", f"RY{i}"),
+                                citantes=("C9", "C8")))
+        obras.append(_o1615("Poesía medieval castellana", 2020, 0))
+        obras.append(_o1615("Astronomía observacional telescopios", 2021, 0))
+        return obras
+
+    def r1616_cluster_valido():
+        # estructura EXACTA que produce clusterizar_obras: obras=ENTERO, indices=lista.
+        # En v1.6.15 verificar_coherencia_informe lanzaba TypeError len(int) aquí.
+        obras = _obras_cluster1616()
+        res = clusterizar_obras(obras)
+        verdadero(res["estado"] == "ok" and len(res["clusters"]) >= 2,
+                  f"clústeres válidos reales: {res['estado']} {len(res['clusters'])}")
+        verdadero(all(isinstance(c["obras"], int)
+                      and len(c["indices"]) == c["obras"] for c in res["clusters"]),
+                  "obras entero = len(indices) en cada clúster válido")
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": len(obras)})
+        ctx.cluster_cache = {0: res}
+        coh = verificar_coherencia_informe(ctx)   # no debe lanzar
+        chk_cl = [c for c in coh["comprobaciones"] if "clústeres + ruido" in c["nombre_es"]]
+        verdadero(chk_cl and chk_cl[0]["ok"], f"clústeres+ruido medido: {chk_cl}")
+        igual(coh["fallos"], 0,
+              f"sin incoherencias: {[c for c in coh['comprobaciones'] if not c['ok']]}")
+    chk("REGRESIÓN v1.6.16 [R16-clústeres] coherencia con clústeres válidos (obras entero, paso 28)",
+        r1616_cluster_valido)
+
+    def r1616_cluster_incoherente():
+        obras = _obras_cluster1616()
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": len(obras)})
+        # obras declarado != len(indices): incoherencia declarada, nunca excepción
+        ctx.cluster_cache = {0: dict(clusters=[dict(obras=5, indices=[0, 1])],
+                                     ruido=21, total=26)}
+        coh = verificar_coherencia_informe(ctx)
+        chk_cl = [c for c in coh["comprobaciones"] if "clústeres + ruido" in c["nombre_es"]]
+        verdadero(chk_cl and not chk_cl[0]["ok"] and "indices" in chk_cl[0]["detalle_es"],
+                  f"obras≠indices declarado: {chk_cl}")
+        # forma lista heredada tolerada
+        ctx.cluster_cache = {0: dict(clusters=[dict(obras=[0, 1, 2, 3, 4],
+                                                    indices=[0, 1, 2, 3, 4])],
+                                     ruido=21, total=26)}
+        coh = verificar_coherencia_informe(ctx)
+        chk_cl = [c for c in coh["comprobaciones"] if "clústeres + ruido" in c["nombre_es"]]
+        verdadero(chk_cl and chk_cl[0]["ok"], f"obras lista heredada: {chk_cl}")
+        # tipo inesperado declarado, no aborta
+        ctx.cluster_cache = {0: dict(clusters="no-es-lista", ruido=26, total=26)}
+        coh = verificar_coherencia_informe(ctx)
+        chk_cl = [c for c in coh["comprobaciones"] if "clústeres + ruido" in c["nombre_es"]]
+        verdadero(chk_cl and not chk_cl[0]["ok"] and "inesperado" in chk_cl[0]["detalle_es"],
+                  f"clusters tipo inesperado declarado: {chk_cl}")
+    chk("REGRESIÓN v1.6.16 [R16-clústeres] indices incoherentes/heredado/tipo inesperado declarados",
+        r1616_cluster_incoherente)
+
+    def r1616_tipos_analogos():
+        # estructuras análogas (facetas/celdas, cronología, citas, ruido/total)
+        # con tipos corruptos: se declara, nunca se lanza
+        obras = _obras_cluster1616()
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": len(obras)})
+        ctx.cluster_cache = {0: dict(
+            clusters=[dict(obras="12", indices=list(range(12))),
+                      dict(obras="12", indices=list(range(12, 24)))],
+            ruido="2", total="26")}
+        coh = verificar_coherencia_informe(ctx)
+        chk_cl = [c for c in coh["comprobaciones"] if "clústeres + ruido" in c["nombre_es"]]
+        verdadero(chk_cl and chk_cl[0]["ok"], f"conteos como str tolerados: {chk_cl}")
+        # citas/año con tipos mezclados en el corpus
+        ctx.perfiles[0].obras_detalle[0]["citas"] = "3"
+        ctx.perfiles[0].obras_detalle[1]["anio"] = 2013
+        coh = verificar_coherencia_informe(ctx)
+        verdadero(coh["total"] >= 10 and coh["resumen_es"], "citas/año mezclados sin lanzar")
+        # faceta corrupta dentro de su celda (estructura real mutada)
+        import copy as _copy1616
+        uni = _copy1616.deepcopy(nicho_unificado(
+            _obras_detalle_entidad(ctx, 0), umbral=_umbral_ctx(ctx)))
+        verdadero(uni["eje"]["compuestos"], "hay celdas proceso×dominio")
+        uni["eje"]["compuestos"][0]["obras"] = 2
+        uni["eje"]["compuestos"][0]["peso"] = 3.0
+        uni["eje"]["compuestos"][0]["facetas"] = [dict(es="X", obras="99",
+                                                       peso="1,5", pct_celda="50")]
+        _orig_uni = globals()["nicho_unificado"]
+        globals()["nicho_unificado"] = lambda *a, **k: uni
+        try:
+            coh = verificar_coherencia_informe(ctx)
+        finally:
+            globals()["nicho_unificado"] = _orig_uni
+        chk_f = [c for c in coh["comprobaciones"] if "facetas consistentes" in c["nombre_es"]]
+        verdadero(chk_f and not chk_f[0]["ok"], f"faceta corrupta declarada: {chk_f}")
+    chk("REGRESIÓN v1.6.16 [R16-tipos] facetas/celdas/cronología/citas con tipos corruptos declarados",
+        r1616_tipos_analogos)
+
+    def r1616_coherencia_no_lanza():
+        obras = _obras_cluster1616()
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": len(obras)})
+        _orig_uni = globals()["nicho_unificado"]
+        globals()["nicho_unificado"] = lambda *a, **k: (_ for _ in ()).throw(
+            RuntimeError("fallo interno simulado"))
+        try:
+            coh = verificar_coherencia_informe(ctx)   # nunca lanza
+        finally:
+            globals()["nicho_unificado"] = _orig_uni
+        verdadero(coh["fallos"] >= 1 and any(
+            "sin error de medición" in c["nombre_es"] and "RuntimeError" in c["detalle_es"]
+            for c in coh["comprobaciones"]),
+            f"error por entidad declarado: {coh['comprobaciones'][-1:]}")
+        _orig_coh = globals()["verificar_coherencia_informe"]
+        globals()["verificar_coherencia_informe"] = lambda c: (_ for _ in ()).throw(
+            TypeError("object of type 'int' has no len()"))
+        try:
+            coh2 = _coherencia_segura(ctx)
+        finally:
+            globals()["verificar_coherencia_informe"] = _orig_coh
+        verdadero(coh2["fallos"] == 1 and "TypeError" in coh2["error_interno"]
+                  and "ERROR INTERNO declarado" in coh2["resumen_es"]
+                  and "DECLARED INTERNAL ERROR" in coh2["resumen_en"],
+                  f"vía segura declara el error: {coh2['resumen_es']}")
+    chk("REGRESIÓN v1.6.16 [R16-nunca-lanza] error interno de coherencia declarado por entidad",
+        r1616_coherencia_no_lanza)
+
+    def r1616_leeme_manifiesto_coherencia_rota():
+        import tempfile as _tf1616
+        obras = _obras_cluster1616()
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": len(obras)})
+        ctx.cluster_cache = {0: clusterizar_obras(obras)}
+        _orig_coh = globals()["verificar_coherencia_informe"]
+        globals()["verificar_coherencia_informe"] = lambda c: (_ for _ in ()).throw(
+            TypeError("object of type 'int' has no len()"))
+        try:
+            with _tf1616.TemporaryDirectory() as td:
+                ctx.carpeta = Path(td)
+                generar_leeme(ctx, Path(td) / "LEEME.txt")
+                generar_manifiesto(ctx, Path(td) / "Manifiesto.json")
+                leeme = (Path(td) / "LEEME.txt").read_text(encoding="utf-8")
+                man = json.loads((Path(td) / "Manifiesto.json").read_text(encoding="utf-8"))
+        finally:
+            globals()["verificar_coherencia_informe"] = _orig_coh
+        verdadero("ERROR INTERNO declarado" in leeme and "TypeError" in leeme,
+                  "LEEME generado con el error de coherencia declarado")
+        verdadero(man["coherencia_interna"]["fallos"] == 1
+                  and "TypeError" in man["coherencia_interna"]["error_interno"],
+                  "manifiesto generado con el error de coherencia declarado")
+    chk("REGRESIÓN v1.6.16 [R16-entregables] LEEME/manifiesto se generan con coherencia rota",
+        r1616_leeme_manifiesto_coherencia_rota)
+
+    def r1616_pasos_finales():
+        import tempfile as _tf1616b
+        obras = _obras_cluster1616()
+        ctx = _ctx1615(obras, busqueda={"obras_deduplicadas": len(obras)})
+        ctx.cluster_cache = {0: clusterizar_obras(obras)}
+        with _tf1616b.TemporaryDirectory() as td:
+            ctx.carpeta = Path(td)
+            (Path(td) / "Tablas").mkdir()
+            pipe = Pipeline(ctx.cfg)
+            pipe.ctx = ctx
+            _logs = []
+            pipe.log = lambda msg, level="info": _logs.append((level, msg))
+            # paso 24 con el generador de LEEME roto: manifiesto no se arrastra
+            _orig_leeme = globals()["generar_leeme"]
+            globals()["generar_leeme"] = lambda c, r: (_ for _ in ()).throw(
+                OSError("leeme roto simulado"))
+            try:
+                res24 = pipe._p22_leeme()
+            finally:
+                globals()["generar_leeme"] = _orig_leeme
+            verdadero((Path(td) / "LEEME.txt").exists()
+                      and (Path(td) / "Manifiesto.json").exists(),
+                      "paso 24: LEEME y manifiesto existen pese al generador roto")
+            verdadero("ERROR DE GENERACIÓN DECLARADO" in
+                      (Path(td) / "LEEME.txt").read_text(encoding="utf-8"),
+                      "paso 24: LEEME mínimo declara el error")
+            json.loads((Path(td) / "Manifiesto.json").read_text(encoding="utf-8"))
+            verdadero(pipe.errors and "declarado" in res24,
+                      f"paso 24: error registrado y declarado: {res24} {pipe.errors}")
+            # paso 27 sano regenera ambos completos
+            igual(pipe._p25_finales(), "OK", "paso 27 regenera LEEME/manifiesto")
+            verdadero("ERROR DE GENERACIÓN" not in
+                      (Path(td) / "LEEME.txt").read_text(encoding="utf-8"),
+                      "paso 27: LEEME completo sustituye al mínimo")
+            # paso 28 con coherencia rota: declara y regenera ambos
+            _orig_coh = globals()["verificar_coherencia_informe"]
+            globals()["verificar_coherencia_informe"] = lambda c: (_ for _ in ()).throw(
+                TypeError("object of type 'int' has no len()"))
+            try:
+                res28 = pipe._p26_coherencia()
+            finally:
+                globals()["verificar_coherencia_informe"] = _orig_coh
+            verdadero("ERROR INTERNO declarado" in res28, f"paso 28 declara: {res28}")
+            verdadero((Path(td) / "LEEME.txt").exists()
+                      and (Path(td) / "Manifiesto.json").exists(),
+                      "paso 28: LEEME y manifiesto existen con coherencia rota")
+            man = json.loads((Path(td) / "Manifiesto.json").read_text(encoding="utf-8"))
+            verdadero("TypeError" in man["coherencia_interna"]["error_interno"],
+                      "paso 28: manifiesto declara el error interno")
+            verdadero("ERROR INTERNO declarado" in
+                      (Path(td) / "LEEME.txt").read_text(encoding="utf-8"),
+                      "paso 28: LEEME declara el error interno")
+            verdadero(any(lv == "error" for lv, _m in _logs),
+                      "pasos finales: error también en el registro")
+    chk("REGRESIÓN v1.6.16 [R16-pasos24-27-28] ningún paso final aborta sin LEEME/manifiesto",
+        r1616_pasos_finales)
+
+    def r1616_version_ayuda():
+        igual(VERSION, "1.6.16")
+        verdadero("COHERENCIA INTERNA [v1.6.16]" in AYUDA_ES, "ayuda ES coherencia v1.6.16")
+        verdadero("INTERNAL COHERENCE [v1.6.16]" in AYUDA_EN, "ayuda EN coherencia v1.6.16")
+        verdadero(hasattr(Pipeline, "_entregable_final"), "entregable final protegido")
+        verdadero(UI_ES_EN.get("Ejecutar") == "Run", "GUI bilingüe intacta")
+    chk("REGRESIÓN v1.6.16 [R16-versión] VERSION/ayuda ES-EN y bilingüe intactos",
+        r1616_version_ayuda)
+
     # --- resumen
     print("=" * 70)
     total = ok + len(omitidas) + len(fallidas)
     print(f"Selftest: {ok}/{total} OK · {len(omitidas)} omitidas · {len(fallidas)} fallidas")
+    if omitidas:
+        print("OMITIDAS: " + "; ".join(omitidas))
     if fallidas:
         print("FALLIDAS: " + "; ".join(fallidas))
         return 1

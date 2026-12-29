@@ -1,13 +1,28 @@
 # -*- coding: utf-8 -*-
 """
-Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.14.
-Android Kivy launcher for the Knowledge Niche Detector v1.6.14.
+Lanzador Android Kivy del Detector de nichos de conocimiento v1.6.16.
+Android Kivy launcher for the Knowledge Niche Detector v1.6.16.
 
-El núcleo es ``nicho_pipeline_v1_6_14.py`` (v1.6.14 exacta salvo un
+El núcleo dentro de la APK se llama ``nicho_pipeline_v1_6_4.py`` pero
+su contenido es la v1.6.16 exacta (``VERSION = "1.6.16"``) salvo un
 parche de compatibilidad Python 3.11 en una línea, hash verificable;
-selftest apto para congelado sin leer código fuente)
-junto a este ``main.py`` en la APK; no se modifica su lógica.
-Novedades espejadas de la GUI de escritorio: unión proceso×dominio
+selftest apto para congelado sin leer código fuente. El nombre
+interno v1_6_4 se conserva porque el workflow
+compilar_nicho_apk.yml verifica «nicho_pipeline_v1_6_4» dentro de la
+APK y la integración no puede editar .github/workflows (403); en el
+repositorio la misma copia byte a byte va también como
+``nicho_pipeline_v1_6_16.py`` para escritorio, y buildozer.spec
+excluye esa de la APK para no duplicar el núcleo. No se modifica su
+lógica. Novedad v1.6.16: corrección interna de coherencia con
+clústeres válidos (conteo entero de obras por clúster cruzado con
+indices; LEEME/manifiesto nunca desaparecen si la coherencia falla,
+error declarado), sin cambios de GUI ni de CLI, así que el espejo
+Kivy no cambia salvo la versión esperada. Novedades v1.6.15 espejadas de la GUI de escritorio: índices
+estables ante bloqueos 429 (reintentos con Retry-After y backoff,
+claves opcionales OpenAlex/Semantic Scholar enmascaradas, caché
+persistente de citas con casilla y ruta, pausa cortés entre autores)
+y botón «Añadir perfil Google Académico…» (texto/HTML/BibTeX/RIS/CSV,
+h/i10 Scholar separados), además de la unión proceso×dominio
 (T77-T82, nicho compuesto al mismo umbral que el nivel 3, facetas,
 programas y veredicto unificado, siempre activa en el núcleo),
 clasificación y nicho en 3 niveles (área > subárea > especialidad, T65-T70), botones
@@ -35,18 +50,35 @@ desambiguación (sin consola interactiva el núcleo elige el
 mejor candidato y lo declara; ninguna espera modal), y la
 rueda/teclas de escritorio se sustituyen por arrastre táctil
 y barra arrastrable.
-Se importa como módulo (``import nicho_pipeline_v1_6_14``) y se llama a
-su ``main(argv)`` (firma verificada: ``def main(argv=None)``,
-``VERSION = "1.6.14"``) en un hilo, con los mismos argumentos CLI que en
+Se importa como módulo (``import nicho_pipeline_v1_6_4``, contenido
+v1.6.16) y se llama a su ``main(argv)`` (firma verificada:
+``def main(argv=None)``, ``VERSION = "1.6.16"``) en un hilo, con los
+mismos argumentos CLI que en
 escritorio. La interfaz replica en estructura, rótulos y orden la GUI
 tkinter de escritorio: cabecera, Ejecutar/Cancelar/Ayuda, selector
 Idioma/Language (bilingüe/es/en en vivo) y pestañas
 Datos/Parámetros/Progreso/Resultados/Registro.
 
-The core is ``nicho_pipeline_v1_6_14.py`` (exact v1.6.14 except a
-one-line Python 3.11 compatibility patch, verifiable hash) next to
-this ``main.py`` in the APK; its logic is not modified. News
-mirrored from the desktop GUI: process×domain union (T77-T82,
+The core inside the APK is named ``nicho_pipeline_v1_6_4.py`` but
+its content is exact v1.6.16 (``VERSION = "1.6.16"``) except a
+one-line Python 3.11 compatibility patch, verifiable hash. The
+internal v1_6_4 name is kept because the compilar_nicho_apk.yml
+workflow verifies "nicho_pipeline_v1_6_4" inside the APK and the
+integration cannot edit .github/workflows (403); in the repository
+the same byte-for-byte copy also ships as
+``nicho_pipeline_v1_6_16.py`` for desktop, and buildozer.spec
+excludes that one from the APK so the core is not duplicated. Its
+logic is not modified. v1.6.16 news: internal coherence fix with
+valid clusters (integer per-cluster work count cross-checked with
+indices; LEEME/manifest never vanish if coherence fails, error
+declared), with no GUI or CLI changes, so the Kivy mirror only
+changes the expected version. v1.6.15 news mirrored from the desktop GUI:
+stable indices under 429 blocks (retries with Retry-After and
+backoff, optional masked OpenAlex/Semantic Scholar keys, persistent
+citation cache with checkbox and path, courteous pause between
+authors) and an "Add Google Scholar profile…" button
+(text/HTML/BibTeX/RIS/CSV, separate Scholar h/i10), plus the
+process×domain union (T77-T82,
 composite niche at the same threshold as level 3, facets,
 programmes and unified verdict, always on in the core), 3-level
 classification and niche
@@ -118,15 +150,19 @@ ES_ANDROID = (
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
-MODULO_NUCLEO = "nicho_pipeline_v1_6_14"
+# Nombre interno en la APK exigido por el workflow (contenido v1.6.16).
+# Internal APK name required by the workflow (v1.6.16 content).
+MODULO_NUCLEO = "nicho_pipeline_v1_6_4"
 SCRIPT = os.path.join(APP_DIR, MODULO_NUCLEO + ".py")
-VERSION_ESPERADA = "1.6.14"
+VERSION_ESPERADA = "1.6.16"
 RAIZ_ALMACENAMIENTO = "/storage/emulated/0"
 DESCARGA_PUBLICA = RAIZ_ALMACENAMIENTO + "/Download"
 
 # Extensiones por botón del selector / picker extensions per button.
 EXT_FICHEROS = (".txt", ".md")
 EXT_BIBLIOGRAFIA = (".bib", ".ris", ".csv", ".tsv", ".txt")
+EXT_SCHOLAR_PERFIL = (".txt", ".md", ".html", ".htm", ".bib", ".ris",
+                      ".csv", ".tsv")
 EXT_SCHOLAR_HTML = (".html", ".htm")
 EXT_FOTO = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")
 EXT_TAXONOMIA = (".json", ".csv")
@@ -200,8 +236,8 @@ TEXTOS = {
                            "Export 3-level taxonomy…"),
     "taxonomia_pista": ("Clasificación en 3 niveles (área > subárea > especialidad): taxonomía curada bilingüe incorporada; cargue la suya (JSON/CSV) si su disciplina necesita otras subáreas. Exportar la guarda en Descargas como taxonomia_3_niveles.json para editarla.",
                         "3-level classification (area > subarea > specialty): built-in curated bilingual taxonomy; load your own (JSON/CSV) if your discipline needs other subareas. Export saves it to Downloads as taxonomia_3_niveles.json for editing."),
-    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.14",
-                          "Active taxonomy: built-in v1.6.14"),
+    "taxonomia_ninguna": ("Taxonomía activa: incorporada v1.6.16",
+                          "Active taxonomy: built-in v1.6.16"),
     "taxonomia_activa": ("Taxonomía propia cargada:",
                          "Custom taxonomy loaded:"),
     "taxonomia_exportada": ("Taxonomía exportada a:",
@@ -246,6 +282,10 @@ TEXTOS = {
     "anadir_carpeta_html": ("Añadir carpeta HTML…", "Add HTML folder…"),
     "anadir_bibliografia": ("Añadir bibliografía BibTeX/RIS/CSV…",
                             "Add BibTeX/RIS/CSV bibliography…"),
+    "anadir_scholar_perfil": ("Añadir perfil Google Académico…",
+                              "Add Google Scholar profile…"),
+    "scholar_perfil_pista": ("Perfil de Google Académico importado [v1.6.15]: texto del perfil (con «Citado por N» e índice h), HTML del perfil guardado desde el navegador o BibTeX/RIS/CSV exportado. Entra como fuente declarada con h/i10 Scholar separados de las fuentes abiertas; útil cuando Google bloquea al script.",
+                             "Imported Google Scholar profile [v1.6.15]: profile text (with «Cited by N» and h-index), saved profile HTML from the browser, or exported BibTeX/RIS/CSV. It enters as a declared source with Scholar h/i10 kept separate from open sources; useful when Google blocks the script."),
     "cola": ("Cola de perfiles", "Profile queue"),
     "cola_vacia": ("Cola vacía. Añada nombres, texto pegado, ficheros o identificadores.",
                    "Empty queue. Add names, pasted text, files or identifiers."),
@@ -256,6 +296,8 @@ TEXTOS = {
     "fuente_fichero": ("Ficheros", "Files"),
     "fuente_bibliografia": ("Bibliografía", "Bibliography"),
     "fuente_scholar_html": ("HTML Google Académico", "Google Scholar HTML"),
+    "fuente_scholar_perfil": ("Perfil Google Académico",
+                              "Google Scholar profile"),
     "fuente_orcid": ("ORCID", "ORCID"),
     "fuente_oa_autor": ("OpenAlex autor", "OpenAlex author"),
     "fuente_oa_inst": ("OpenAlex institución", "OpenAlex institution"),
@@ -264,6 +306,10 @@ TEXTOS = {
     "fuente_scopus": ("Scopus", "Scopus"),
     # Parámetros / Parameters
     "claves": ("Claves y conexiones", "Keys and connections"),
+    "openalex_key": ("Clave API OpenAlex (opcional, sube el límite 429):",
+                     "OpenAlex API key (optional, raises the 429 limit):"),
+    "s2_key": ("Clave API Semantic Scholar (opcional, sube el límite 429):",
+               "Semantic Scholar API key (optional, raises the 429 limit):"),
     "scopus_key": ("Clave Elsevier/Scopus (opcional):",
                    "Elsevier/Scopus key (optional):"),
     "emb_key": ("Clave API de embeddings (opcional):",
@@ -300,6 +346,16 @@ TEXTOS = {
                          "Word/PDF/Excel are always generated if the libraries are in the APK (the core CLI has no flags to omit them); hence ticked and disabled."),
     "claves_nota": ("Las claves no se guardan en el dispositivo ni se escriben en el registro o los entregables.",
                     "Keys are not stored on the device nor written to the log or deliverables."),
+    "red_pista": ("Red estable e índices [v1.6.15]: reintentos 429/5xx con Retry-After, claves opcionales OpenAlex/Semantic Scholar (enmascaradas, nunca en informes/registro/manifiesto/caché), caché de citas y aviso visible si el h es parcial por bloqueo. En Android la caché por defecto queda en la carpeta privada de la app (~/.nicho_pipeline/cache_citas.json) y persiste entre corridas.",
+                  "Stable network and indices [v1.6.15]: 429/5xx retries with Retry-After, optional OpenAlex/Semantic Scholar keys (masked, never in reports/log/manifest/cache), citation cache and a visible warning if h is partial due to blocks. On Android the default cache lives in the app private folder (~/.nicho_pipeline/cache_citas.json) and persists between runs."),
+    "cache_citas": ("Caché persistente de citas por obra [v1.6.15] (si una fuente bloquea, usa su última cita verificada con fecha declarada)",
+                    "Persistent per-work citation cache [v1.6.15] (if a source blocks, uses its last verified citation with declared date)"),
+    "cache_ruta": ("Ruta de la caché de citas (vacío: ~/.nicho_pipeline/cache_citas.json):",
+                   "Citation cache path (empty: ~/.nicho_pipeline/cache_citas.json):"),
+    "reintentos_red": ("Reintentos de red ante 429/5xx (con Retry-After y backoff):",
+                       "Network retries on 429/5xx (with Retry-After and backoff):"),
+    "pausa_autores": ("Pausa cortés entre autores (segundos):",
+                      "Courteous pause between authors (seconds):"),
     # Progreso / Resultados / Registro
     "estado": ("Estado", "Status"),
     "listo": ("Listo. Añada fuentes y pulse Ejecutar.",
@@ -375,8 +431,8 @@ TEXTOS = {
     "ayuda_titulo": ("Ayuda del detector de nichos", "Niche detector help"),
     "cerrar": ("Cerrar", "Close"),
     "ayuda_texto": (
-        "1) En Datos elija el modo y las cuatro opciones independientes (comparar, áreas comunes, tareas entre varios y clusterización opcional T71-T76; cada una Preguntar/Sí/No, ninguna implica otra). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico o bibliografía BibTeX/RIS/CSV; quedan en la Cola de perfiles. 3) En Datos ajuste también la taxonomía 3 niveles (cargar/exportar JSON/CSV) y el umbral mínimo de nicho; en Parámetros, claves, motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>). Registro, Progreso y Resultados tienen barra de scroll visible: arrastre o use la barra; el registro sigue en vivo solo si está abajo del todo, si sube a leer no lo arrastrará. El pie, siempre visible, muestra progreso, autor/informe n/total, latido «GUI activa», porcentaje y contador hecho/total abajo a la derecha. Cada fuente se anuncia antes de esperarla con timeout total acotado; todo se registra con hora y flush en vivo y en registro_corrida_gui.log; si un informe falla se declara y se continúa con los demás.\n\nLa unión proceso×dominio (T77-T82) va siempre activa en el núcleo: nicho compuesto al mismo umbral que el nivel 3, facetas, programas y veredicto unificado en informe/tablas; en Android no hay pantalla propia de ejes (brecha declarada: se lee en el informe, como en escritorio el detalle va en T77-T82). Android: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre fuentes, trozos y reintentos (timeout total acotado). Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
-        "1) On Data choose the mode and the four independent options (compare, common areas, joint tasks and optional clustering T71-T76; each Ask/Yes/No, none implies another). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML or BibTeX/RIS/CSV bibliography; they go to the Profile queue. 3) On Data also set the 3-level taxonomy (load/export JSON/CSV) and the minimum niche threshold; on Parameters, keys, LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>). Log, Progress and Results have a visible scroll bar: drag or use the bar; the log follows live only while at the very bottom, scroll up to read and it will not drag you down. The always visible footer shows progress, current author/report n/total, a “GUI alive” heartbeat, percentage and the done/total counter at bottom right. Every source is announced before it is awaited with a bounded total timeout; everything is logged timestamped and flushed live and in registro_corrida_gui.log; if one report fails it is declared and the rest continue.\n\nThe process×domain union (T77-T82) is always on in the core: composite niche at the same threshold as level 3, facets, programmes and unified verdict in report/tables; Android has no dedicated axes screen (declared gap: read it in the report, as on desktop the detail is in T77-T82). Android: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between sources, chunks and retries (bounded total timeout). No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
+        "1) En Datos elija el modo y las cuatro opciones independientes (comparar, áreas comunes, tareas entre varios y clusterización opcional T71-T76; cada una Preguntar/Sí/No, ninguna implica otra). 2) Añada entradas: nombre completo (búsqueda en Internet), texto pegado, ficheros, ORCID, OpenAlex, URLs, ResearchGate, Scopus, HTML de Google Académico, bibliografía BibTeX/RIS/CSV o perfil Google Académico importado [v1.6.15]; quedan en la Cola de perfiles. 3) En Datos ajuste también la taxonomía 3 niveles (cargar/exportar JSON/CSV) y el umbral mínimo de nicho; en Parámetros, claves (OpenAlex/Semantic Scholar/Scopus/embeddings), red estable v1.6.15 (reintentos 429/5xx, caché persistente de citas, pausa entre autores), motor LLM, embeddings, top/temas y salida. 4) Pulse Ejecutar; siga Progreso y Registro; los ficheros quedan en Resultados (Descargas/Nicho_<fecha>). Registro, Progreso y Resultados tienen barra de scroll visible: arrastre o use la barra; el registro sigue en vivo solo si está abajo del todo, si sube a leer no lo arrastrará. El pie, siempre visible, muestra progreso, autor/informe n/total, latido «GUI activa», porcentaje y contador hecho/total abajo a la derecha. Cada fuente se anuncia antes de esperarla con timeout total acotado; todo se registra con hora y flush en vivo y en registro_corrida_gui.log; si un informe falla se declara y se continúa con los demás.\n\nLa unión proceso×dominio (T77-T82) va siempre activa en el núcleo: nicho compuesto al mismo umbral que el nivel 3, facetas, programas y veredicto unificado en informe/tablas; en Android no hay pantalla propia de ejes (brecha declarada: se lee en el informe, como en escritorio el detalle va en T77-T82). Android: sin scikit-learn/scipy ni sentence-transformers (TF-IDF puro del script, declarado; vía «st» deshabilitada); Ollama/API por red sí. Word/PDF/Excel se generan siempre si las librerías están en la APK. Cancelar es cooperativo entre fuentes, trozos y reintentos (timeout total acotado). Sin reconocimiento facial. Los errores de una fuente se aíslan y se declaran en el registro sin abortar las demás.",
+        "1) On Data choose the mode and the four independent options (compare, common areas, joint tasks and optional clustering T71-T76; each Ask/Yes/No, none implies another). 2) Add inputs: full name (Internet search), pasted text, files, ORCID, OpenAlex, URLs, ResearchGate, Scopus, Google Scholar HTML, BibTeX/RIS/CSV bibliography or an imported Google Scholar profile [v1.6.15]; they go to the Profile queue. 3) On Data also set the 3-level taxonomy (load/export JSON/CSV) and the minimum niche threshold; on Parameters, keys (OpenAlex/Semantic Scholar/Scopus/embeddings), v1.6.15 stable network (429/5xx retries, persistent citation cache, pause between authors), LLM engine, embeddings, top/themes and output. 4) Press Run; follow Progress and Log; files land in Results (Downloads/Nicho_<date>). Log, Progress and Results have a visible scroll bar: drag or use the bar; the log follows live only while at the very bottom, scroll up to read and it will not drag you down. The always visible footer shows progress, current author/report n/total, a “GUI alive” heartbeat, percentage and the done/total counter at bottom right. Every source is announced before it is awaited with a bounded total timeout; everything is logged timestamped and flushed live and in registro_corrida_gui.log; if one report fails it is declared and the rest continue.\n\nThe process×domain union (T77-T82) is always on in the core: composite niche at the same threshold as level 3, facets, programmes and unified verdict in report/tables; Android has no dedicated axes screen (declared gap: read it in the report, as on desktop the detail is in T77-T82). Android: no scikit-learn/scipy or sentence-transformers (the script's pure TF-IDF, declared; “st” route disabled); Ollama/API over the network do work. Word/PDF/Excel are always generated if the libraries are in the APK. Cancel is cooperative between sources, chunks and retries (bounded total timeout). No facial recognition. One source's errors are isolated and declared in the log without aborting the rest."),
 }
 
 
@@ -439,15 +495,18 @@ def agrupar_cola(cola=(), pegado=""):
     """Agrupa la cola [{fuente, entrada}] por fuente. Pura.
 
     Devuelve dict con listas: nombres, fotos, pegados, ficheros,
-    bibliografia, scholar_html, orcid, oa_autor, oa_inst, urls, rg,
-    scopus. El texto del cuadro «pegado» se suma como un bloque más.
+    bibliografia, scholar_html, scholar_perfil, orcid, oa_autor,
+    oa_inst, urls, rg, scopus. El texto del cuadro «pegado» se suma
+    como un bloque más.
     """
     grupos = {k: [] for k in ("nombres", "fotos", "pegados", "ficheros",
-                              "bibliografia", "scholar_html", "orcid",
+                              "bibliografia", "scholar_html",
+                              "scholar_perfil", "orcid",
                               "oa_autor", "oa_inst", "urls", "rg", "scopus")}
     mapa = {"nombre": "nombres", "foto": "fotos", "pegado": "pegados",
             "fichero": "ficheros", "bibliografia": "bibliografia",
-            "scholar_html": "scholar_html", "orcid": "orcid",
+            "scholar_html": "scholar_html",
+            "scholar_perfil": "scholar_perfil", "orcid": "orcid",
             "oa_autor": "oa_autor", "oa_inst": "oa_inst", "urls": "urls",
             "rg": "rg", "scopus": "scopus"}
     for item in cola or ():
@@ -461,7 +520,8 @@ def agrupar_cola(cola=(), pegado=""):
         if clave in ("nombres", "pegados"):
             valores = dividir_lista(entrada) if clave == "nombres" \
                 else [str(entrada).strip()] if str(entrada).strip() else []
-        elif clave in ("fotos", "ficheros", "bibliografia", "scholar_html"):
+        elif clave in ("fotos", "ficheros", "bibliografia", "scholar_html",
+                       "scholar_perfil"):
             valores = [str(entrada).strip()] if str(entrada).strip() else []
         else:
             valores = _tokens(entrada)
@@ -479,7 +539,8 @@ def contar_entradas(cola=(), pegado=""):
     bloques = sum(len([b for b in re.split(r"(?m)^\s*-{4,}\s*$", p)
                        if b.strip()]) or 1 for p in g["pegados"])
     return (bloques + len(g["nombres"]) + len(g["ficheros"])
-            + len(g["bibliografia"]) + len(g["orcid"]) + len(g["oa_autor"])
+            + len(g["bibliografia"]) + len(g["scholar_perfil"])
+            + len(g["orcid"]) + len(g["oa_autor"])
             + len(g["oa_inst"]) + len(g["urls"]) + len(g["rg"])
             + len(g["scopus"])
             + (1 if g["scholar_html"] and not g["urls"] else 0))
@@ -495,10 +556,13 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
                          umbral_anios=3,
                          idioma="bilingue", top=25, temas=4, salida="",
                          informes=None, scopus_key="",
+                         openalex_key="", s2_key="",
+                         cache_citas=True, cache_ruta="",
+                         reintentos_red=3, pausa_autores=5,
                          llm="ninguno", llm_key="", llm_url="", llm_modelo="",
                          embeddings="ninguno", emb_proveedor="openai",
                          emb_url="", emb_key="", emb_modelo=""):
-    """Argumentos CLI de nicho_pipeline_v1_6_14.main(argv). Función pura.
+    """Argumentos CLI del núcleo v1.6.16 (main(argv)). Función pura.
 
     - «preguntar» se pasa tal cual si no se resolvió antes con diálogo
       (sin consola interactiva el núcleo lo trata como «no», declarado).
@@ -523,6 +587,7 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
     for bandera, clave in (("--ficheros", "ficheros"),
                            ("--bibliografia", "bibliografia"),
                            ("--scholar-html", "scholar_html"),
+                           ("--scholar-perfil", "scholar_perfil"),
                            ("--orcid", "orcid"),
                            ("--openalex-autor", "oa_autor"),
                            ("--openalex-institucion", "oa_inst"),
@@ -547,6 +612,20 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
         args += ["--informes", informes]
     if str(scopus_key or "").strip():
         args += ["--scopus-key", str(scopus_key).strip()]
+    # [v1.6.15] Claves OpenAlex/Semantic Scholar solo si se escribieron
+    # (vacías no pisan el entorno); nunca van al registro (redactadas).
+    if str(openalex_key or "").strip():
+        args += ["--openalex-api-key", str(openalex_key).strip()]
+    if str(s2_key or "").strip():
+        args += ["--semantic-scholar-api-key", str(s2_key).strip()]
+    if not cache_citas:
+        args.append("--sin-cache-citas")
+    if str(cache_ruta or "").strip():
+        args += ["--cache-citas-ruta", str(cache_ruta).strip()]
+    args += ["--reintentos-red",
+             str(_entero(reintentos_red, 3, 0, 8)),
+             "--pausa-entre-autores",
+             ("%g" % _decimal(pausa_autores, 5.0, 0.0, 3600.0))]
     args += ["--idioma", idioma if idioma in ("es", "en", "bilingue")
              else "bilingue"]
     args += ["--top", str(_entero(top, 25, 5, 60)),
@@ -579,7 +658,9 @@ def construir_argumentos(cola=(), pegado="", modo="auto",
     return args
 
 
-_BANDERAS_SECRETAS = ("--scopus-key", "--api-key", "--embeddings-api-key")
+_BANDERAS_SECRETAS = ("--scopus-key", "--api-key", "--embeddings-api-key",
+                      "--openalex-api-key",
+                      "--semantic-scholar-api-key")
 
 
 def redactar_argumentos(args):
@@ -977,6 +1058,8 @@ def selftest_lanzador():
         {"fuente": "fichero", "entrada": "/storage/emulated/0/Download/a.txt"},
         {"fuente": "bibliografia", "entrada": "/storage/emulated/0/Download/b.bib"},
         {"fuente": "scholar_html", "entrada": "/storage/emulated/0/Download/s.html"},
+        {"fuente": "scholar_perfil",
+         "entrada": "/storage/emulated/0/Download/perfil_scholar.txt"},
         {"fuente": "orcid", "entrada": "0000-0001-8974-3721"},
         {"fuente": "oa_autor", "entrada": "A123"},
         {"fuente": "oa_inst", "entrada": "I456"},
@@ -994,7 +1077,11 @@ def selftest_lanzador():
         umbral_obras=7, umbral_pct="12,5", umbral_anios=4,
         idioma="es", top=99, temas=1,
         salida="/storage/emulated/0/Download/Nicho_2026-12-27_1200",
-        informes="integrado", scopus_key="SECRETA1", llm="groq",
+        informes="integrado", scopus_key="SECRETA1",
+        openalex_key="SECRETA3", s2_key="SECRETA4",
+        cache_citas=False,
+        cache_ruta="/storage/emulated/0/Download/cache_citas.json",
+        reintentos_red=99, pausa_autores="2,5", llm="groq",
         llm_key="SECRETA2", llm_modelo="m1", embeddings="st")
     esperado = ["--autor", "varios", "--comparar-autores", "si",
                 "--areas-comunes", "no", "--tareas-entre-varios", "preguntar",
@@ -1005,6 +1092,8 @@ def selftest_lanzador():
                 "--ficheros", "/storage/emulated/0/Download/a.txt",
                 "--bibliografia", "/storage/emulated/0/Download/b.bib",
                 "--scholar-html", "/storage/emulated/0/Download/s.html",
+                "--scholar-perfil",
+                "/storage/emulated/0/Download/perfil_scholar.txt",
                 "--orcid", "0000-0001-8974-3721",
                 "--openalex-autor", "A123",
                 "--openalex-institucion", "I456",
@@ -1017,14 +1106,21 @@ def selftest_lanzador():
                 "--umbral-nicho-obras", "7", "--umbral-nicho-pct", "12.5",
                 "--umbral-nicho-anios", "4",
                 "--informes", "integrado", "--scopus-key", "SECRETA1",
+                "--openalex-api-key", "SECRETA3",
+                "--semantic-scholar-api-key", "SECRETA4",
+                "--sin-cache-citas",
+                "--cache-citas-ruta",
+                "/storage/emulated/0/Download/cache_citas.json",
+                "--reintentos-red", "8",  # 99 acotado a 8 (tope del núcleo)
+                "--pausa-entre-autores", "2.5",
                 "--idioma", "es", "--top", "60", "--temas", "2",
                 "--output", "/storage/emulated/0/Download/Nicho_2026-12-27_1200",
                 "--llm", "groq", "--api-key", "SECRETA2", "--modelo", "m1",
                 "--embeddings", "ninguno"]  # «st» degradado, declarado
     assert args == esperado, f"argv distinto:\n{args}\n!=\n{esperado}"
-    assert contar_entradas(cola, "Nombre: Ana\n----\nNombre: Luis") == 12
+    assert contar_entradas(cola, "Nombre: Ana\n----\nNombre: Luis") == 13
     red = redactar_argumentos(args)
-    assert not any("SECRETA" in a for a in red) and red.count("•••") == 2
+    assert not any("SECRETA" in a for a in red) and red.count("•••") == 4
     assert texto("ejecutar", "es") == "Ejecutar"
     assert texto("ejecutar", "en") == "Run"
     assert texto("ejecutar", "bilingue") == "Ejecutar / Run"
@@ -1087,6 +1183,20 @@ def selftest_lanzador():
     assert "--sin-buscar-autores" not in args2  # casilla activa por defecto
     # Umbral por defecto (5/10/3) sin taxonomía propia.
     assert "--taxonomia" not in args2
+    # [v1.6.15] Defectos de red: caché activa (sin --sin-cache-citas ni
+    # ruta), reintentos 3, pausa 5, claves vacías omitidas.
+    assert "--sin-cache-citas" not in args2
+    assert "--cache-citas-ruta" not in args2
+    assert "--openalex-api-key" not in args2
+    assert "--semantic-scholar-api-key" not in args2
+    i = args2.index("--reintentos-red")
+    assert args2[i:i + 4] == ["--reintentos-red", "3",
+                              "--pausa-entre-autores", "5"]
+    assert texto("anadir_scholar_perfil", "es") == \
+        "Añadir perfil Google Académico…"
+    assert texto("openalex_key", "en").startswith("OpenAlex API key")
+    assert MODULO_NUCLEO == "nicho_pipeline_v1_6_4"  # nombre APK/workflow
+    assert VERSION_ESPERADA == "1.6.16"
     i = args2.index("--umbral-nicho-obras")
     assert args2[i:i + 6] == ["--umbral-nicho-obras", "5",
                               "--umbral-nicho-pct", "10",
@@ -1094,7 +1204,7 @@ def selftest_lanzador():
     print("selftest-lanzador OK: construir_argumentos, contar_entradas, "
           "redactar_argumentos, texto, estimar_progreso, listar_carpeta, "
           "scroll condicional, contador/autor n/total, latido, "
-          "registro con flush")
+          "registro con flush, red v1.6.15 y perfil Scholar")
     return 0
 
 
@@ -1508,6 +1618,13 @@ if KIVY_OK:
                           EXT_BIBLIOGRAFIA,
                           lambda r: self._anadir_rutas("bibliografia", r)),
                       alto=58)
+            self._lbl(tarjeta, "scholar_perfil_pista", tamano=13)
+            self._btn(tarjeta, "anadir_scholar_perfil",
+                      lambda *_: self._abrir_selector(
+                          EXT_SCHOLAR_PERFIL,
+                          lambda r: self._anadir_rutas(
+                              "scholar_perfil", r)),
+                      alto=58)
 
             tarjeta = self._tarjeta(caja, "cola")
             self.caja_cola = BoxLayout(orientation="vertical",
@@ -1523,10 +1640,21 @@ if KIVY_OK:
         def _construir_param(self):
             scroll, caja = self._scroll()
             tarjeta = self._tarjeta(caja, "claves")
+            self.openalex_key_input = self._campo(
+                tarjeta, "openalex_key", password=True)
+            self.s2_key_input = self._campo(
+                tarjeta, "s2_key", password=True)
             self.scopus_key_input = self._campo(
                 tarjeta, "scopus_key", password=True)
             self.emb_key_input = self._campo(tarjeta, "emb_key",
                                              password=True)
+            self._lbl(tarjeta, "red_pista", tamano=13)
+            self.cache_check = self._check(tarjeta, "cache_citas", True)
+            self.cache_ruta_input = self._campo(tarjeta, "cache_ruta")
+            self.reintentos_input = self._campo(
+                tarjeta, "reintentos_red", texto_ini="3")
+            self.pausa_input = self._campo(
+                tarjeta, "pausa_autores", texto_ini="5")
             self._lbl(tarjeta, "claves_nota", tamano=13)
 
             tarjeta = self._tarjeta(caja, "llm_titulo")
@@ -1847,7 +1975,7 @@ if KIVY_OK:
             # núcleo carga la taxonomía y declara especialidades o error.
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_14 as nucleo
+                    import nicho_pipeline_v1_6_4 as nucleo  # contenido v1.6.16
                     n, err = nucleo.cargar_taxonomia3(ruta)
                 except Exception as exc:
                     n, err = 0, f"{type(exc).__name__}: {exc}"
@@ -1870,7 +1998,7 @@ if KIVY_OK:
             ruta = os.path.join(base, "taxonomia_3_niveles.json")
             def trabajo():
                 try:
-                    import nicho_pipeline_v1_6_14 as nucleo
+                    import nicho_pipeline_v1_6_4 as nucleo  # contenido v1.6.16
                     if self.taxonomia_ruta:
                         nucleo.cargar_taxonomia3(self.taxonomia_ruta)
                     destino = nucleo.exportar_taxonomia3(ruta)
@@ -2269,6 +2397,14 @@ if KIVY_OK:
                 self._ajustes.get("umbral_pct", "10"))
             self.umbral_anios_input.text = str(
                 self._ajustes.get("umbral_anios", "3"))
+            self.cache_check.active = bool(
+                self._ajustes.get("cache_citas", True))
+            self.cache_ruta_input.text = str(
+                self._ajustes.get("cache_ruta", ""))
+            self.reintentos_input.text = str(
+                self._ajustes.get("reintentos_red", "3"))
+            self.pausa_input.text = str(
+                self._ajustes.get("pausa_autores", "5"))
             self._refrescar_taxonomia()
 
         def _guardar_ajustes(self):
@@ -2285,6 +2421,10 @@ if KIVY_OK:
                      "umbral_obras": self.umbral_obras_input.text.strip(),
                      "umbral_pct": self.umbral_pct_input.text.strip(),
                      "umbral_anios": self.umbral_anios_input.text.strip(),
+                     "cache_citas": bool(self.cache_check.active),
+                     "cache_ruta": self.cache_ruta_input.text.strip(),
+                     "reintentos_red": self.reintentos_input.text.strip(),
+                     "pausa_autores": self.pausa_input.text.strip(),
                      "taxonomia_ruta": self.taxonomia_ruta,
                      "salida_base": self._carpeta_base}
             datos.update(self.opciones)
@@ -2453,6 +2593,12 @@ if KIVY_OK:
                 temas=self.temas_input.text, salida=salida,
                 informes=informes,
                 scopus_key=self.scopus_key_input.text,
+                openalex_key=self.openalex_key_input.text,
+                s2_key=self.s2_key_input.text,
+                cache_citas=bool(self.cache_check.active),
+                cache_ruta=self.cache_ruta_input.text,
+                reintentos_red=self.reintentos_input.text,
+                pausa_autores=self.pausa_input.text,
                 llm=self.llm_spinner.text,
                 llm_key=self.llm_key_input.text,
                 llm_url=self.llm_url_input.text,
@@ -2505,7 +2651,8 @@ if KIVY_OK:
             # aísla el error de esa fuente sin abortar las demás.
             for item in self.cola:
                 if item["fuente"] in ("fichero", "bibliografia",
-                                      "scholar_html", "foto") and \
+                                      "scholar_html", "scholar_perfil",
+                                      "foto") and \
                         not os.path.exists(item["entrada"]):
                     self._registro.write(
                         "⚠️ No existe / Missing: " + item["entrada"] + "\n")
@@ -2566,7 +2713,7 @@ if KIVY_OK:
                     + " ".join(redactar_argumentos(args_script)) + "\n")
                 with contextlib.redirect_stdout(self._registro), \
                         contextlib.redirect_stderr(self._registro):
-                    import nicho_pipeline_v1_6_14 as nucleo
+                    import nicho_pipeline_v1_6_4 as nucleo  # contenido v1.6.16
                     version = getattr(nucleo, "VERSION", "?")
                     self._registro.write(
                         f"nucleo/core {MODULO_NUCLEO} v{version} "

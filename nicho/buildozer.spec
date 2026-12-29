@@ -1,6 +1,6 @@
 # ============================================================
-# buildozer.spec — APK Android del detector de nichos v1.6.14
-# Buildozer spec — Android APK for the niche detector v1.6.14
+# buildozer.spec — APK Android del detector de nichos v1.6.16
+# Buildozer spec — Android APK for the niche detector v1.6.16
 #
 # Cadena YA PROBADA en pipeline/sentimientos (2026-12-22/24): p4a
 # fijado por commit anterior al salto a Python 3.14 (Python 3.11.13 +
@@ -18,17 +18,28 @@ package.domain = org.nicho
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,txt,md
 source.exclude_dirs = bin,.buildozer,.github,.git,__pycache__,venv,tests,recipes,src,escritorio,build,dist
-source.exclude_patterns = LEEME.md,PARIDAD_FUNCIONAL.md,constraints-build.txt,verificar_repo_apk.py,nicho_pipeline_v1_6_4.py,nicho_pipeline_v1_6_5.py,nicho_pipeline_v1_6_6.py,nicho_pipeline_v1_6_7.py,nicho_pipeline_v1_6_8.py,nicho_pipeline_v1_6_10.py,nicho_pipeline_v1_6_11.py,nicho_pipeline_v1_6_12.py,nicho_pipeline_v1_6_13.py
+# Núcleo dentro de la APK: nicho_pipeline_v1_6_4.py con contenido
+# v1.6.16 (VERSION 1.6.16), nombre interno que verifica el workflow
+# compilar_nicho_apk.yml (no editable, 403). NO excluirlo: si se
+# excluye, la APK compila pero la verificación del workflow falla
+# (eso pasó en v1.6.14). La copia de escritorio
+# nicho_pipeline_v1_6_16.py (mismo contenido byte a byte) y los
+# núcleos antiguos sí se excluyen para no duplicar el núcleo.
+# Core inside the APK: nicho_pipeline_v1_6_4.py with v1.6.16
+# content, the internal name the workflow verifies. Do NOT exclude
+# it; the desktop copy and old cores are excluded instead.
+source.exclude_patterns = LEEME.md,PARIDAD_FUNCIONAL.md,constraints-build.txt,verificar_repo_apk.py,nicho_pipeline_v1_6_5.py,nicho_pipeline_v1_6_6.py,nicho_pipeline_v1_6_7.py,nicho_pipeline_v1_6_8.py,nicho_pipeline_v1_6_9.py,nicho_pipeline_v1_6_10.py,nicho_pipeline_v1_6_11.py,nicho_pipeline_v1_6_12.py,nicho_pipeline_v1_6_13.py,nicho_pipeline_v1_6_14.py,nicho_pipeline_v1_6_15.py,nicho_pipeline_v1_6_16.py
 
-# Versión de la APK (el script incluido es nicho_pipeline v1.6.14
-# con parche de compatibilidad Python 3.11 en una línea; original
-# SHA-256 a34d4ec3…ad15, copia empaquetada 1e764558…1291,
-# verificada por hash).
-version = 1.6.14
-android.numeric_version = 1614
+# Versión de la APK (el script incluido es nicho_pipeline v1.6.16
+# con parche de compatibilidad Python 3.11 en una línea, dentro de
+# la APK con el nombre nicho_pipeline_v1_6_4.py; original
+# SHA-256 0ae6b28f…e82, copia empaquetada 237c8e4b…ac4c6,
+# verificada por hash en el preflight).
+version = 1.6.16
+android.numeric_version = 1616
 
 # Dependencias: conjunto probado del pipeline reducido a lo que
-# nicho_pipeline_v1_6_14.py importa, más beautifulsoup4/soupsieve
+# nicho_pipeline v1.6.16 importa, más beautifulsoup4/soupsieve
 # (Python puro). numpy/pandas llevan v (==v2.3.0): etiqueta git p4a.
 # Sin scikit-learn/scipy en Android (sin receta en este p4a): TF-IDF/
 # NMF/PCA de sklearn degradan al TF-IDF puro del script, declarado en

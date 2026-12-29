@@ -1,7 +1,7 @@
 # Dependencias del ejecutable de escritorio (Windows/Linux), Python 3.11.
 # Desktop executable dependencies (Windows/Linux), Python 3.11.
 # Mismo conjunto probado en pipeline/sentimientos el 2026-12-22/24,
-# reducido a lo que nicho_pipeline_v1_6_14.py importa: pandas, numpy,
+# reducido a lo que nicho_pipeline_v1_6_16.py importa: pandas, numpy,
 # scikit-learn, matplotlib, python-docx, reportlab, openpyxl, requests,
 # beautifulsoup4 (+ Pillow/lxml de apoyo).
 # Same set proven in pipeline/sentimientos, trimmed to what the script
